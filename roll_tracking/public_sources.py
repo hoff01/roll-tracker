@@ -7,6 +7,7 @@ import html
 import io
 import json
 import re
+import statistics
 import time
 import urllib.error
 import urllib.request
@@ -14,7 +15,7 @@ from datetime import date, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
@@ -24,7 +25,7 @@ from .contracts import parse_contract
 
 MAX_PUBLIC_DOCUMENT_BYTES = 30 * 1024 * 1024
 MAX_PUBLIC_DATA_BYTES = 8 * 1024 * 1024
-USER_AGENT = "CompleteRollPull/2.2 public-provider-refresh"
+USER_AGENT = "CompleteRollPull/2.3 public-provider-refresh"
 USCF_TOKEN_URL = (
     "https://www.uscfinvestments.com/site-template/assets/javascript/api_key.php"
 )
@@ -331,6 +332,52 @@ def _recent_official_holdings_cache(
     return provider_day.isoformat(), rows, metadata, str(path)
 
 
+def _rewrite_recent_official_holdings_cache(
+    output_dir: Path,
+    *,
+    ticker: str,
+    as_of: date,
+    source_url: str,
+    live_error: str,
+) -> tuple[str, str, int, str, str] | None:
+    """Copy a recent official normalized snapshot into the current audited run."""
+    cached = _recent_official_holdings_cache(
+        output_dir,
+        ticker=ticker,
+        as_of=as_of,
+    )
+    if cached is None:
+        return None
+    provider_as_of, rows, cached_metadata, cached_path = cached
+    reusable_metadata = {
+        key: value
+        for key, value in cached_metadata.items()
+        if key not in {"provider_as_of", "source_url", "acquisition"}
+    }
+    path = _write_normalized_holdings(
+        output_dir,
+        ticker=ticker,
+        provider_as_of=provider_as_of,
+        acquisition="recent_official_cache",
+        source_url=source_url,
+        rows=rows,
+        metadata={
+            **reusable_metadata,
+            "live_refresh_error": live_error,
+            "cache_source_file": cached_path,
+            "cache_reused_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        },
+    )
+    relative = path.relative_to(output_dir.parent).as_posix()
+    return (
+        provider_as_of,
+        relative,
+        len(rows),
+        hashlib.sha256(path.read_bytes()).hexdigest(),
+        cached_path,
+    )
+
+
 def _parse_js_string(text: str, name: str) -> str:
     match = re.search(
         rf"(?:var|const|let)\s+{re.escape(name)}\s*=\s*([\"'])(.*?)\1",
@@ -610,6 +657,179 @@ def normalize_ishares_holdings(
         )
     if not rows:
         raise ValueError(f"iShares {ticker} file contained no futures holdings")
+    return provider_as_of, rows
+
+
+def _implied_fund_assets(
+    rows: list[dict[str, str]],
+    *,
+    weight_field: str,
+    value_field: str,
+) -> float | None:
+    """Estimate net assets only from provider-published value/weight pairs."""
+    estimates: list[float] = []
+    for row in rows:
+        weight = _provider_float(row.get(weight_field))
+        value = _provider_float(row.get(value_field))
+        if weight is None or value is None or abs(weight) < 0.01 or value <= 0:
+            continue
+        estimates.append(value / (abs(weight) / 100.0))
+    return statistics.median(estimates) if estimates else None
+
+
+def normalize_kraneshares_holdings(
+    ticker: str,
+    text: str,
+) -> tuple[str, list[dict[str, Any]]]:
+    source_rows = list(csv.reader(io.StringIO(text)))
+    provider_as_of = ""
+    for row in source_rows[:10]:
+        for value in row:
+            match = re.search(r"\bAs\s+of\s+(\d{4}-\d{2}-\d{2})\b", value, re.IGNORECASE)
+            if match:
+                provider_as_of = date.fromisoformat(match.group(1)).isoformat()
+                break
+        if provider_as_of:
+            break
+    if not provider_as_of:
+        raise ValueError(f"KraneShares {ticker} file did not contain a holdings as-of date")
+    header_index = next(
+        (
+            index
+            for index, row in enumerate(source_rows[:30])
+            if {_header_key(value) for value in row}
+            >= {"company_name", "of_net_assets", "ticker", "type", "shares_held", "notional_value"}
+        ),
+        None,
+    )
+    if header_index is None:
+        raise ValueError(f"KraneShares {ticker} file did not contain the expected holdings header")
+    headers = [_header_key(value) for value in source_rows[header_index]]
+    parsed: list[dict[str, str]] = []
+    for source_row in source_rows[header_index + 1 :]:
+        if not any(value.strip() for value in source_row):
+            continue
+        padded = source_row + [""] * max(0, len(headers) - len(source_row))
+        parsed.append({key: padded[index].strip() for index, key in enumerate(headers) if key})
+    fund_assets = _implied_fund_assets(
+        parsed,
+        weight_field="of_net_assets",
+        value_field="market_value",
+    )
+    rows: list[dict[str, Any]] = []
+    for item in parsed:
+        if str(item.get("type") or "").casefold() != "future":
+            continue
+        notional = _provider_float(item.get("notional_value"))
+        weight = (
+            None
+            if notional is None or fund_assets is None or fund_assets <= 0
+            else 100.0 * notional / fund_assets
+        )
+        rows.append(
+            {
+                "fund_ticker": ticker,
+                "as_of": provider_as_of,
+                "ticker": re.sub(r"\s+", "", str(item.get("ticker") or "")),
+                "description": item.get("company_name") or "",
+                "weight": "" if weight is None else f"{weight:.8f}%",
+                "exposure_value": "" if notional is None else notional,
+                "market_value": item.get("market_value") or "",
+                "contracts": item.get("shares_held") or "",
+                "contract_expiry": "",
+                "fund_assets": "" if fund_assets is None else fund_assets,
+                "fund_assets_currency": "USD" if fund_assets is not None else "",
+                "fund_assets_as_of": provider_as_of if fund_assets is not None else "",
+            }
+        )
+    if not rows:
+        raise ValueError(f"KraneShares {ticker} file contained no futures holdings")
+    return provider_as_of, rows
+
+
+def kraneshares_holdings_url(
+    ticker: str,
+    page_html: str,
+    *,
+    source_url: str,
+) -> str:
+    decoded = html.unescape(page_html)
+    candidates = re.findall(r"href\s*=\s*[\"']([^\"']+\.csv(?:\?[^\"']*)?)[\"']", decoded, re.IGNORECASE)
+    wanted = f"_{ticker.casefold()}_holdings.csv"
+    for candidate in candidates:
+        resolved = urljoin(source_url, candidate.strip())
+        parsed = urlparse(resolved)
+        if parsed.scheme != "https" or parsed.netloc.casefold() not in {
+            "kraneshares.com",
+            "www.kraneshares.com",
+        }:
+            continue
+        if wanted in parsed.path.casefold():
+            return resolved
+    raise ValueError(f"KraneShares {ticker} page did not expose its official holdings CSV")
+
+
+def normalize_direxion_holdings(
+    ticker: str,
+    text: str,
+) -> tuple[str, list[dict[str, Any]]]:
+    source_rows = list(csv.reader(io.StringIO(text)))
+    header_index = next(
+        (
+            index
+            for index, row in enumerate(source_rows[:30])
+            if {_header_key(value) for value in row}
+            >= {"tradedate", "accountticker", "stockticker", "securitydescription", "shares", "marketvalue", "holdingspercent"}
+        ),
+        None,
+    )
+    if header_index is None:
+        raise ValueError(f"Direxion {ticker} file did not contain the expected holdings header")
+    headers = [_header_key(value) for value in source_rows[header_index]]
+    parsed: list[dict[str, str]] = []
+    for source_row in source_rows[header_index + 1 :]:
+        if not any(value.strip() for value in source_row):
+            continue
+        padded = source_row + [""] * max(0, len(headers) - len(source_row))
+        parsed.append({key: padded[index].strip() for index, key in enumerate(headers) if key})
+    if not parsed:
+        raise ValueError(f"Direxion {ticker} file contained no holdings")
+    trade_date = str(parsed[0].get("tradedate") or "").split()[0]
+    try:
+        provider_as_of = datetime.strptime(trade_date, "%m/%d/%Y").date().isoformat()
+    except ValueError as exc:
+        raise ValueError(f"Direxion {ticker} file contained an invalid trade date") from exc
+    fund_assets = _implied_fund_assets(
+        parsed,
+        weight_field="holdingspercent",
+        value_field="marketvalue",
+    )
+    rows: list[dict[str, Any]] = []
+    for item in parsed:
+        description = str(item.get("securitydescription") or "")
+        security_ticker = re.sub(r"\s+", "", str(item.get("stockticker") or ""))
+        if not security_ticker or "FUT" not in description.upper():
+            continue
+        market_value = _provider_float(item.get("marketvalue"))
+        weight = _provider_float(item.get("holdingspercent"))
+        rows.append(
+            {
+                "fund_ticker": ticker,
+                "as_of": provider_as_of,
+                "ticker": security_ticker,
+                "description": description,
+                "weight": "" if weight is None else f"{weight:.8f}%",
+                "exposure_value": "" if market_value is None else market_value,
+                "market_value": "" if market_value is None else market_value,
+                "contracts": item.get("shares") or "",
+                "contract_expiry": "",
+                "fund_assets": "" if fund_assets is None else fund_assets,
+                "fund_assets_currency": "USD" if fund_assets is not None else "",
+                "fund_assets_as_of": provider_as_of if fund_assets is not None else "",
+            }
+        )
+    if not rows:
+        raise ValueError(f"Direxion {ticker} file contained no futures holdings")
     return provider_as_of, rows
 
 
@@ -1103,7 +1323,7 @@ def _refresh_invesco_holdings(
                     "User-Agent": (
                         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                         "AppleWebKit/537.36 (KHTML, like Gecko) "
-                        "Chrome/131.0.0.0 Safari/537.36 CompleteRollPull/2.2"
+                        "Chrome/131.0.0.0 Safari/537.36 CompleteRollPull/2.3"
                     ),
                 },
             )
@@ -1315,6 +1535,253 @@ def _refresh_ishares_holdings(
     return records, files, warnings
 
 
+def _refresh_kraneshares_holdings(
+    funds: list[dict[str, Any]],
+    output_dir: Path,
+    *,
+    as_of: date,
+    timeout_seconds: int,
+) -> tuple[list[dict[str, Any]], list[str], list[str]]:
+    selected = [
+        fund
+        for fund in funds
+        if str(fund.get("holdings_acquisition")) == "official_public_csv_kraneshares"
+    ]
+    records: list[dict[str, Any]] = []
+    files: list[str] = []
+    warnings: list[str] = []
+    browser_headers = {
+        "Accept": "text/html,application/xhtml+xml",
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/131.0.0.0 Safari/537.36 CompleteRollPull/2.3"
+        ),
+    }
+    for fund in selected:
+        ticker = str(fund["ticker"])
+        source_url = str(fund["holdings_source_url"])
+        record: dict[str, Any] = {
+            "ticker": ticker,
+            "provider": str(fund.get("provider") or "KraneShares"),
+            "status": "pending",
+            "source_url": source_url,
+            "data_url": None,
+            "normalized_file": None,
+            "provider_as_of": None,
+            "rows": 0,
+        }
+        try:
+            page_html = _download_bytes_with_retry(
+                source_url,
+                timeout_seconds,
+                headers=browser_headers,
+            ).decode("utf-8", errors="replace")
+            data_url = kraneshares_holdings_url(
+                ticker,
+                page_html,
+                source_url=source_url,
+            )
+            record["data_url"] = data_url
+            raw = _download_bytes_with_retry(
+                data_url,
+                timeout_seconds,
+                headers={
+                    "Accept": "text/csv,text/plain,*/*",
+                    "Referer": source_url,
+                    "User-Agent": browser_headers["User-Agent"],
+                },
+            )
+            try:
+                text = raw.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                text = raw.decode("cp1252")
+            provider_as_of, rows = normalize_kraneshares_holdings(ticker, text)
+            rows = _filter_fund_exposures(fund, provider_as_of, rows)
+            if not rows:
+                raise ValueError(f"KraneShares returned no configured energy holdings for {ticker}")
+            if date.fromisoformat(provider_as_of) > as_of:
+                raise ValueError(
+                    f"provider holdings {provider_as_of} are newer than requested report date {as_of.isoformat()}"
+                )
+            path = _write_normalized_holdings(
+                output_dir,
+                ticker=ticker,
+                provider_as_of=provider_as_of,
+                acquisition="official_public_csv_kraneshares",
+                source_url=source_url,
+                rows=rows,
+                metadata={
+                    "data_url": data_url,
+                    "holding_status": "observed_holdings_calculated_weight",
+                    "quantity_basis": "provider-reported signed futures lots",
+                    "value_basis": "provider-reported signed futures notional",
+                    "weight_basis": "signed futures notional divided by fund assets implied by official value/weight pairs",
+                },
+            )
+            relative = path.relative_to(output_dir.parent).as_posix()
+            files.append(relative)
+            record.update(
+                {
+                    "status": "fetched_official_public_csv",
+                    "normalized_file": relative,
+                    "provider_as_of": provider_as_of,
+                    "rows": len(rows),
+                    "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                }
+            )
+        except (OSError, UnicodeDecodeError, ValueError, urllib.error.URLError) as exc:
+            live_error = f"{type(exc).__name__}: {exc}"
+            cached = _rewrite_recent_official_holdings_cache(
+                output_dir,
+                ticker=ticker,
+                as_of=as_of,
+                source_url=source_url,
+                live_error=live_error,
+            )
+            if cached is None:
+                record["status"] = "unavailable"
+                record["error"] = live_error
+                warnings.append(
+                    f"Could not refresh official {ticker} holdings; the report left that fund explicit as unavailable."
+                )
+            else:
+                provider_as_of, relative, row_count, digest, cached_path = cached
+                files.append(relative)
+                record.update(
+                    {
+                        "status": "reused_recent_official_cache",
+                        "live_refresh_error": live_error,
+                        "cache_source_file": cached_path,
+                        "normalized_file": relative,
+                        "provider_as_of": provider_as_of,
+                        "rows": row_count,
+                        "sha256": digest,
+                    }
+                )
+                warnings.append(
+                    f"The live {ticker} endpoint was temporarily unavailable; reused the dated official "
+                    f"{provider_as_of} snapshot from a prior local run."
+                )
+        records.append(record)
+    return records, files, warnings
+
+
+def _refresh_direxion_holdings(
+    funds: list[dict[str, Any]],
+    output_dir: Path,
+    *,
+    as_of: date,
+    timeout_seconds: int,
+) -> tuple[list[dict[str, Any]], list[str], list[str]]:
+    selected = [
+        fund
+        for fund in funds
+        if str(fund.get("holdings_acquisition")) == "official_public_csv_direxion"
+    ]
+    records: list[dict[str, Any]] = []
+    files: list[str] = []
+    warnings: list[str] = []
+    for fund in selected:
+        ticker = str(fund["ticker"])
+        source_url = str(fund["holdings_source_url"])
+        data_url = str(fund.get("holdings_data_url") or "")
+        record: dict[str, Any] = {
+            "ticker": ticker,
+            "provider": str(fund.get("provider") or "Direxion"),
+            "status": "pending",
+            "source_url": source_url,
+            "data_url": data_url,
+            "normalized_file": None,
+            "provider_as_of": None,
+            "rows": 0,
+        }
+        try:
+            if not data_url:
+                raise ValueError(f"{ticker} has no configured official holdings data URL")
+            raw = _download_bytes_with_retry(
+                data_url,
+                timeout_seconds,
+                headers={
+                    "Accept": "text/csv,text/plain,*/*",
+                    "Referer": source_url,
+                },
+            )
+            try:
+                text = raw.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                text = raw.decode("cp1252")
+            provider_as_of, rows = normalize_direxion_holdings(ticker, text)
+            rows = _filter_fund_exposures(fund, provider_as_of, rows)
+            if not rows:
+                raise ValueError(f"Direxion returned no configured energy holdings for {ticker}")
+            if date.fromisoformat(provider_as_of) > as_of:
+                raise ValueError(
+                    f"provider holdings {provider_as_of} are newer than requested report date {as_of.isoformat()}"
+                )
+            path = _write_normalized_holdings(
+                output_dir,
+                ticker=ticker,
+                provider_as_of=provider_as_of,
+                acquisition="official_public_csv_direxion",
+                source_url=source_url,
+                rows=rows,
+                metadata={
+                    "data_url": data_url,
+                    "holding_status": "observed_holdings_reported_notional",
+                    "quantity_basis": "provider-reported futures lots",
+                    "value_basis": "provider-reported futures notional",
+                    "weight_basis": "provider-reported holdings percent",
+                },
+            )
+            relative = path.relative_to(output_dir.parent).as_posix()
+            files.append(relative)
+            record.update(
+                {
+                    "status": "fetched_official_public_csv",
+                    "normalized_file": relative,
+                    "provider_as_of": provider_as_of,
+                    "rows": len(rows),
+                    "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                }
+            )
+        except (OSError, UnicodeDecodeError, ValueError, urllib.error.URLError) as exc:
+            live_error = f"{type(exc).__name__}: {exc}"
+            cached = _rewrite_recent_official_holdings_cache(
+                output_dir,
+                ticker=ticker,
+                as_of=as_of,
+                source_url=source_url,
+                live_error=live_error,
+            )
+            if cached is None:
+                record["status"] = "unavailable"
+                record["error"] = live_error
+                warnings.append(
+                    f"Could not refresh official {ticker} holdings; the report left that fund explicit as unavailable."
+                )
+            else:
+                provider_as_of, relative, row_count, digest, cached_path = cached
+                files.append(relative)
+                record.update(
+                    {
+                        "status": "reused_recent_official_cache",
+                        "live_refresh_error": live_error,
+                        "cache_source_file": cached_path,
+                        "normalized_file": relative,
+                        "provider_as_of": provider_as_of,
+                        "rows": row_count,
+                        "sha256": digest,
+                    }
+                )
+                warnings.append(
+                    f"The live {ticker} endpoint was temporarily unavailable; reused the dated official "
+                    f"{provider_as_of} snapshot from a prior local run."
+                )
+        records.append(record)
+    return records, files, warnings
+
+
 def _refresh_abrdn_holdings(
     funds: list[dict[str, Any]],
     output_dir: Path,
@@ -1361,7 +1828,7 @@ def _refresh_abrdn_holdings(
                     "User-Agent": (
                         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                         "AppleWebKit/537.36 (KHTML, like Gecko) "
-                        "Chrome/131.0.0.0 Safari/537.36 CompleteRollPull/2.2"
+                        "Chrome/131.0.0.0 Safari/537.36 CompleteRollPull/2.3"
                     ),
                 },
             )
@@ -2108,6 +2575,18 @@ def refresh_public_documents(
             as_of=as_of,
             timeout_seconds=timeout_seconds,
         )
+        kraneshares_records, kraneshares_files, kraneshares_warnings = _refresh_kraneshares_holdings(
+            funds,
+            output_dir,
+            as_of=as_of,
+            timeout_seconds=timeout_seconds,
+        )
+        direxion_records, direxion_files, direxion_warnings = _refresh_direxion_holdings(
+            funds,
+            output_dir,
+            as_of=as_of,
+            timeout_seconds=timeout_seconds,
+        )
         abrdn_records, abrdn_files, abrdn_warnings = _refresh_abrdn_holdings(
             funds,
             output_dir,
@@ -2144,6 +2623,8 @@ def refresh_public_documents(
                 *proshares_records,
                 *invesco_records,
                 *ishares_records,
+                *kraneshares_records,
+                *direxion_records,
                 *abrdn_records,
                 *amundi_records,
                 *wisdomtree_records,
@@ -2157,6 +2638,8 @@ def refresh_public_documents(
                 *proshares_files,
                 *invesco_files,
                 *ishares_files,
+                *kraneshares_files,
+                *direxion_files,
                 *abrdn_files,
                 *amundi_files,
                 *wisdomtree_files,
@@ -2170,6 +2653,8 @@ def refresh_public_documents(
                 *proshares_warnings,
                 *invesco_warnings,
                 *ishares_warnings,
+                *kraneshares_warnings,
+                *direxion_warnings,
                 *abrdn_warnings,
                 *amundi_warnings,
                 *wisdomtree_warnings,
@@ -2186,6 +2671,8 @@ def refresh_public_documents(
                 "official_public_csv",
                 "official_public_html_first_trust",
                 "official_public_json_api_abrdn",
+                "official_public_csv_kraneshares",
+                "official_public_csv_direxion",
                 "official_monthly_factsheet_pdf",
                 "official_wisdomtree_factsheet_pdf",
             }:

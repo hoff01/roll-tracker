@@ -1,16 +1,18 @@
 # Public Roll Sources and Coverage
 
-Checked 2026-08-06. Source URLs are official provider, index-owner, or SEC locations. The production universe contains 22 passive or index-linked vehicles. Discretionary active strategies and inactive products remain outside the certified core; the full inclusion/exclusion audit is in `FUND_UNIVERSE_AUDIT.md`.
+Checked 2026-08-06. Source URLs are official provider, index-owner, or SEC locations. The production universe contains 26 passive or rules-based/index-linked vehicles. Discretionary active strategies and inactive products remain outside the certified core; the full inclusion/exclusion audit is in `FUND_UNIVERSE_AUDIT.md`.
 
 ## Automatically refreshed or calculated
 
 | Source | Data used | Update mode |
 | --- | --- | --- |
-| USCF official holdings API | Dated contract, quantity/lots, market value, and portfolio weight for USO, BNO, USL, UGA, and USCI | Refreshed and normalized each connected run; the public site token is read in memory and never stored |
-| USCF official annual roll CSV | Provider-announced roll windows, including USCI's fund-level window | Refreshed and normalized each connected run |
+| USCF official holdings API | Dated contract, quantity/lots, market value, and portfolio weight for USO, BNO, USL, UGA, UNG, UNL, and USCI | Refreshed and normalized each connected run; the public site token is read in memory and never stored |
+| USCF official annual roll CSV | Provider-announced roll windows, including UNG/UNL dates and USCI's fund-level window | Refreshed and normalized each connected run |
 | ProShares official fund pages | Dated futures and index-swap holdings for UCO and SCO | Read from the public holdings table each connected run |
 | Invesco official holdings service | Dated futures, weights, book values, expiries, and quantities for DBO, DBE, and DBC | Refreshed and normalized each connected run |
 | iShares official product pages and holdings CSVs | Dated AUM; GSG and CMDY index-future overlays; COMT's direct futures book | Refreshed each connected run; overlay quantities are never allocated to commodity components, and COMT daily lots remain unprojected until a destination change is confirmed |
+| KraneShares KMLM product page and holdings CSV | Dated signed WTI, ULSD, RBOB, and natural-gas lots and notional | Discovers the current dated official CSV on each connected run; future roll dates and destinations remain observed-dynamic |
+| Direxion COM holdings CSV | Dated long/flat WTI, ULSD, RBOB, and natural-gas lots, reported notional, and holdings percent | Pulls the stable official CSV each connected run; absent flat markets are not fabricated and dynamic future dates remain blank |
 | abrdn official daily-holdings service | Dated contract ticker, weight, market value, lots, and fund AUM for BCI and BCD | Request parameters are derived from each official fund page, then the official JSON response is normalized |
 | Amundi official monthly LYTR factsheet | Current BEMEWTR benchmark energy weights and fund AUM | The updater tries recent official month ends and parses the newest available PDF; synthetic replication is kept explicit |
 | WisdomTree official product pages and factsheets | CRUD, HEAT, UGAS, AIGE, AIGO, and BRNT benchmark exposure, vehicle structure, and dated AUM | Factsheets refresh each connected run; product-page AUM/components refresh when raw HTTP is available, otherwise the dated last-verified official snapshot is explicit; direct futures lots are `N/A` because the vehicles use synthetic replication |
@@ -26,6 +28,8 @@ Official links:
 
 - USCF holdings: <https://www.uscfinvestments.com/holdings/uso>
 - USCF roll resources: <https://www.uscfinvestments.com/resources/uso>
+- USCF UNG holdings: <https://www.uscfinvestments.com/holdings/ung>
+- USCF UNL holdings: <https://www.uscfinvestments.com/holdings/unl>
 - ProShares UCO: <https://www.proshares.com/our-etfs/leveraged-and-inverse/UCO>
 - ProShares SCO: <https://www.proshares.com/our-etfs/leveraged-and-inverse/SCO>
 - Invesco DBC: <https://www.invesco.com/us/en/financial-products/etfs/invesco-db-commodity-index-tracking-fund.html>
@@ -35,6 +39,11 @@ Official links:
 - GSG: <https://www.ishares.com/us/products/239757/ishares-sp-gsci-commodityindexed-trust-fund>
 - COMT: <https://www.ishares.com/us/products/270319/ishares-commodity-etf>
 - CMDY: <https://www.ishares.com/us/products/292741/ishares-bloomberg-roll-select-commodity-strategy-etf-f_4>
+- KMLM: <https://kraneshares.com/etf/kmlm/>
+- KMLM summary prospectus: <https://kraneshares.com/resources/compliance/2026_08_01_kmlm_summary.prospectus.pdf>
+- COM: <https://www.direxion.com/product/auspice-broad-commodity-strategy-etf>
+- COM holdings CSV: <https://www.direxion.com/holdings/COM.csv>
+- COM methodology: <https://www.direxion.com/uploads/COM-Methodology.pdf>
 - BCI: <https://www.aberdeeninvestments.com/en-us/investor/funds/view-all-funds/abrdn-bloomberg-all-commodity-strategy-k-1-free-etf-us0032611040?tab=holdingsTab>
 - BCD: <https://www.aberdeeninvestments.com/en-us/investor/funds/view-all-funds/abrdn-bloomberg-all-commodity-longer-dated-strategy-k-1-free-etf-us0032612030?tab=holdingsTab>
 - LYTR factsheets: <https://www.amundietf.com/pdfDocuments/monthly-factsheet/LU1829218749/ENG/LUX/RETAIL/ETF/20260630>
@@ -61,25 +70,29 @@ S&P may return HTTP 403 to a generic Python request even though the document is 
 
 ## Fund universe
 
-- USCF: USO, BNO, USL, UGA, USCI
+- USCF: USO, BNO, USL, UGA, UNG, UNL, USCI
 - ProShares: UCO, SCO
 - Invesco: DBO, DBE, DBC
 - iShares: GSG, COMT, CMDY
+- KraneShares: KMLM
+- Direxion: COM
 - abrdn: BCI, BCD
 - WisdomTree: CRUD, HEAT, UGAS, AIGE, AIGO, BRNT
 - Amundi: LYTR
 
-Every configured vehicle has an automatic official source. A temporary provider outage remains explicit in `public_source_status.json`; it never causes the program to fabricate a position. Invesco may reuse only a dated official local snapshot no more than seven calendar days old, labeled `reused_recent_official_cache` with the original live error and cache path.
+Every configured vehicle has an automatic official source. A temporary provider outage remains explicit in `public_source_status.json`; it never causes the program to fabricate a position. Invesco, KraneShares, and Direxion may reuse only a dated official local snapshot no more than seven calendar days old, labeled `reused_recent_official_cache` with the original live error and cache path.
 
 ## Evidence rules
 
 1. `observed_holdings` requires a dated official portfolio file.
-2. `observed_index_future_overlay` identifies GSG's or CMDY's actual index-future holding; overlay quantities are never allocated across underlying commodities.
-3. `benchmark_component_weight_synthetic_replication` identifies WisdomTree or LYTR benchmark exposure; direct vehicle futures quantities and book values are shown as not applicable.
-4. `provider_announced` requires an exact official schedule.
-5. `official_annual_target_weight` and `official_methodology_target_weight` describe index targets, not linked-fund holdings.
-6. `projected_methodology` is a calculated window, not proof of trading.
-7. Dynamic or optimum-yield destination selection stays unknown until a current official file identifies it.
-8. Provider-reported current lots and book values remain distinct from calculated indicative roll lots or per-day figures.
-9. Automatically normalized provider data stays in the timestamped local run; raw Bloomberg data is not committed.
-10. The today-plus-next-five matrix emits daily numbers only for confirmed effective outgoing paths. Dynamic unconfirmed paths show `TBD`; index-overlay and synthetic quantities show `N/A`; unchanged designated contracts are omitted from the active-roll table.
+2. `observed_holdings_reported_notional` identifies a direct official book whose provider labels futures value as notional rather than accounting market value.
+3. `observed_from_holdings` means timing and destination are detected from successive dated files; it is not a projected roll schedule.
+4. `observed_index_future_overlay` identifies GSG's or CMDY's actual index-future holding; overlay quantities are never allocated across underlying commodities.
+5. `benchmark_component_weight_synthetic_replication` identifies WisdomTree or LYTR benchmark exposure; direct vehicle futures quantities and book values are shown as not applicable.
+6. `provider_announced` requires an exact official schedule.
+7. `official_annual_target_weight` and `official_methodology_target_weight` describe index targets, not linked-fund holdings.
+8. `projected_methodology` is a calculated window, not proof of trading.
+9. Dynamic or optimum-yield destination selection stays unknown until a current official file identifies it.
+10. Provider-reported current lots and book values/notional remain distinct from calculated indicative roll lots or per-day figures.
+11. Automatically normalized provider data stays in the timestamped local run; raw Bloomberg data is not committed.
+12. The today-plus-next-five matrix covers petroleum and natural gas but emits daily numbers only for confirmed effective outgoing paths. Dynamic unconfirmed paths show `TBD`; index-overlay and synthetic quantities show `N/A`; unchanged designated contracts are omitted from the active-roll table.

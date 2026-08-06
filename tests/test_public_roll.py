@@ -18,8 +18,10 @@ from roll_tracking.public_sources import (
     configured_public_documents,
     normalize_abrdn_holdings,
     normalize_amundi_factsheet_text,
+    normalize_direxion_holdings,
     normalize_invesco_holdings,
     normalize_ishares_holdings,
+    normalize_kraneshares_holdings,
     normalize_wisdomtree_factsheet_text,
     normalize_uscf_holdings,
     normalize_uscf_roll_schedule,
@@ -28,6 +30,7 @@ from roll_tracking.public_sources import (
     parse_ishares_fund_assets,
     parse_proshares_holdings,
     parse_wisdomtree_product_page,
+    kraneshares_holdings_url,
     refresh_public_documents,
 )
 from roll_tracking.reporting import aggregate_five_day_lot_projections, build_roll_intelligence
@@ -43,7 +46,7 @@ def test_official_energy_weights_and_contract_calendars_reconcile():
     assert tickers == {
         "USO", "BNO", "USL", "UGA", "UCO", "SCO", "DBO", "DBE", "DBC",
         "GSG", "BCI", "BCD", "USCI", "COMT", "CMDY", "CRUD", "HEAT",
-        "UGAS", "AIGE", "AIGO", "BRNT", "LYTR",
+        "UGAS", "AIGE", "AIGO", "BRNT", "LYTR", "UNG", "UNL", "KMLM", "COM",
     }
     assert not ({"OILK", "PDBC", "USE", "FTGC", "PIT", "WTIB", "SDCI", "UHN"} & tickers)
     assert all(str(fund["holdings_acquisition"]).startswith("official_") for fund in funds)
@@ -196,9 +199,9 @@ def test_roll_intelligence_keeps_targets_and_observed_holdings_separate(tmp_path
         output_dir=roll_output,
     )
     report = build_roll_intelligence(roll_output, as_of=date(2026, 8, 5))
-    assert result["configured_funds"] == 22
+    assert result["configured_funds"] == 26
     assert result["latest_holding_rows"] == 0
-    assert len(report.funds) == 22
+    assert len(report.funds) == 26
     assert (roll_output / "coverage_certification.csv").exists()
     assert {fund.certification_code for fund in report.funds} == {"GAP"}
     assert report.summary_windows
@@ -256,7 +259,7 @@ def test_public_document_refresh_is_network_optional(tmp_path):
     )
     assert payload["network_enabled"] is False
     assert all(document["status"] == "demo_network_skipped" for document in payload["documents"])
-    assert len(payload["provider_holdings"]) == 22
+    assert len(payload["provider_holdings"]) == 26
     assert all(row["status"] == "demo_network_skipped" for row in payload["provider_holdings"])
     assert payload["normalized_holdings_files"] == []
     assert payload["normalized_roll_schedule_files"] == []
@@ -351,6 +354,49 @@ def test_public_provider_normalizers_keep_dates_weights_and_derivative_mix():
     assert proshares_as_of == "2026-08-05"
     assert [row["weight"] for row in proshares_rows] == ["20.73%", "56.64%"]
     assert "SWAP" in proshares_rows[1]["description"]
+
+
+def test_kraneshares_and_direxion_normalizers_preserve_direct_signed_lots_and_notional():
+    kmlm_as_of, kmlm_rows = normalize_kraneshares_holdings(
+        "KMLM",
+        '''"KMLM Holdings","As of 2026-08-05","Holdings Are Subject To Change"
+Rank,"Company Name","% of Net Assets",Ticker,Identifier,Type,"Shares Held","Market Value($)","Notional Value($)"
+1,Cash,25.00,,--,Cash,"100,000,000","100,000,000",0
+2,"B 09/01/26",25.00,,US123,"Treasury Bill","100,000,000","100,000,000",0
+3,"WTI CRUDE FUTURE SEP26",0.00,CLU6,--,Future,300,0,"20,000,000"
+4,"NATURAL GAS FUTR SEP26",0.00,NGU26,--,Future,-500,0,"-10,000,000"
+''',
+    )
+    assert kmlm_as_of == "2026-08-05"
+    assert [row["ticker"] for row in kmlm_rows] == ["CLU6", "NGU26"]
+    assert [row["contracts"] for row in kmlm_rows] == ["300", "-500"]
+    assert [row["weight"] for row in kmlm_rows] == ["5.00000000%", "-2.50000000%"]
+    assert all(row["fund_assets"] == 400_000_000 for row in kmlm_rows)
+
+    page_url = "https://kraneshares.com/etf/kmlm/"
+    assert kraneshares_holdings_url(
+        "KMLM",
+        '<a id="full_holdings" href="https://kraneshares.com/csv/08_05_2026_kmlm_holdings.csv">Full Holdings</a>',
+        source_url=page_url,
+    ) == "https://kraneshares.com/csv/08_05_2026_kmlm_holdings.csv"
+
+    com_as_of, com_rows = normalize_direxion_holdings(
+        "COM",
+        '''Direxion Auspice Broad Commodity Strategy ETF
+COM
+Shares Outstanding:3000000
+
+"TradeDate","AccountTicker","StockTicker","SecurityDescription","Shares","Price","MarketValue","Cusip","HoldingsPercent"
+"8/6/2026 12:00:00 AM","COM","","CASH","90000000","1","90000000","CASH","90"
+"8/6/2026 12:00:00 AM","COM","CLZ6 ","WTI CRUDE FUTURE DEC26","100","100","10000000","CLZ6 COM","10"
+"8/6/2026 12:00:00 AM","COM","HOZ6 ","NY HARB ULSD FUT DEC26","50","100","5000000","HOZ6 COM","5"
+''',
+    )
+    assert com_as_of == "2026-08-06"
+    assert [row["ticker"] for row in com_rows] == ["CLZ6", "HOZ6"]
+    assert [row["contracts"] for row in com_rows] == ["100", "50"]
+    assert [row["weight"] for row in com_rows] == ["10.00000000%", "5.00000000%"]
+    assert all(row["fund_assets"] == 100_000_000 for row in com_rows)
 
 
 def test_abrdn_page_and_daily_holdings_preserve_aum_weight_value_and_lots():
@@ -650,15 +696,18 @@ FUND,Roll Begin,Roll End
 USO,3-Aug-26,7-Aug-26
 USL,6-Aug-26,
 UNG,13-Aug-26,18-Aug-26
+UNL,13-Aug-26,
 BNO,14-Aug-26,19-Aug-26
 """,
         funds=funds,
         source_url=source,
     )
-    assert [row["fund_ticker"] for row in rows] == ["USO", "USL", "BNO"]
+    assert [row["fund_ticker"] for row in rows] == ["USO", "USL", "UNG", "UNL", "BNO"]
     assert rows[0]["roll_start"] == "2026-08-03"
     assert rows[1]["roll_date"] == "2026-08-06"
-    assert rows[2]["product"] == "brent"
+    assert rows[2]["product"] == "natural_gas"
+    assert rows[3]["roll_date"] == "2026-08-13"
+    assert rows[4]["product"] == "brent"
     assert all(row["status"] == "provider_announced" for row in rows)
 
 
@@ -740,6 +789,78 @@ def test_uscf_book_values_and_indicative_roll_lots_are_preserved(tmp_path):
     assert outgoing.book_value_label == "$565,052,640 book value"
     assert outgoing.quantity_label == "7,512 lots"
     assert "7,512 remaining" in outgoing.roll_lots_label
+
+
+def test_unl_announced_ladder_roll_moves_only_the_lead_contract_twelve_months(tmp_path):
+    root = tmp_path / "public_roll"
+    shutil.copytree(PUBLIC_ROLL_ROOT / "config", root / "config")
+    holdings_dir = root / "inputs" / "holdings"
+    schedules_dir = root / "inputs" / "roll_schedules"
+    holdings_dir.mkdir(parents=True)
+    schedules_dir.mkdir(parents=True)
+    (holdings_dir / "UNL__2026-08-05__public_api.csv").write_text(
+        "fund_ticker,as_of,ticker,description,weight,exposure_value,market_value,contracts\n"
+        "UNL,2026-08-05,NGU26,NATURAL GAS FUTR SEP26,8.0%,1500000,1500000,42\n"
+        "UNL,2026-08-05,NGV26,NATURAL GAS FUTR OCT26,8.0%,1500000,1500000,43\n",
+        encoding="utf-8",
+    )
+    (schedules_dir / "USCF__2026-01-01__public_roll_schedule.csv").write_text(
+        "fund_ticker,product,roll_date,roll_start,roll_end,status,source_url\n"
+        "UNL,natural_gas,2026-08-13,,,provider_announced,https://example.test/roll.csv\n",
+        encoding="utf-8",
+    )
+    output = tmp_path / "output"
+    build(root, as_of=date(2026, 8, 6), months=2, output_dir=output)
+    report = build_roll_intelligence(output, as_of=date(2026, 8, 6))
+    unl = next(
+        row
+        for row in report.five_day_lot_projections
+        if row.owner == "UNL" and row.product == "natural_gas"
+    )
+    assert (unl.from_contract, unl.to_contract) == ("NGU26", "NGU27")
+    assert unl.lots_by_date == {"2026-08-13": 42.0}
+    unl_detail = next(fund for fund in report.funds if fund.ticker == "UNL")
+    lead = next(line for line in unl_detail.mix if line.contract == "NGU26")
+    deferred = next(line for line in unl_detail.mix if line.contract == "NGV26")
+    assert "NGU26 -> NGU27" in lead.next_roll
+    assert deferred.next_roll.startswith("Not outgoing this cycle")
+
+
+def test_dynamic_index_fund_keeps_direct_lots_without_inventing_a_roll_date(tmp_path):
+    root = tmp_path / "public_roll"
+    shutil.copytree(PUBLIC_ROLL_ROOT / "config", root / "config")
+    holdings_dir = root / "inputs" / "holdings"
+    (root / "inputs" / "roll_schedules").mkdir(parents=True)
+    holdings_dir.mkdir(parents=True)
+    path = holdings_dir / "KMLM__2026-08-05__official_public_csv_kraneshares.csv"
+    path.write_text(
+        "fund_ticker,as_of,ticker,description,weight,exposure_value,market_value,contracts\n"
+        "KMLM,2026-08-05,CLU6,WTI CRUDE FUTURE SEP26,6.2%,25000000,0,338\n"
+        "KMLM,2026-08-05,HOU6,NY HARB ULSD FUT SEP26,6.5%,26400000,0,166\n",
+        encoding="utf-8",
+    )
+    path.with_suffix(".csv.meta.json").write_text(
+        json.dumps(
+            {
+                "provider_as_of": "2026-08-05",
+                "source_url": "https://kraneshares.com/etf/kmlm/",
+                "holding_status": "observed_holdings_calculated_weight",
+            }
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "output"
+    build(root, as_of=date(2026, 8, 6), months=2, output_dir=output)
+    report = build_roll_intelligence(output, as_of=date(2026, 8, 6))
+    kmlm = next(fund for fund in report.funds if fund.ticker == "KMLM")
+    assert kmlm.certification_code == "B-DYNAMIC"
+    assert kmlm.roll_status == "observed_from_holdings"
+    assert {line.product: line.quantity_label for line in kmlm.mix} == {
+        "wti": "338 lots",
+        "ulsd": "166 lots",
+    }
+    assert all("Dynamic roll" in line.next_roll for line in kmlm.mix)
+    assert not any(line.roll_lots_label for line in kmlm.mix)
 
 
 def test_next_five_trading_day_lots_use_only_confirmed_direct_outgoing_books(tmp_path):

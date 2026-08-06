@@ -80,7 +80,7 @@ def _roll_summary_html(roll_report: RollIntelligenceReport | None) -> str:
         <section style="margin:0 0 28px 0;padding:18px;border:1px solid #c9d6e3;border-radius:9px;background:#f7fbff;">
           <h2 style="margin:0 0 5px 0;font-size:20px;line-height:1.25;color:#17324d;">Energy Roll Dates in the Next 31 Days</h2>
           <p style="margin:0 0 14px 0;font-size:13px;line-height:1.4;color:#5f6978;">
-            {html.escape(roll_report.as_of)} through {html.escape(roll_report.horizon_end)}. Focus is WTI, Brent, heating oil / ULSD, gasoil, and RBOB gasoline. Projected methodology windows are not proof of fund execution.
+            {html.escape(roll_report.as_of)} through {html.escape(roll_report.horizon_end)}. Focus is WTI, Brent, heating oil / ULSD, gasoil, RBOB gasoline, and natural gas. Projected methodology windows are not proof of fund execution.
           </p>
           <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #d7dee8;font-size:12px;line-height:1.35;">
             <thead>
@@ -133,7 +133,7 @@ def _five_day_lot_summary_html(roll_report: RollIntelligenceReport | None) -> st
         <section style="margin:0 0 18px 0;padding:18px;border:1px solid #c9d6e3;border-radius:9px;background:#f7fbff;">
           <h2 style="margin:0 0 5px 0;font-size:20px;line-height:1.25;color:#17324d;">Projected Outgoing Lots — Today + Next 5 Trading Days</h2>
           <p style="margin:0 0 14px 0;font-size:13px;line-height:1.4;color:#5f6978;">
-            WTI, Brent, NY Harbor ULSD / heating oil, gasoil, and RBOB. Values are indicative outgoing lots from the latest official book—not orders. TBD means a dynamic change or destination is unconfirmed; N/A means no direct component lots exist or are disclosed.
+            WTI, Brent, NY Harbor ULSD / heating oil, gasoil, RBOB, and natural gas. Values are indicative outgoing lots from the latest official book—not orders. TBD means a dynamic change or destination is unconfirmed; N/A means no direct component lots exist or are disclosed.
           </p>
           <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #d7dee8;font-size:11px;line-height:1.3;">
             <thead>

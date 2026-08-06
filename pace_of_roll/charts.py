@@ -961,7 +961,7 @@ def build_roll_summary_figure(
     fig.text(
         0.07,
         0.064,
-        "Today-plus-five focus: WTI, Brent, NY Harbor ULSD / heating oil, gasoil, and RBOB gasoline. Values are indicative outgoing lots, not orders. "
+        "Today-plus-five focus: WTI, Brent, NY Harbor ULSD / heating oil, gasoil, RBOB gasoline, and natural gas. Values are indicative outgoing lots, not orders. "
         "TBD means a dynamic change or destination is unconfirmed; N/A means an index overlay or synthetic exposure has no direct component lots.",
         fontsize=6.3,
         color=MUTED,

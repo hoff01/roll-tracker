@@ -250,7 +250,7 @@ def _enrich_provider_contract_paths(
         if not relevant:
             continue
         note = "Contract path mapped from dated official holdings and benchmark cadence; provider CSV announces dates."
-        if ticker == "USL":
+        if ticker in {"USL", "UNL"}:
             for event, holding in zip(relevant, ordered_holdings):
                 event.from_contract = holding.contract_code
                 event.to_contract = shift_contract_code(
@@ -334,7 +334,11 @@ def _fund_coverage(
         roll_status = "manual_current_selection_report_required"
         next_action = "Download and import the current DBIQ selection report."
     elif acquisition == "observed_from_holdings":
-        roll_status = "observed_from_holdings" if fund_holdings else "active_holdings_history_required"
+        roll_status = (
+            "observed_from_holdings"
+            if fund_holdings
+            else "dynamic_holdings_history_required"
+        )
         next_action = "Add the next dated holdings snapshot to measure contract changes."
     elif fund.get("index_id"):
         roll_status = "projected_methodology"
@@ -356,6 +360,8 @@ def _fund_coverage(
         holdings_status = "observed_index_future_overlay"
     elif "observed_holdings_calculated_weight" in holding_statuses:
         holdings_status = "observed_holdings_calculated_weight"
+    elif "observed_holdings_reported_notional" in holding_statuses:
+        holdings_status = "observed_holdings_reported_notional"
     elif "observed_lookthrough_holding" in holding_statuses:
         holdings_status = "observed_lookthrough_holding"
     elif fund_holdings:
@@ -365,11 +371,16 @@ def _fund_coverage(
     direct_holding_statuses = {
         "observed_holdings",
         "observed_holdings_calculated_weight",
+        "observed_holdings_reported_notional",
         "observed_lookthrough_holding",
     }
     if holdings_status in direct_holding_statuses and roll_status == "provider_announced":
         certification_code = "A"
         certification_label = "Direct dated futures lots plus provider-announced roll dates"
+        quantity_disclosure = "direct_futures_lots"
+    elif holdings_status in direct_holding_statuses and roll_status == "observed_from_holdings":
+        certification_code = "B-DYNAMIC"
+        certification_label = "Direct dated futures lots; dynamic roll timing is observed from successive holdings"
         quantity_disclosure = "direct_futures_lots"
     elif holdings_status in direct_holding_statuses:
         certification_code = "B"
@@ -578,12 +589,15 @@ def build(
             ),
             "funds_with_provider_announced_rolls": sum(row["roll_status"] == "provider_announced" for row in coverage),
             "funds_with_methodology_projection": sum(row["roll_status"] == "projected_methodology" for row in coverage),
+            "funds_with_dynamic_roll_observation": sum(
+                row["roll_status"] == "observed_from_holdings" for row in coverage
+            ),
             "funds_with_official_index_target_weights": sum(
                 str(row["index_weight_status"]).startswith("official_") for row in coverage
             ),
             "certification_counts": {
                 code: sum(row["certification_code"] == code for row in coverage)
-                for code in ("A", "B", "C-OVERLAY", "C-SYNTH", "GAP")
+                for code in ("A", "B", "B-DYNAMIC", "C-OVERLAY", "C-SYNTH", "GAP")
             },
             "normalized_latest_holding_rows": len(holdings),
             "index_target_weight_rows": len(index_weights),

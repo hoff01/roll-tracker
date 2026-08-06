@@ -124,7 +124,7 @@ def test_catalog_addition_and_order_drive_pdf_email_and_manifest(tmp_path, setti
         output_dir=output_dir,
     )
 
-    assert len(PdfReader(result["pdf_path"]).pages) == 15
+    assert len(PdfReader(result["pdf_path"]).pages) == 17
     assert [path.name for path in result["image_paths"].values()] == [
         "01_wti.png",
         "02_natural_gas.png",

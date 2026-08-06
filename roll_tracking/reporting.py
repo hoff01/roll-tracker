@@ -20,13 +20,14 @@ PRODUCT_LABELS = {
     "natural_gas": "Natural Gas",
     "unknown": "Unspecified",
 }
-ROLL_FOCUS_PRODUCTS = ("wti", "brent", "ulsd", "gasoil", "rbob")
+ROLL_FOCUS_PRODUCTS = ("wti", "brent", "ulsd", "gasoil", "rbob", "natural_gas")
 ROLL_FOCUS_LABELS = {
     "wti": "WTI",
     "brent": "Brent",
     "ulsd": "HO / ULSD",
     "gasoil": "Gasoil",
     "rbob": "RBOB",
+    "natural_gas": "Natural Gas",
 }
 ROLL_FOCUS_SHORT_LABELS = {
     "wti": "WTI",
@@ -34,6 +35,7 @@ ROLL_FOCUS_SHORT_LABELS = {
     "ulsd": "HO",
     "gasoil": "GO",
     "rbob": "RB",
+    "natural_gas": "NG",
 }
 
 
@@ -1007,6 +1009,7 @@ def _fund_detail(
                 "reported notional"
                 if holding_status in {
                     "observed_holdings_calculated_weight",
+                    "observed_holdings_reported_notional",
                     "observed_index_future_overlay",
                 }
                 or str(fund.get("provider") or "") == "First Trust"
@@ -1040,6 +1043,19 @@ def _fund_detail(
                 window,
                 contract_expiry=str(row.get("contract_expiry") or ""),
             )
+            if window is None and str(evidence.get("roll_status") or "") == "observed_from_holdings":
+                next_roll = "Dynamic roll; timing and destination observed from successive official holdings"
+            if (
+                window is not None
+                and window.status.startswith("provider_announced")
+                and window.from_contract
+                and contract
+                and contract != window.from_contract
+            ):
+                next_roll = (
+                    f"Not outgoing this cycle; {window.date_label} rolls "
+                    f"{window.from_contract} -> {window.to_contract or 'destination unconfirmed'}"
+                )
             if holding_status == "observed_index_future_overlay":
                 expiry = str(row.get("contract_expiry") or "")
                 expiry_note = ""
@@ -1062,7 +1078,10 @@ def _fund_detail(
                     basis={
                         "observed_lookthrough_holding": "Official subsidiary look-through holding",
                         "observed_holdings_calculated_weight": (
-                            "Official holding; weight = notional / disclosed book value"
+                            "Official holding; weight calculated from disclosed official values"
+                        ),
+                        "observed_holdings_reported_notional": (
+                            "Official direct holding; provider-reported notional and weight"
                         ),
                         "observed_index_future_overlay": (
                             "Official index-future overlay; component lots are not disclosed"
@@ -1174,7 +1193,10 @@ def _fund_detail(
         "observed_holdings": "Dated official fund holdings",
         "observed_lookthrough_holding": "Dated official subsidiary look-through holdings",
         "observed_holdings_calculated_weight": (
-            "Dated official holdings; energy weights calculated from disclosed book value"
+            "Dated official holdings; derivative weights calculated from disclosed official values"
+        ),
+        "observed_holdings_reported_notional": (
+            "Dated official direct holdings with provider-reported notional and weight"
         ),
         "observed_index_future_overlay": (
             "Dated official index future; components are benchmark look-through"
