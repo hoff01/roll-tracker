@@ -124,7 +124,7 @@ def test_catalog_addition_and_order_drive_pdf_email_and_manifest(tmp_path, setti
         output_dir=output_dir,
     )
 
-    assert len(PdfReader(result["pdf_path"]).pages) == 11
+    assert len(PdfReader(result["pdf_path"]).pages) == 12
     assert [path.name for path in result["image_paths"].values()] == [
         "01_wti.png",
         "02_natural_gas.png",
@@ -145,6 +145,7 @@ def test_catalog_addition_and_order_drive_pdf_email_and_manifest(tmp_path, setti
     ]
     assert positions == sorted(positions)
     assert "PDF is attached" not in preview
+    assert "Projected Outgoing Lots — Next 5 Trading Days" in preview
     assert "Roll Dates in the Next 31 Days" in preview
 
 

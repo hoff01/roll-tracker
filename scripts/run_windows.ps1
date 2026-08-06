@@ -87,7 +87,7 @@ function Test-ManagedDependencies([string]$PythonPath) {
     if ($LASTEXITCODE -ne 0) {
         return $false
     }
-    & $PythonPath -c "import blpapi, matplotlib, numpy, pandas, PIL, pypdf, win32com.client" *> $null
+    & $PythonPath -c "import blpapi, matplotlib, numpy, pandas, pandas_market_calendars, PIL, pypdf, win32com.client" *> $null
     return $LASTEXITCODE -eq 0
 }
 

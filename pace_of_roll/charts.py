@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import re
 import textwrap
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -19,7 +20,13 @@ from matplotlib.ticker import FuncFormatter, MaxNLocator
 
 from .config import ReportSettings
 from .models import ProductRollReport
-from roll_tracking.reporting import FundHoldingDetail, RollIntelligenceReport, RollWindowSummary
+from roll_tracking.reporting import (
+    FundHoldingDetail,
+    RollFocusSummary,
+    RollIntelligenceReport,
+    aggregate_crude_distillate_windows,
+    aggregate_five_day_lot_projections,
+)
 
 
 BLUE = "#3b8eea"
@@ -732,7 +739,7 @@ def _add_page_footer(fig: plt.Figure, page_number: int, page_count: int) -> None
     )
 
 
-def _summary_status_color(window: RollWindowSummary) -> str:
+def _summary_status_color(window: RollFocusSummary) -> str:
     if window.status.startswith("provider_announced"):
         return GREEN
     if window.status == "projected_no_contract_change":
@@ -783,11 +790,12 @@ def build_roll_summary_figure(
             bbox={"boxstyle": "round,pad=0.35", "facecolor": "#fff3cd", "edgecolor": "#e1bd64"},
         )
 
-    windows = list(roll_report.summary_windows)
+    five_day_rows = aggregate_five_day_lot_projections(roll_report)
+    windows = aggregate_crude_distillate_windows(roll_report.summary_windows)
     announced = sum(window.status.startswith("provider_announced") for window in windows)
     projected = sum(window.status.startswith("projected") for window in windows)
     kpis = (
-        ("ROLL WINDOWS", str(len(windows))),
+        ("5-DAY FUND ROWS", str(len(five_day_rows))),
         ("PROVIDER ANNOUNCED", str(announced)),
         ("METHODOLOGY PROJECTED", str(projected)),
         ("FUNDS COVERED", str(len(roll_report.funds))),
@@ -810,25 +818,106 @@ def build_roll_summary_figure(
         fig.text(x + 0.012, 0.853, label, fontsize=6.7, color=MUTED, fontweight="bold", ha="left")
         fig.text(x + 0.012, 0.826, value, fontsize=14, color=NAVY, fontweight="bold", ha="left")
 
-    fig.text(0.07, 0.785, "ROLL DATES IN THE NEXT 31 DAYS", fontsize=9.2, color=NAVY, fontweight="bold")
-    columns = (
-        (0.07, 0.12, "INDEX / FUND"),
-        (0.19, 0.15, "COMMODITY"),
-        (0.34, 0.13, "ROLL WINDOW"),
-        (0.47, 0.17, "CONTRACT"),
-        (0.64, 0.16, "INDICATIVE LOTS"),
-        (0.80, 0.13, "EVIDENCE"),
+    fig.text(
+        0.07,
+        0.785,
+        "PROJECTED OUTGOING LOTS | NEXT 5 TRADING DAYS",
+        fontsize=9.2,
+        color=NAVY,
+        fontweight="bold",
     )
-    header_y = 0.746
+    five_columns = [
+        (0.07, 0.075, "FUND"),
+        (0.145, 0.185, "ENERGY / CONTRACT PATH"),
+    ]
+    for index, session in enumerate(roll_report.next_trading_days):
+        session_day = date.fromisoformat(session)
+        five_columns.append(
+            (
+                0.33 + index * 0.098,
+                0.098,
+                f"{session_day.strftime('%a').upper()}\n{session_day.strftime('%b').upper()} {session_day.day}",
+            )
+        )
+    five_columns.append((0.82, 0.11, "BASIS"))
+    five_header_y = 0.744
     fig.add_artist(
-        Rectangle((0.07, header_y), 0.86, 0.031, transform=fig.transFigure, facecolor="#e8edf3", edgecolor=BORDER)
+        Rectangle((0.07, five_header_y), 0.86, 0.034, transform=fig.transFigure, facecolor="#e8edf3", edgecolor=BORDER)
+    )
+    for x, _column_width, label in five_columns:
+        fig.text(
+            x + 0.004,
+            five_header_y + 0.017,
+            label,
+            fontsize=5.4,
+            color="#44505f",
+            fontweight="bold",
+            va="center",
+            linespacing=0.9,
+        )
+    display_five_day = five_day_rows[:10]
+    five_row_height = min(0.033, 0.30 / max(1, len(display_five_day)))
+    for row_index, row in enumerate(display_five_day):
+        y = five_header_y - (row_index + 1) * five_row_height
+        background = "white" if row_index % 2 == 0 else "#f8fafc"
+        fig.add_artist(
+            Rectangle(
+                (0.07, y),
+                0.86,
+                five_row_height,
+                transform=fig.transFigure,
+                facecolor=background,
+                edgecolor="#e0e5eb",
+                linewidth=0.5,
+            )
+        )
+        values = (row.owner, row.product_label, *row.daily_labels, row.basis_label)
+        wraps = (13, 29, 13, 13, 13, 13, 13, 20)
+        for (x, _column_width, _label), value, wrap_width in zip(
+            five_columns,
+            values,
+            wraps,
+            strict=True,
+        ):
+            fig.text(
+                x + 0.004,
+                y + five_row_height / 2,
+                _wrapped_cell(str(value), width=wrap_width, max_lines=3),
+                fontsize=4.25 if len(display_five_day) > 8 else 4.65,
+                color=TEXT,
+                ha="left",
+                va="center",
+                linespacing=0.9,
+            )
+
+    five_bottom = five_header_y - len(display_five_day) * five_row_height
+    next_title_y = five_bottom - 0.032
+    fig.text(
+        0.07,
+        next_title_y,
+        "ENERGY ROLL DATES IN THE NEXT 31 DAYS",
+        fontsize=8.2,
+        color=NAVY,
+        fontweight="bold",
+    )
+    columns = (
+        (0.07, 0.08, "FUND / INDEX"),
+        (0.15, 0.13, "ENERGY"),
+        (0.28, 0.12, "ROLL WINDOW"),
+        (0.40, 0.21, "CURRENT > DESTINATION"),
+        (0.61, 0.21, "CURRENT BOOK / DAY"),
+        (0.82, 0.11, "EVIDENCE"),
+    )
+    header_y = next_title_y - 0.036
+    fig.add_artist(
+        Rectangle((0.07, header_y), 0.86, 0.029, transform=fig.transFigure, facecolor="#e8edf3", edgecolor=BORDER)
     )
     for x, _column_width, label in columns:
-        fig.text(x + 0.006, header_y + 0.016, label, fontsize=6.2, color="#44505f", fontweight="bold", va="center")
+        fig.text(x + 0.006, header_y + 0.0145, label, fontsize=5.5, color="#44505f", fontweight="bold", va="center")
 
-    display_windows = windows[:22]
-    available_height = 0.61
-    row_height = min(0.047, available_height / max(1, len(display_windows)))
+    display_windows = windows[:8]
+    available_height = max(0.08, header_y - 0.125)
+    row_height = min(0.034, available_height / max(1, len(display_windows)))
     for row_index, window in enumerate(display_windows):
         y = header_y - (row_index + 1) * row_height
         background = "white" if row_index % 2 == 0 else "#f8fafc"
@@ -840,17 +929,17 @@ def build_roll_summary_figure(
             window.product_label,
             window.date_label,
             window.contract_label,
-            window.lot_label if window.outgoing_lots is not None else "-",
+            window.lot_label,
             window.evidence_label,
         )
-        widths = (14, 18, 16, 22, 20, 18)
+        widths = (18, 17, 15, 45, 45, 16)
         for (x, _column_width, _label), value, wrap_width in zip(columns, values, widths, strict=True):
-            wrapped = "\n".join(textwrap.wrap(str(value), width=wrap_width)[:2])
+            wrapped = _wrapped_cell(str(value), width=wrap_width, max_lines=2)
             fig.text(
                 x + 0.006,
                 y + row_height / 2,
                 wrapped,
-                fontsize=5.15 if len(display_windows) > 18 else (5.7 if len(display_windows) > 14 else 6.25),
+                fontsize=4.85 if len(display_windows) > 6 else 5.35,
                 color=_summary_status_color(window) if value == window.evidence_label else TEXT,
                 ha="left",
                 va="center",
@@ -859,7 +948,7 @@ def build_roll_summary_figure(
     if len(windows) > len(display_windows):
         fig.text(
             0.07,
-            0.116,
+            0.103,
             f"{len(windows) - len(display_windows)} additional windows are listed in roll_intelligence_report.json.",
             fontsize=6.6,
             color=MUTED,
@@ -867,10 +956,10 @@ def build_roll_summary_figure(
         )
     fig.text(
         0.07,
-        0.075,
-        "Evidence boundary: Provider-announced dates, methodology projections, and observed holdings are separate. "
-        "A projected window is not proof that a fund traded. Lot estimates use the latest reported outgoing book.",
-        fontsize=7.0,
+        0.064,
+        "Five-day focus: WTI, Brent, NY Harbor ULSD / heating oil, gasoil, and RBOB gasoline. Values are indicative outgoing lots, not orders. "
+        "TBD means a dynamic change or destination is unconfirmed; N/A means GSG benchmark look-through or synthetic exposure has no direct component lots.",
+        fontsize=6.3,
         color=MUTED,
         ha="left",
         va="bottom",
@@ -881,7 +970,12 @@ def build_roll_summary_figure(
 
 
 def _fund_status_color(fund: FundHoldingDetail) -> str:
-    return GREEN if fund.holdings_status == "observed_holdings" else "#8a6100"
+    return (
+        GREEN
+        if fund.holdings_status.startswith("observed_")
+        or fund.holdings_status == "benchmark_component_weight_synthetic_replication"
+        else "#8a6100"
+    )
 
 
 def _wrapped_cell(value: str, *, width: int, max_lines: int = 4) -> str:
@@ -903,7 +997,7 @@ def _fund_card(fig: plt.Figure, fund: FundHoldingDetail, *, x: float, y: float, 
     )
     fig.text(x + 0.014, y + height - 0.020, fund.ticker, fontsize=12.5, color="white", fontweight="bold", va="center")
     fig.text(
-        x + 0.075,
+        x + 0.115,
         y + height - 0.020,
         textwrap.shorten(fund.name, width=72, placeholder="..."),
         fontsize=8.2,
@@ -922,19 +1016,30 @@ def _fund_card(fig: plt.Figure, fund: FundHoldingDetail, *, x: float, y: float, 
     fig.text(
         x + 0.014,
         y + height - 0.102,
-        fund.evidence_note,
+        textwrap.shorten(fund.evidence_note, width=78, placeholder="..."),
         fontsize=6.5,
         color=_fund_status_color(fund),
         fontweight="bold",
         va="center",
     )
+    if fund.fund_assets_label != "Fund AUM not reported":
+        fig.text(
+            x + width - 0.014,
+            y + height - 0.102,
+            fund.fund_assets_label,
+            fontsize=6.0,
+            color=TEXT,
+            fontweight="bold",
+            ha="right",
+            va="center",
+        )
     table_top = y + height - 0.126
     table_bottom = y + 0.052
     mix = list(fund.mix)
     row_height = min(0.045, (table_top - table_bottom) / (len(mix) + 1))
     headers = (
         (x + 0.014, "COMPONENT"),
-        (x + width * 0.31, "WEIGHT / BOOK VALUE"),
+        (x + width * 0.31, "WEIGHT / POSITION VALUE"),
         (x + width * 0.53, "CONTRACT / BOOK QTY"),
         (x + width * 0.69, "NEXT ROLL / INDICATIVE LOTS"),
     )

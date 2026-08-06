@@ -6,11 +6,28 @@
       "name": "S&P GSCI",
       "provider": "S&P Dow Jones Indices",
       "source_url": "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-gsci.pdf",
+      "supporting_source_urls": [
+        "https://www.spglobal.com/spdji/en/documents/index-policies/sp-commodities-indices-policies-practices.pdf"
+      ],
       "calendar_type": "monthly_business_days",
+      "calendar_id": "nyse_projected",
       "roll_business_days": [5, 6, 7, 8, 9],
       "cumulative_roll_in_pct": [20, 40, 60, 80, 100],
       "sleeves": ["standard"],
       "contract_rule": "Use Table 1 of the current public S&P GSCI methodology for designated energy contracts; refresh the calendar when the methodology changes.",
+      "status": "projected_methodology"
+    },
+    {
+      "id": "SPGSCI_DR",
+      "name": "S&P GSCI Dynamic Roll",
+      "provider": "S&P Dow Jones Indices",
+      "source_url": "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-gsci-dynamic-roll.pdf",
+      "calendar_type": "monthly_business_days",
+      "calendar_id": "nyse_projected",
+      "roll_business_days": [5, 6, 7, 8, 9],
+      "cumulative_roll_in_pct": [20, 40, 60, 80, 100],
+      "sleeves": ["dynamic"],
+      "contract_rule": "The destination contract is selected dynamically under the current public methodology; current official holdings identify the active contract.",
       "status": "projected_methodology"
     },
     {
@@ -19,10 +36,57 @@
       "provider": "Bloomberg Index Services",
       "source_url": "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf",
       "calendar_type": "monthly_business_days",
+      "calendar_id": "bcom_business_days_projected",
       "roll_business_days": [6, 7, 8, 9, 10],
       "cumulative_roll_in_pct": [20, 40, 60, 80, 100],
       "sleeves": ["standard"],
       "contract_rule": "Energy lead-month mapping is projected from the February 2026 public methodology and must be replaced if Bloomberg publishes a newer calendar.",
+      "status": "projected_methodology"
+    },
+    {
+      "id": "BCOMCO4T",
+      "name": "Bloomberg Commodity Brent Crude Subindex 4W Total Return",
+      "provider": "Bloomberg Index Services",
+      "source_url": "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf",
+      "supporting_source_urls": [
+        "https://assets.bbhub.io/professional/sites/27/Bloomberg-Commodity-4-Week-Total-Return-Index-Methodology.pdf"
+      ],
+      "calendar_type": "monthly_business_days",
+      "calendar_id": "bcom_business_days_projected",
+      "roll_business_days": [6, 7, 8, 9, 10],
+      "cumulative_roll_in_pct": [20, 40, 60, 80, 100],
+      "sleeves": ["brent_subindex"],
+      "contract_rule": "The futures leg follows the standard BCOM Brent lead and next contract schedule. The separate 4W methodology adds the U.S. Treasury four-week bill return to the total-return wrapper; it does not change the futures roll window.",
+      "status": "projected_methodology"
+    },
+    {
+      "id": "BCOMF3",
+      "name": "Bloomberg Commodity Index 3 Month Forward",
+      "provider": "Bloomberg Index Services",
+      "source_url": "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf",
+      "calendar_type": "monthly_business_days",
+      "calendar_id": "bcom_business_days_projected",
+      "roll_business_days": [6, 7, 8, 9, 10],
+      "cumulative_roll_in_pct": [20, 40, 60, 80, 100],
+      "sleeves": ["three_month_forward"],
+      "contract_rule": "Appendix J defines the three-month-forward contract as the contract that would be lead or next in the third succeeding calendar month; it uses the standard BCOM sixth-through-tenth-business-day roll.",
+      "status": "projected_methodology"
+    },
+    {
+      "id": "BEMEWTR",
+      "name": "Bloomberg Energy and Metals Equal-Weighted Total Return Index",
+      "provider": "Bloomberg Index Services",
+      "source_url": "https://data.bloomberglp.com/professional/sites/10/Bloomberg-Energy-and-Metals-EW-Index-Methodology-Document.pdf",
+      "supporting_source_urls": [
+        "https://www.lme.com/-/media/files/trading/lme-trading-calendar-2025-2035.pdf"
+      ],
+      "calendar_type": "monthly_business_days",
+      "calendar_id": "nymex_lme_intersection_projected",
+      "roll_business_days": [1, 2, 3, 4],
+      "cumulative_roll_in_pct": [25, 50, 75, 100],
+      "sleeves": ["equal_weighted"],
+      "sleeve_weight_pct": 8.333333,
+      "contract_rule": "The methodology assigns one twelfth to each of 12 components, rolls 25 percent on each of the first four business days, and identifies WTI, Brent, low-sulfur gasoil, and natural gas as the energy components.",
       "status": "projected_methodology"
     },
     {
@@ -31,6 +95,7 @@
       "provider": "Bloomberg Index Services",
       "source_url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/UCO",
       "calendar_type": "monthly_business_days",
+      "calendar_id": "bloomberg_business_days_projected",
       "roll_business_days": [2, 3],
       "cumulative_roll_in_pct": [null, null],
       "sleeves": ["monthly", "june_annual", "december_annual"],
@@ -42,37 +107,40 @@
       "id": "DBIQ_OY_CRUDE",
       "name": "DBIQ Optimum Yield Crude Oil Index",
       "provider": "Deutsche Bank Index Quant",
-      "source_url": "https://index.db.com/dbiq-web/",
-      "calendar_type": "current_selection_report_required",
-      "roll_business_days": [],
-      "cumulative_roll_in_pct": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1328237/000119312526083563/dbc-20251231.htm",
+      "calendar_type": "monthly_business_days",
+      "calendar_id": "dbiq_business_days_projected",
+      "roll_business_days": [2, 3, 4, 5, 6],
+      "cumulative_roll_in_pct": [null, null, null, null, null],
       "sleeves": ["dynamic_modified_optimum_yield"],
-      "contract_rule": "Ingest the current monthly DBIQ selection report. Legacy fixed dates are not valid after the November 2025 methodology change.",
-      "status": "manual_current_selection_report"
+      "contract_rule": "After the first-Index-Business-Day replacement test, any required roll occurs on the second through sixth Index Business Days; destination is selected dynamically from eligible contracts.",
+      "status": "projected_methodology"
     },
     {
       "id": "DBIQ_OY_ENERGY",
       "name": "DBIQ Optimum Yield Energy Index",
       "provider": "Deutsche Bank Index Quant",
-      "source_url": "https://index.db.com/dbiq-web/",
-      "calendar_type": "current_selection_report_required",
-      "roll_business_days": [],
-      "cumulative_roll_in_pct": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1328237/000119312526083563/dbc-20251231.htm",
+      "calendar_type": "monthly_business_days",
+      "calendar_id": "dbiq_business_days_projected",
+      "roll_business_days": [2, 3, 4, 5, 6],
+      "cumulative_roll_in_pct": [null, null, null, null, null],
       "sleeves": ["dynamic_modified_optimum_yield"],
-      "contract_rule": "Ingest the current monthly DBIQ selection report for every energy component.",
-      "status": "manual_current_selection_report"
+      "contract_rule": "Each energy component is tested on the first Index Business Day; any required roll occurs on the second through sixth Index Business Days with a dynamically selected destination.",
+      "status": "projected_methodology"
     },
     {
       "id": "DBIQ_OY_DIVERSIFIED",
       "name": "DBIQ Optimum Yield Diversified Commodity Index",
       "provider": "Deutsche Bank Index Quant",
-      "source_url": "https://index.db.com/dbiq-web/",
-      "calendar_type": "current_selection_report_required",
-      "roll_business_days": [],
-      "cumulative_roll_in_pct": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1328237/000119312526083563/dbc-20251231.htm",
+      "calendar_type": "monthly_business_days",
+      "calendar_id": "dbiq_business_days_projected",
+      "roll_business_days": [2, 3, 4, 5, 6],
+      "cumulative_roll_in_pct": [null, null, null, null, null],
       "sleeves": ["dynamic_modified_optimum_yield"],
-      "contract_rule": "Ingest the current monthly DBIQ selection and annual weight files; isolate oil and energy components in output.",
-      "status": "manual_current_selection_report"
+      "contract_rule": "Each component is tested on the first Index Business Day; any required roll occurs on the second through sixth Index Business Days with a dynamically selected destination.",
+      "status": "projected_methodology"
     }
   ]
 }

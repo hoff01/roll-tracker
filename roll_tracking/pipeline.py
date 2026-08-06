@@ -21,12 +21,21 @@ CATALOG_FIELDS = [
     "provider",
     "coverage_tier",
     "vehicle_type",
+    "position_structure",
     "exposure",
     "benchmark_or_strategy",
     "holdings_acquisition",
     "roll_acquisition",
     "index_id",
+    "cusip",
+    "isin",
+    "bloomberg_security",
     "holdings_source_url",
+    "holdings_data_url",
+    "holdings_data_url_templates",
+    "holdings_filter_mode",
+    "holding_status",
+    "weight_basis",
     "roll_source_url",
     "roll_policy",
     "notes",
@@ -198,6 +207,23 @@ def _enrich_provider_contract_paths(
             and _event_bounds(event)[1] >= as_of
         ]
         relevant.sort(key=lambda event: _event_bounds(event)[0])
+        fund_windows = [
+            event
+            for event in events
+            if event.fund_ticker == ticker
+            and event.product == product
+            and event.status == "provider_announced_fund_window"
+            and not event.from_contract
+            and not event.to_contract
+            and _event_bounds(event) is not None
+            and _event_bounds(event)[1] >= as_of
+        ]
+        for event in fund_windows:
+            event.from_contract = ordered_holdings[0].contract_code
+            event.notes = (
+                f"{event.notes} Current contract identified from the dated official fund book; "
+                "the destination contract remains unannounced."
+            ).strip()
         if not relevant:
             continue
         note = "Contract path mapped from dated official holdings and benchmark cadence; provider CSV announces dates."
@@ -293,13 +319,32 @@ def _fund_coverage(
     else:
         roll_status = "manual_provider_schedule_required"
         next_action = "Download and import the provider's announced roll schedule."
-    unparsed = sum(1 for record in fund_holdings if not record.contract_code)
+    unparsed = sum(
+        1
+        for record in fund_holdings
+        if not record.contract_code
+        and record.status != "benchmark_component_weight_synthetic_replication"
+    )
+    holding_statuses = {record.status for record in fund_holdings}
+    if "benchmark_component_weight_synthetic_replication" in holding_statuses:
+        holdings_status = "benchmark_component_weight_synthetic_replication"
+        next_action = "Refresh the next official monthly factsheet; direct futures lots do not apply to synthetic replication."
+    elif "observed_index_future_overlay" in holding_statuses:
+        holdings_status = "observed_index_future_overlay"
+    elif "observed_holdings_calculated_weight" in holding_statuses:
+        holdings_status = "observed_holdings_calculated_weight"
+    elif "observed_lookthrough_holding" in holding_statuses:
+        holdings_status = "observed_lookthrough_holding"
+    elif fund_holdings:
+        holdings_status = "observed_holdings"
+    else:
+        holdings_status = "manual_download_required"
     return {
         "ticker": ticker,
         "name": fund["name"],
         "provider": fund["provider"],
         "coverage_tier": fund["coverage_tier"],
-        "holdings_status": "observed_holdings" if fund_holdings else "manual_download_required",
+        "holdings_status": holdings_status,
         "holdings_as_of": max((record.as_of for record in fund_holdings), default=None),
         "futures_holding_rows": len(fund_holdings),
         "unparsed_contract_rows": unparsed,
@@ -356,8 +401,12 @@ def _build_feed(
                 "name": fund["name"],
                 "provider": fund["provider"],
                 "coverage_tier": fund["coverage_tier"],
+                "vehicle_type": fund.get("vehicle_type"),
+                "position_structure": fund.get("position_structure"),
                 "benchmark_or_strategy": fund["benchmark_or_strategy"],
                 "exposure": list(fund.get("exposure") or []),
+                "isin": fund.get("isin"),
+                "bloomberg_security": fund.get("bloomberg_security"),
                 "holdings_source_url": fund.get("holdings_source_url"),
                 "roll_source_url": fund.get("roll_source_url"),
                 "roll_policy": fund.get("roll_policy"),
@@ -466,11 +515,17 @@ def build(
         "as_of": as_of.isoformat(),
         "summary": {
             "configured_funds": len(funds),
-            "funds_with_observed_holdings": sum(row["holdings_status"] == "observed_holdings" for row in coverage),
+            "funds_with_observed_holdings": sum(
+                str(row["holdings_status"]).startswith("observed_") for row in coverage
+            ),
+            "funds_with_synthetic_benchmark_weights": sum(
+                row["holdings_status"] == "benchmark_component_weight_synthetic_replication"
+                for row in coverage
+            ),
             "funds_with_provider_announced_rolls": sum(row["roll_status"] == "provider_announced" for row in coverage),
             "funds_with_methodology_projection": sum(row["roll_status"] == "projected_methodology" for row in coverage),
             "funds_with_official_index_target_weights": sum(
-                row["index_weight_status"] == "official_annual_target_weight" for row in coverage
+                str(row["index_weight_status"]).startswith("official_") for row in coverage
             ),
             "normalized_latest_holding_rows": len(holdings),
             "index_target_weight_rows": len(index_weights),

@@ -13,7 +13,12 @@ from PIL import Image
 from pypdf import PdfReader
 
 from .analytics import build_roll_reports
-from .bloomberg import BloombergUnavailableError, pull_bloomberg_data
+from .bloomberg import (
+    BloombergError,
+    BloombergUnavailableError,
+    pull_bloomberg_data,
+    pull_bloomberg_roll_reference_snapshot,
+)
 from .charts import holdings_appendix_page_count, render_reports
 from .config import REPO_ROOT, ReportSettings, Settings, default_runtime_root
 from .demo import generate_demo_data
@@ -136,7 +141,11 @@ def validate_report_assets(
         )
     page_checks: list[dict[str, Any]] = []
     summary_text = reader.pages[0].extract_text() or ""
-    if "Complete Roll Pull" not in summary_text or "ROLL DATES IN THE NEXT 31 DAYS" not in summary_text:
+    if (
+        "Complete Roll Pull" not in summary_text
+        or "NEXT 5 TRADING DAYS" not in summary_text
+        or "ROLL DATES IN THE NEXT 31 DAYS" not in summary_text
+    ):
         raise ReportAssetError("PDF first page does not contain the required upcoming-roll summary")
     page_checks.append(
         {
@@ -316,6 +325,28 @@ def run_pipeline(
     observations_path = data_dir / "open_interest.csv"
     contracts.to_csv(contracts_path, index=False)
     observations.to_csv(observations_path, index=False)
+    bloomberg_reference_path = data_dir / "bloomberg_roll_reference_snapshot.json"
+    if demo:
+        bloomberg_reference = {
+            "status": "demo_skipped",
+            "requested_as_of": as_of.isoformat(),
+            "authoritative_public_fallback": True,
+            "note": "Bloomberg reference enrichment is optional and is attempted during a live run only.",
+        }
+    else:
+        try:
+            bloomberg_reference = pull_bloomberg_roll_reference_snapshot(settings, as_of)
+        except BloombergError as exc:
+            bloomberg_reference = {
+                "status": "unavailable_public_sources_used",
+                "requested_as_of": as_of.isoformat(),
+                "authoritative_public_fallback": True,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+            warnings.append(
+                "Optional Bloomberg index/fund reference enrichment was unavailable; official public sources were used."
+            )
+    _write_manifest(bloomberg_reference_path, bloomberg_reference)
     reports = build_roll_reports(contracts, observations, settings)
     freshness = validate_report_freshness(reports, as_of, settings.report)
     common_data_through = min(report.as_of for report in reports)
@@ -368,9 +399,17 @@ def run_pipeline(
     if email_mode != "none":
         recipients = read_recipients(settings.email.recipients_file)
     roll_files = sorted(path for path in roll_output_dir.rglob("*") if path.is_file())
-    files = [pdf_path, preview_path, contracts_path, observations_path, *image_paths.values(), *roll_files]
+    files = [
+        pdf_path,
+        preview_path,
+        contracts_path,
+        observations_path,
+        bloomberg_reference_path,
+        *image_paths.values(),
+        *roll_files,
+    ]
     manifest = {
-        "schema_version": 5,
+        "schema_version": 7,
         "built_at": datetime.now().astimezone().isoformat(),
         "requested_as_of": as_of.isoformat(),
         "common_data_through": common_data_through.isoformat(),
@@ -399,6 +438,7 @@ def run_pipeline(
         "asset_validation": asset_validation,
         "warnings": warnings,
         "public_roll": {
+            "bloomberg_reference_enrichment": bloomberg_reference,
             "build": {
                 "as_of": roll_build["as_of"],
                 "configured_funds": roll_build["configured_funds"],

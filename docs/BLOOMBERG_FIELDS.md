@@ -33,6 +33,8 @@ Session startup, service opening, request timeouts, security errors, field excep
 
 Requests use daily periodicity, explicit start/end dates, and no non-trading-day fill. Returned observations are preserved in the licensed runtime CSV.
 
+The optional public-roll audit snapshot also requests reference fields for `BCOMCO4T Index` and `BRNT LN Equity`, alongside the configured BCOM, BEMEWTR, BCI, BCD, and LYTR references. Those entitlement-dependent fields are enrichment only; official public sources remain controlling.
+
 ## Product ticker candidates
 
 `config/products.toml` is the executable source of truth. The defaults are:

@@ -12,12 +12,16 @@ class HoldingRecord:
     product: str
     contract_code: str
     contract_month: str
+    contract_expiry: str
     description: str
     provider_weight_pct: float | None
     futures_basket_weight_pct: float | None
     exposure_value: float | None
     market_value: float | None
     contracts: float | None
+    fund_assets: float | None
+    fund_assets_currency: str
+    fund_assets_as_of: str
     status: str
     source_file: str
     source_url: str

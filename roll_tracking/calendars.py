@@ -2,13 +2,17 @@ from __future__ import annotations
 
 import calendar
 from datetime import date, timedelta
+from functools import lru_cache
 from typing import Any
+
+import pandas_market_calendars as market_calendars
 
 from .contracts import format_contract
 from .models import RollEvent
 
 
 ENERGY_PRODUCTS = ("wti", "brent", "ulsd", "rbob", "gasoil", "natural_gas")
+BEMEW_ENERGY_PRODUCTS = ("wti", "brent", "gasoil", "natural_gas")
 
 BCOM_ENERGY_LEADS = {
     1: (3, 0),
@@ -40,16 +44,32 @@ BCOM_BRENT_LEADS = {
 }
 
 # S&P GSCI designated contract expirations at the beginning of each calendar
-# month, from Table 1 of the April 2026 public S&P GSCI methodology.  The
-# standard energy products use the next monthly contract; Brent begins one
-# additional month forward.
-SPGSCI_ENERGY_LEADS = {
+# month, from Table 1 of the July 2026 public S&P GSCI methodology. Keep these
+# year-keyed: the annual table must not be silently carried into a later year.
+SPGSCI_ENERGY_LEADS_BY_YEAR = {
+    2026: {
+        "wti": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1),
+        "ulsd": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1),
+        "rbob": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1),
+        "brent": (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2),
+        "gasoil": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1),
+        "natural_gas": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1),
+    }
+}
+
+# Bloomberg Energy and Metals Equal-Weighted Table 3 is a standing contract
+# calendar, not the year-specific S&P GSCI Table 1 above.
+BEMEW_ENERGY_LEADS = {
     "wti": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1),
-    "ulsd": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1),
-    "rbob": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1),
     "brent": (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2),
     "gasoil": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1),
     "natural_gas": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1),
+}
+
+MARKET_CALENDAR_NAMES = {
+    "us_energy_projected": "CMEGlobex_EnergyAndMetals",
+    "cme_group_energy_projected": "CMEGlobex_EnergyAndMetals",
+    "nyse_projected": "NYSE",
 }
 
 
@@ -108,7 +128,35 @@ def projected_us_energy_holidays(year: int) -> set[date]:
     return {day for day in candidates if day.year == year}
 
 
-def projected_business_days(year: int, month: int) -> list[date]:
+def projected_business_days(
+    year: int,
+    month: int,
+    *,
+    calendar_id: str = "us_energy_projected",
+) -> list[date]:
+    """Return a projected business-day baseline for a named methodology calendar.
+
+    The identifier is retained in configuration so CME-, NYSE-, Bloomberg-, and
+    DBIQ-based methodologies cannot silently be treated as the same authority.
+    Their normal full-day closures align for the dates modeled here; official
+    provider calendars and disruption notices remain controlling evidence.
+    """
+    supported = {
+        "us_energy_projected",
+        "cme_group_energy_projected",
+        "nyse_projected",
+        "bcom_business_days_projected",
+        "bloomberg_business_days_projected",
+        "dbiq_business_days_projected",
+        "nymex_lme_intersection_projected",
+    }
+    if calendar_id not in supported:
+        raise ValueError(f"Unsupported projected calendar: {calendar_id}")
+    market_calendar_name = MARKET_CALENDAR_NAMES.get(calendar_id)
+    if market_calendar_name:
+        return list(_market_calendar_days(market_calendar_name, year, month))
+    if calendar_id == "nymex_lme_intersection_projected":
+        return list(_intersection_market_calendar_days(year, month))
     holidays = projected_us_energy_holidays(year)
     return [
         date(year, month, day)
@@ -117,10 +165,41 @@ def projected_business_days(year: int, month: int) -> list[date]:
     ]
 
 
+@lru_cache(maxsize=None)
+def _market_calendar_days(name: str, year: int, month: int) -> tuple[date, ...]:
+    first = date(year, month, 1)
+    last = date(year, month, calendar.monthrange(year, month)[1])
+    schedule = market_calendars.get_calendar(name).schedule(
+        start_date=first.isoformat(),
+        end_date=last.isoformat(),
+    )
+    return tuple(timestamp.date() for timestamp in schedule.index)
+
+
+@lru_cache(maxsize=None)
+def _intersection_market_calendar_days(year: int, month: int) -> tuple[date, ...]:
+    nymex = set(_market_calendar_days("CMEGlobex_EnergyAndMetals", year, month))
+    # LSE full-day holidays align with the public LME closure calendar used by
+    # BEMEW; the official LME 2025-2035 PDF remains the controlling source.
+    lme = set(_market_calendar_days("LSE", year, month))
+    return tuple(sorted(nymex & lme))
+
+
 def _month_at_offset(start: date, offset: int) -> tuple[int, int]:
     serial = start.year * 12 + start.month - 1 + offset
     year, month0 = divmod(serial, 12)
     return year, month0 + 1
+
+
+def _bcom_forward_contract_pair(
+    product: str,
+    year: int,
+    month: int,
+    *,
+    forward_months: int,
+) -> tuple[str, str, bool]:
+    forward_year, forward_month = _month_at_offset(date(year, month, 1), forward_months)
+    return _bcom_contract_pair(product, forward_year, forward_month)
 
 
 def _bcom_contract_pair(product: str, year: int, month: int) -> tuple[str, str, bool]:
@@ -136,8 +215,24 @@ def _bcom_contract_pair(product: str, year: int, month: int) -> tuple[str, str, 
     return lead, following, lead != following
 
 
-def _spgsci_contract_pair(product: str, year: int, month: int) -> tuple[str, str]:
-    months = SPGSCI_ENERGY_LEADS[product]
+def _spgsci_contract_pair(product: str, year: int, month: int) -> tuple[str, str, bool]:
+    annual_table = SPGSCI_ENERGY_LEADS_BY_YEAR.get(year)
+    if annual_table is None:
+        return "", "", False
+    months = annual_table[product]
+    from_month = months[month - 1]
+    from_year = year + (1 if from_month < month else 0)
+    from_contract = format_contract(product, from_year, from_month)
+    if month == 12:
+        return from_contract, "", False
+    next_calendar_year, next_calendar_month = year, month + 1
+    to_month = months[next_calendar_month - 1]
+    to_year = next_calendar_year + (1 if to_month < next_calendar_month else 0)
+    return from_contract, format_contract(product, to_year, to_month), True
+
+
+def _bemew_contract_pair(product: str, year: int, month: int) -> tuple[str, str]:
+    months = BEMEW_ENERGY_LEADS[product]
     from_month = months[month - 1]
     next_calendar_year, next_calendar_month = _month_at_offset(date(year, month, 1), 1)
     to_month = months[next_calendar_month - 1]
@@ -202,11 +297,15 @@ def generate_methodology_events(
     start = date(as_of.year, as_of.month, 1)
     for offset in range(months):
         year, month = _month_at_offset(start, offset)
-        business_days = projected_business_days(year, month)
         calendar_month = f"{year:04d}-{month:02d}"
         for index in indexes:
             if index.get("calendar_type") != "monthly_business_days":
                 continue
+            business_days = projected_business_days(
+                year,
+                month,
+                calendar_id=str(index.get("calendar_id") or "us_energy_projected"),
+            )
             positions = [int(value) for value in index.get("roll_business_days", [])]
             if not positions or max(positions) > len(business_days):
                 continue
@@ -234,9 +333,57 @@ def generate_methodology_events(
                             ),
                         )
                     )
+            elif index_id == "BCOMCO4T":
+                lead, following, active = _bcom_contract_pair("brent", year, month)
+                result.extend(
+                    _event_rows(
+                        index=index,
+                        product="brent",
+                        calendar_month=calendar_month,
+                        dates=dates,
+                        sleeve="brent_subindex",
+                        sleeve_weight_pct=100.0,
+                        from_contract=lead,
+                        to_contract=following,
+                        status="projected_methodology" if active else "projected_no_contract_change",
+                        notes=(
+                            "Projected BCOM Brent subindex contract transition."
+                            if active
+                            else "Projected calculation window; the BCOM Brent designated contract is unchanged."
+                        ),
+                    )
+                )
+            elif index_id == "BCOMF3":
+                for product in ENERGY_PRODUCTS:
+                    lead, following, active = _bcom_forward_contract_pair(
+                        product,
+                        year,
+                        month,
+                        forward_months=3,
+                    )
+                    result.extend(
+                        _event_rows(
+                            index=index,
+                            product=product,
+                            calendar_month=calendar_month,
+                            dates=dates,
+                            sleeve="three_month_forward",
+                            sleeve_weight_pct=None,
+                            from_contract=lead,
+                            to_contract=following,
+                            status="projected_methodology" if active else "projected_no_contract_change",
+                            notes=(
+                                "Projected BCOM 3 Month Forward energy contract transition."
+                                if active
+                                else "Projected calculation window; the three-month-forward designated contract is unchanged."
+                            ),
+                        )
+                    )
             elif index_id == "SPGSCI":
                 for product in ENERGY_PRODUCTS:
-                    lead, following = _spgsci_contract_pair(product, year, month)
+                    lead, following, table_complete = _spgsci_contract_pair(
+                        product, year, month
+                    )
                     result.extend(
                         _event_rows(
                             index=index,
@@ -247,7 +394,73 @@ def generate_methodology_events(
                             sleeve_weight_pct=None,
                             from_contract=lead,
                             to_contract=following,
-                            notes="Projected S&P GSCI transition using the current public designated-contract calendar.",
+                            status=(
+                                "projected_methodology"
+                                if table_complete
+                                else "projected_calendar_only_annual_contract_table_pending"
+                            ),
+                            notes=(
+                                f"Projected S&P GSCI transition using the published {year} designated-contract table."
+                                if table_complete
+                                else "Projected roll dates only; the next annual S&P GSCI designated-contract table is not yet configured."
+                            ),
+                        )
+                    )
+            elif index_id == "SPGSCI_DR":
+                for product in ENERGY_PRODUCTS:
+                    result.extend(
+                        _event_rows(
+                            index=index,
+                            product=product,
+                            calendar_month=calendar_month,
+                            dates=dates,
+                            sleeve="dynamic",
+                            sleeve_weight_pct=None,
+                            notes=(
+                                "Projected S&P GSCI Dynamic Roll window; destination is selected "
+                                "under the current methodology and is not inferred here."
+                            ),
+                        )
+                    )
+            elif index_id == "BEMEWTR":
+                for product in BEMEW_ENERGY_PRODUCTS:
+                    lead, following = _bemew_contract_pair(product, year, month)
+                    result.extend(
+                        _event_rows(
+                            index=index,
+                            product=product,
+                            calendar_month=calendar_month,
+                            dates=dates,
+                            sleeve="equal_weighted",
+                            sleeve_weight_pct=8.333333,
+                            from_contract=lead,
+                            to_contract=following,
+                            notes=(
+                                "Projected Bloomberg Energy and Metals Equal-Weighted transition; "
+                                "25 percent rolls on each of the first four Business Days using "
+                                "the standing methodology contract table."
+                            ),
+                        )
+                    )
+            elif index_id in {
+                "DBIQ_OY_CRUDE",
+                "DBIQ_OY_ENERGY",
+                "DBIQ_OY_DIVERSIFIED",
+            }:
+                products = ("wti",) if index_id == "DBIQ_OY_CRUDE" else ENERGY_PRODUCTS
+                for product in products:
+                    result.extend(
+                        _event_rows(
+                            index=index,
+                            product=product,
+                            calendar_month=calendar_month,
+                            dates=dates,
+                            sleeve="dynamic_modified_optimum_yield",
+                            sleeve_weight_pct=None,
+                            notes=(
+                                "Projected DBIQ replacement window if the first-business-day test "
+                                "requires a roll; the destination contract is selected dynamically."
+                            ),
                         )
                     )
             elif index_id == "BCBCLI":

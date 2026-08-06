@@ -100,6 +100,114 @@
           "target_weight_pct": 2.8906
         }
       ]
+    },
+    {
+      "index_id": "BCOMCO4T",
+      "index_name": "Bloomberg Commodity Brent Crude Subindex 4W Total Return",
+      "weight_year": 2026,
+      "effective_date": null,
+      "effective_period": "2026",
+      "weight_measure": "single_component_benchmark_weight",
+      "status": "official_methodology_target_weight",
+      "source_url": "https://www.wisdomtree.com/nl/products/commodities/wisdomtree-brent-crude-oil",
+      "published_energy_total_pct": 100.0,
+      "notes": "The official WisdomTree product page identifies BCOMCO4T as a one-constituent Brent benchmark. This is benchmark exposure for a synthetic ETC, not a direct fund futures holding.",
+      "components": [
+        {
+          "sector": "energy",
+          "product": "brent",
+          "component_name": "Brent Crude Oil Benchmark Exposure",
+          "target_weight_pct": 100.0
+        }
+      ]
+    },
+    {
+      "index_id": "BCOMF3",
+      "index_name": "Bloomberg Commodity Index 3 Month Forward",
+      "weight_year": 2026,
+      "effective_date": null,
+      "effective_period": "2026-01",
+      "weight_measure": "rounded_target_weight",
+      "status": "official_annual_target_weight",
+      "source_url": "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf",
+      "published_energy_total_pct": 29.4355,
+      "notes": "The three-month-forward index uses the BCOM commodity weights with a forward-shifted contract schedule. These are annual index targets, not observed BCD holdings.",
+      "components": [
+        {
+          "sector": "energy",
+          "product": "natural_gas",
+          "component_name": "Natural Gas",
+          "target_weight_pct": 7.1979
+        },
+        {
+          "sector": "energy",
+          "product": "wti",
+          "component_name": "WTI Crude Oil",
+          "target_weight_pct": 6.6398
+        },
+        {
+          "sector": "energy",
+          "product": "brent",
+          "component_name": "Brent Crude Oil",
+          "target_weight_pct": 8.3602
+        },
+        {
+          "sector": "energy",
+          "product": "rbob",
+          "component_name": "RBOB Gasoline",
+          "target_weight_pct": 2.1547
+        },
+        {
+          "sector": "energy",
+          "product": "ulsd",
+          "component_name": "Heating Oil",
+          "target_weight_pct": 2.1923
+        },
+        {
+          "sector": "energy",
+          "product": "gasoil",
+          "component_name": "Low Sulfur Gas Oil",
+          "target_weight_pct": 2.8906
+        }
+      ]
+    },
+    {
+      "index_id": "BEMEWTR",
+      "index_name": "Bloomberg Energy and Metals Equal-Weighted Total Return Index",
+      "weight_year": 2026,
+      "effective_date": null,
+      "effective_period": "2026",
+      "weight_measure": "methodology_equal_component_target",
+      "status": "official_methodology_target_weight",
+      "source_url": "https://data.bloomberglp.com/professional/sites/10/Bloomberg-Energy-and-Metals-EW-Index-Methodology-Document.pdf",
+      "published_energy_total_pct": 33.333332,
+      "notes": "Four of the 12 equal-weighted components are energy. Each resets to one twelfth at the quarterly rebalance; actual daily index and LYTR factsheet weights drift between resets.",
+      "components": [
+        {
+          "sector": "energy",
+          "product": "wti",
+          "component_name": "WTI Crude Oil",
+          "target_weight_pct": 8.333333
+        },
+        {
+          "sector": "energy",
+          "product": "brent",
+          "component_name": "Brent Crude Oil",
+          "target_weight_pct": 8.333333
+        },
+        {
+          "sector": "energy",
+          "product": "gasoil",
+          "component_name": "Low Sulfur Gas Oil",
+          "target_weight_pct": 8.333333
+        },
+        {
+          "sector": "energy",
+          "product": "natural_gas",
+          "component_name": "Natural Gas",
+          "target_weight_pct": 8.333333
+        }
+      ]
     }
   ]
 }

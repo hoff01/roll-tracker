@@ -42,6 +42,10 @@ HOLDING_ALIASES = {
     },
     "market_value": {"market_value", "value", "current_value"},
     "contracts": {"shares_contracts", "shares_or_contracts", "contracts", "quantity", "shares"},
+    "contract_expiry": {"contract_expiry", "expiry", "expiry_date", "maturity", "maturity_date"},
+    "fund_assets": {"fund_assets", "fund_aum", "assets_under_management", "aum"},
+    "fund_assets_currency": {"fund_assets_currency", "fund_aum_currency", "aum_currency"},
+    "fund_assets_as_of": {"fund_assets_as_of", "fund_aum_as_of", "aum_as_of"},
 }
 
 ROLL_ALIASES = {
@@ -224,16 +228,23 @@ def ingest_holdings(
                 product=product,
                 contract_code=code,
                 contract_month=contract_month,
+                contract_expiry=_get(row, HOLDING_ALIASES, "contract_expiry"),
                 description=description,
                 provider_weight_pct=weight,
                 futures_basket_weight_pct=None,
                 exposure_value=parse_number(_get(row, HOLDING_ALIASES, "exposure_value")),
                 market_value=parse_number(_get(row, HOLDING_ALIASES, "market_value")),
                 contracts=parse_number(_get(row, HOLDING_ALIASES, "contracts")),
+                fund_assets=parse_number(_get(row, HOLDING_ALIASES, "fund_assets")),
+                fund_assets_currency=_get(row, HOLDING_ALIASES, "fund_assets_currency"),
+                fund_assets_as_of=_get(row, HOLDING_ALIASES, "fund_assets_as_of"),
                 status=(
-                    "observed_holdings"
-                    if code
-                    else ("observed_swap_holding" if is_swap else "observed_unparsed_contract")
+                    str(metadata.get("holding_status") or "")
+                    or (
+                        "observed_holdings"
+                        if code
+                        else ("observed_swap_holding" if is_swap else "observed_unparsed_contract")
+                    )
                 ),
                 source_file=path.name,
                 source_url=str(metadata.get("source_url") or fund_catalog[fund_ticker]["holdings_source_url"]),

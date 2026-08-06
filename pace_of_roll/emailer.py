@@ -4,11 +4,16 @@ import base64
 import html
 import logging
 import platform
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 from .models import ProductRollReport
-from roll_tracking.reporting import RollIntelligenceReport
+from roll_tracking.reporting import (
+    RollIntelligenceReport,
+    aggregate_crude_distillate_windows,
+    aggregate_five_day_lot_projections,
+)
 
 
 PR_ATTACH_CONTENT_ID = "http://schemas.microsoft.com/mapi/proptag/0x3712001F"
@@ -53,7 +58,7 @@ def _roll_summary_html(roll_report: RollIntelligenceReport | None) -> str:
     if roll_report is None:
         return ""
     rows: list[str] = []
-    for window in roll_report.summary_windows:
+    for window in aggregate_crude_distillate_windows(roll_report.summary_windows):
         evidence_color = "#16883f" if window.status.startswith("provider_announced") else "#2d6fa8"
         rows.append(
             f"""
@@ -62,7 +67,7 @@ def _roll_summary_html(roll_report: RollIntelligenceReport | None) -> str:
               <td style="padding:8px;border-bottom:1px solid #e0e5eb;">{html.escape(window.product_label)}</td>
               <td style="padding:8px;border-bottom:1px solid #e0e5eb;white-space:nowrap;">{html.escape(window.date_label)}</td>
               <td style="padding:8px;border-bottom:1px solid #e0e5eb;">{html.escape(window.contract_label)}</td>
-              <td style="padding:8px;border-bottom:1px solid #e0e5eb;">{html.escape(window.lot_label if window.outgoing_lots is not None else "Not available")}</td>
+              <td style="padding:8px;border-bottom:1px solid #e0e5eb;">{html.escape(window.lot_label)}</td>
               <td style="padding:8px;border-bottom:1px solid #e0e5eb;color:{evidence_color};font-weight:bold;">{html.escape(window.evidence_label)}</td>
             </tr>
             """
@@ -73,19 +78,69 @@ def _roll_summary_html(roll_report: RollIntelligenceReport | None) -> str:
         )
     return f"""
         <section style="margin:0 0 28px 0;padding:18px;border:1px solid #c9d6e3;border-radius:9px;background:#f7fbff;">
-          <h2 style="margin:0 0 5px 0;font-size:20px;line-height:1.25;color:#17324d;">Roll Dates in the Next 31 Days</h2>
+          <h2 style="margin:0 0 5px 0;font-size:20px;line-height:1.25;color:#17324d;">Energy Roll Dates in the Next 31 Days</h2>
           <p style="margin:0 0 14px 0;font-size:13px;line-height:1.4;color:#5f6978;">
-            {html.escape(roll_report.as_of)} through {html.escape(roll_report.horizon_end)}. Projected methodology windows are not proof of fund execution.
+            {html.escape(roll_report.as_of)} through {html.escape(roll_report.horizon_end)}. Focus is WTI, Brent, heating oil / ULSD, gasoil, and RBOB gasoline. Projected methodology windows are not proof of fund execution.
           </p>
           <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #d7dee8;font-size:12px;line-height:1.35;">
             <thead>
               <tr style="background:#e8edf3;color:#44505f;text-align:left;">
                 <th style="padding:8px;">Index / Fund</th>
-                <th style="padding:8px;">Commodity</th>
+                <th style="padding:8px;">Energy</th>
                 <th style="padding:8px;">Roll Window</th>
-                <th style="padding:8px;">Contract</th>
-                <th style="padding:8px;">Indicative Lots</th>
+                <th style="padding:8px;">Current &gt; Destination</th>
+                <th style="padding:8px;">Current Book / Day</th>
                 <th style="padding:8px;">Evidence</th>
+              </tr>
+            </thead>
+            <tbody>{''.join(rows)}</tbody>
+          </table>
+        </section>
+    """
+
+
+def _five_day_lot_summary_html(roll_report: RollIntelligenceReport | None) -> str:
+    if roll_report is None:
+        return ""
+    summaries = aggregate_five_day_lot_projections(roll_report)
+    date_headers = []
+    for session in roll_report.next_trading_days:
+        session_day = date.fromisoformat(session)
+        label = f"{session_day.strftime('%a')}<br>{session_day.strftime('%b')} {session_day.day}"
+        date_headers.append(f'<th style="padding:7px;text-align:center;">{label}</th>')
+    rows: list[str] = []
+    for summary in summaries:
+        cells = "".join(
+            f'<td style="padding:7px;border-bottom:1px solid #e0e5eb;text-align:center;white-space:pre-line;">{html.escape(value)}</td>'
+            for value in summary.daily_labels
+        )
+        rows.append(
+            f"""
+            <tr>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;font-weight:bold;">{html.escape(summary.owner)}</td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;">{html.escape(summary.product_label)}</td>
+              {cells}
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;">{html.escape(summary.basis_label)}</td>
+            </tr>
+            """
+        )
+    if not rows:
+        rows.append(
+            '<tr><td colspan="8" style="padding:12px;color:#5f6978;">No configured energy roll window intersects the next five projected trading days.</td></tr>'
+        )
+    return f"""
+        <section style="margin:0 0 18px 0;padding:18px;border:1px solid #c9d6e3;border-radius:9px;background:#f7fbff;">
+          <h2 style="margin:0 0 5px 0;font-size:20px;line-height:1.25;color:#17324d;">Projected Outgoing Lots — Next 5 Trading Days</h2>
+          <p style="margin:0 0 14px 0;font-size:13px;line-height:1.4;color:#5f6978;">
+            WTI, Brent, NY Harbor ULSD / heating oil, gasoil, and RBOB. Values are indicative outgoing lots from the latest official book—not orders. TBD means a dynamic change or destination is unconfirmed; N/A means no direct component lots exist or are disclosed.
+          </p>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #d7dee8;font-size:11px;line-height:1.3;">
+            <thead>
+              <tr style="background:#e8edf3;color:#44505f;text-align:left;">
+                <th style="padding:7px;">Fund</th>
+                <th style="padding:7px;">Energy / Contract Path</th>
+                {''.join(date_headers)}
+                <th style="padding:7px;">Basis</th>
               </tr>
             </thead>
             <tbody>{''.join(rows)}</tbody>
@@ -139,6 +194,7 @@ def build_html(
     <div style="max-width:1440px;margin:0 auto;padding:20px 12px;">
       <div style="background:#ffffff;border:1px solid #d7dee8;border-radius:10px;padding:20px;">
         <h1 style="margin:0 0 22px 0;font-size:26px;line-height:1.2;">{html.escape(title)}</h1>
+        {_five_day_lot_summary_html(roll_report)}
         {_roll_summary_html(roll_report)}
         {''.join(sections)}
       </div>

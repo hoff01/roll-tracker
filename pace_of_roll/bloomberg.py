@@ -29,6 +29,28 @@ class BloombergResponseError(BloombergError):
     """Bloomberg returned a request or entitlement error."""
 
 
+BLOOMBERG_ROLL_REFERENCE_SECURITIES = (
+    "BEMEWTR Index",
+    "BCOMTR Index",
+    "BCOMF3T Index",
+    "BCOMCO4T Index",
+    "BRNT LN Equity",
+    "LYTR GY Equity",
+    "BCI US Equity",
+    "BCD US Equity",
+)
+BLOOMBERG_ROLL_REFERENCE_FIELDS = (
+    "NAME",
+    "PX_LAST",
+    "LAST_UPDATE",
+    "FUND_TOTAL_ASSETS",
+    "FUND_NET_ASSET_VAL",
+    "CRNCY",
+    "ID_ISIN",
+    "INDX_MEMBERS",
+)
+
+
 def _chunks(values: list[str], size: int) -> Iterator[list[str]]:
     for start in range(0, len(values), size):
         yield values[start : start + size]
@@ -68,6 +90,18 @@ def _date_value(value: Any) -> date | None:
     except (TypeError, ValueError):
         pass
     return None
+
+
+def _json_safe(value: Any) -> Any:
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
 
 
 class BloombergDesktopClient:
@@ -282,6 +316,30 @@ class BloombergDesktopClient:
                         }
                     )
         return rows, errors
+
+
+def pull_bloomberg_roll_reference_snapshot(settings: Settings, as_of: date) -> dict[str, Any]:
+    """Optionally enrich the public roll report with Bloomberg reference data.
+
+    Public provider files and methodologies remain authoritative inputs. This
+    snapshot is an entitlement-dependent audit/enrichment file and is never
+    required for the public-source roll build to complete.
+    """
+
+    with BloombergDesktopClient(settings.bloomberg) as client:
+        data = client.reference_data(
+            BLOOMBERG_ROLL_REFERENCE_SECURITIES,
+            BLOOMBERG_ROLL_REFERENCE_FIELDS,
+        )
+    return {
+        "status": "fetched_bloomberg_desktop_reference_data",
+        "requested_as_of": as_of.isoformat(),
+        "retrieved_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "authoritative_public_fallback": True,
+        "securities": list(BLOOMBERG_ROLL_REFERENCE_SECURITIES),
+        "fields": list(BLOOMBERG_ROLL_REFERENCE_FIELDS),
+        "data": _json_safe(data),
+    }
 
 
 def _generated_contract_tickers(

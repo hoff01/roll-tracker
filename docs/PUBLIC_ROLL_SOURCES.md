@@ -1,57 +1,77 @@
 # Public Roll Sources and Coverage
 
-Checked 2026-08-05. Source URLs are official provider, index-owner, or SEC locations.
+Checked 2026-08-06. Source URLs are official provider, index-owner, or SEC locations. The production universe contains 16 passive or index-linked vehicles; OILK, PDBC, USE, and FTGC are excluded because they are discretionary active strategies.
 
 ## Automatically refreshed or calculated
 
 | Source | Data used | Update mode |
 | --- | --- | --- |
-| USCF official public holdings API | Dated contract, quantity/lots, market value, and portfolio weight for USO, BNO, USL, UGA, and USE | Refreshed and normalized each connected run; the public site token is read in memory and never stored |
-| USCF official annual roll CSV | Provider-announced roll windows for USO, BNO, USL, and UGA | Refreshed and normalized each connected run |
-| ProShares official fund pages | Dated futures and index-swap holdings for OILK, UCO, and SCO | Read from the public holdings table once per connected run; raw HTML is not retained |
-| S&P GSCI methodology | Fifth-ninth business-day roll and 2026 designated energy contracts | Calculated each run; official PDF retrieval attempted |
-| S&P GSCI 2026 weight announcement | Six energy-component RPDWs | Versioned configuration; official PDF retrieval attempted |
-| Bloomberg Commodity Index methodology | Sixth-tenth business-day roll, energy contract calendar, and 2026 targets | Official PDF fetched and hashed when reachable |
-| Bloomberg Balanced WTI methodology disclosed by UCO/SCO | Second-third business-day monthly, June, and December sleeves | Calculated each run |
+| USCF official holdings API | Dated contract, quantity/lots, market value, and portfolio weight for USO, BNO, USL, UGA, and USCI | Refreshed and normalized each connected run; the public site token is read in memory and never stored |
+| USCF official annual roll CSV | Provider-announced roll windows, including USCI's fund-level window | Refreshed and normalized each connected run |
+| ProShares official fund pages | Dated futures and index-swap holdings for UCO and SCO | Read from the public holdings table each connected run |
+| Invesco official holdings service | Dated futures, weights, book values, expiries, and quantities for DBO, DBE, and DBC | Refreshed and normalized each connected run |
+| iShares official product pages and holdings CSVs | Dated AUM; GSG's S&P GSCI Excess Return index-future overlay; COMT's direct futures book | Refreshed each connected run; GSG component rows remain benchmark look-through, and COMT daily lots remain unprojected until a destination change is confirmed |
+| abrdn official daily-holdings service | Dated contract ticker, weight, market value, lots, and fund AUM for BCI and BCD | Request parameters are derived from each official fund page, then the official JSON response is normalized |
+| Amundi official monthly LYTR factsheet | Current BEMEWTR benchmark energy weights and fund AUM | The updater tries recent official month ends and parses the newest available PDF; synthetic replication is kept explicit |
+| WisdomTree BRNT product page and official factsheet | Dated AUM, one-component BCOMCO4T benchmark exposure, vehicle structure, and replication method | Factsheet is refreshed each connected run; product-page AUM is refreshed when raw HTTP is available, otherwise the dated last-verified official snapshot is explicit |
+| S&P GSCI methodologies and 2026 weights | Fifth-ninth business-day windows, designated contracts, and six energy-component targets | Calculated each run; official PDF retrieval attempted |
+| Bloomberg Commodity Index methodology | BCOM and BCOM 3 Month Forward sixth-tenth-business-day windows, contract calendars, and 2026 targets | Calculated each run; official PDF fetched and hashed when reachable |
+| Bloomberg Energy and Metals Equal-Weighted methodology | Four equal-weighted energy components and a 25%-per-day roll on the first four business days | Calculated each run; official PDF fetched and hashed when reachable |
+| Bloomberg Balanced WTI disclosures | Second-third-business-day monthly, June, and December sleeves for UCO/SCO | Calculated each run; current official holdings identify implementation |
+| Current DBIQ rules disclosed in Invesco's SEC filing | First-business-day replacement test and second-sixth-business-day roll window for DBO, DBE, and DBC | Calculated each run; current holdings identify the active contract while an unannounced destination stays blank |
+| Bloomberg Desktop API, when entitled | Optional audit snapshot for BEMEWTR, BCOM/BCOMF3, LYTR, BCI, and BCD | Enrichment only; any unavailable field or session leaves the public-source report operational |
 
 Official links:
 
-- S&P GSCI index and current documents: <https://www.spglobal.com/spdji/en/indices/commodities/sp-gsci/>
-- S&P GSCI methodology: <https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-gsci.pdf>
-- S&P GSCI 2026 weights: <https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20251106-1480756/1480756_spgsci2026cpwindexannouncement.pdf>
-- Bloomberg Commodity Index methodology: <https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf>
-- ProShares UCO: <https://www.proshares.com/our-etfs/leveraged-and-inverse/UCO>
-- ProShares SCO: <https://www.proshares.com/our-etfs/leveraged-and-inverse/SCO>
 - USCF holdings: <https://www.uscfinvestments.com/holdings/uso>
 - USCF roll resources: <https://www.uscfinvestments.com/resources/uso>
+- ProShares UCO: <https://www.proshares.com/our-etfs/leveraged-and-inverse/UCO>
+- ProShares SCO: <https://www.proshares.com/our-etfs/leveraged-and-inverse/SCO>
+- Invesco DBC: <https://www.invesco.com/us/en/financial-products/etfs/invesco-db-commodity-index-tracking-fund.html>
+- Invesco DBE: <https://www.invesco.com/us/en/financial-products/etfs/invesco-db-energy-fund.html>
+- Invesco DBO: <https://www.invesco.com/us/en/financial-products/etfs/invesco-db-oil-fund.html>
+- Current Invesco/DBIQ filing: <https://www.sec.gov/Archives/edgar/data/1328237/000119312526083563/dbc-20251231.htm>
+- GSG: <https://www.ishares.com/us/products/239757/ishares-sp-gsci-commodityindexed-trust-fund>
+- COMT: <https://www.ishares.com/us/products/270319/ishares-commodity-etf>
+- BCI: <https://www.aberdeeninvestments.com/en-us/investor/funds/view-all-funds/abrdn-bloomberg-all-commodity-strategy-k-1-free-etf-us0032611040?tab=holdingsTab>
+- BCD: <https://www.aberdeeninvestments.com/en-us/investor/funds/view-all-funds/abrdn-bloomberg-all-commodity-longer-dated-strategy-k-1-free-etf-us0032612030?tab=holdingsTab>
+- LYTR factsheets: <https://www.amundietf.com/pdfDocuments/monthly-factsheet/LU1829218749/ENG/LUX/RETAIL/ETF/20260630>
+- WisdomTree BRNT: <https://www.wisdomtree.com/nl/products/commodities/wisdomtree-brent-crude-oil>
+- WisdomTree BRNT factsheet: <https://dataspanapi.wisdomtree.com/pdr/documents/FACTSHEET/CSL/EU/EN-GB/JE00B78CGV99>
+- Bloomberg Commodity 4 Week Total Return methodology: <https://assets.bbhub.io/professional/sites/27/Bloomberg-Commodity-4-Week-Total-Return-Index-Methodology.pdf>
+- S&P GSCI index and current documents: <https://www.spglobal.com/spdji/en/indices/commodities/sp-gsci/>
+- S&P GSCI methodology: <https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-gsci.pdf>
+- S&P commodity index calendar policy: <https://www.spglobal.com/spdji/en/documents/index-policies/sp-commodities-indices-policies-practices.pdf>
+- S&P GSCI 2026 weights: <https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20251106-1480756/1480756_spgsci2026cpwindexannouncement.pdf>
+- S&P GSCI Dynamic Roll methodology: <https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-gsci-dynamic-roll.pdf>
+- Bloomberg Commodity Index methodology: <https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf>
+- Bloomberg Energy and Metals Equal-Weighted methodology: <https://data.bloomberglp.com/professional/sites/10/Bloomberg-Energy-and-Metals-EW-Index-Methodology-Document.pdf>
+- LME trading calendar 2025-2035: <https://www.lme.com/-/media/files/trading/lme-trading-calendar-2025-2035.pdf>
+- BEMEWTR index page: <https://www.bloomberg.com/professional/products/indices/quote/BEMEWTR:IND>
 
 S&P may return HTTP 403 to a generic Python request even though the document is public in a browser. Such a response is recorded as `unavailable_using_bundled_verified_config`; it does not silently become a successful refresh.
 
-## Official fund holdings and announced schedules
+## Fund universe
 
-The catalog covers:
+- USCF: USO, BNO, USL, UGA, USCI
+- ProShares: UCO, SCO
+- Invesco: DBO, DBE, DBC
+- iShares: GSG, COMT
+- abrdn: BCI, BCD
+- WisdomTree: BRNT
+- Amundi: LYTR
 
-- USCF: USO, BNO, USL, UGA, USE
-- ProShares: OILK, UCO, SCO
-- Invesco: DBO, DBE, DBC, PDBC
-- iShares: GSG
-- abrdn: BCI
-
-Official source pages are recorded in `public_roll/config/funds.json`. The updater uses the public USCF website API/CSV and the public ProShares holdings tables at report frequency. It does not retain raw provider responses, access disallowed API/product-data paths, bypass authentication, or redistribute provider files. The remaining providers require a current official download, filing, or selection report and therefore stay explicit rather than being inferred.
-
-- USCF terms: <https://www.uscfinvestments.com/terms-of-use>
-- ProShares terms: <https://www.proshares.com/legal/terms-and-conditions>
-- Invesco terms: <https://www.invesco.com/us/en/resources/terms-of-use.html>
-- DBIQ current selection reports: <https://index.db.com/dbiq-web/>
-- GSG: <https://www.ishares.com/us/products/239757/ishares-sp-gsci-commodityindexed-trust-fund>
-- BCI filings: <https://www.sec.gov/Archives/edgar/data/1597934/>
+Every configured vehicle has an automatic official source. A temporary provider outage remains explicit in `public_source_status.json`; it never causes the program to fabricate a position. Invesco may reuse only a dated official local snapshot no more than seven calendar days old, labeled `reused_recent_official_cache` with the original live error and cache path.
 
 ## Evidence rules
 
 1. `observed_holdings` requires a dated official portfolio file.
-2. `provider_announced` requires an exact official schedule.
-3. `official_annual_target_weight` describes an index target, not a linked fund's reported position.
-4. `projected_methodology` is a calculated window, not proof of trading.
-5. Active or optimum-yield contract selection remains unknown until a current official file identifies it.
-6. Automatically normalized provider data stays in the timestamped local run; raw responses and Bloomberg data are not committed.
-7. `current book lots` and `book value` are provider-reported fields; `indicative roll lots` and any per-day figure are calculations from that latest outgoing book and are labeled as estimates.
+2. `observed_index_future_overlay` identifies GSG's actual index-future holding; the six S&P GSCI energy rows are benchmark look-through and never receive allocated GSG lots.
+3. `benchmark_component_weight_synthetic_replication` identifies BRNT or LYTR benchmark exposure; direct vehicle futures quantities and book values are shown as not applicable.
+4. `provider_announced` requires an exact official schedule.
+5. `official_annual_target_weight` and `official_methodology_target_weight` describe index targets, not linked-fund holdings.
+6. `projected_methodology` is a calculated window, not proof of trading.
+7. Dynamic or optimum-yield destination selection stays unknown until a current official file identifies it.
+8. Provider-reported current lots and book values remain distinct from calculated indicative roll lots or per-day figures.
+9. Automatically normalized provider data stays in the timestamped local run; raw Bloomberg data is not committed.
+10. The next-five-day matrix emits daily numbers only for confirmed effective outgoing paths. Dynamic unconfirmed paths show `TBD`; index-overlay and synthetic quantities show `N/A`; unchanged designated contracts show zero.
