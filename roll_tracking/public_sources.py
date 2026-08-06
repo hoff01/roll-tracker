@@ -857,16 +857,21 @@ def normalize_wisdomtree_factsheet_text(
     text: str,
     *,
     metrics: dict[str, Any] | None = None,
+    fund: dict[str, Any] | None = None,
 ) -> tuple[str, list[dict[str, Any]], dict[str, Any]]:
     compact = " ".join(text.replace("ﬁ", "fi").split())
     date_match = re.search(r"Document\s+Date:\s*(\d{2}/\d{2}/\d{4})", compact, re.IGNORECASE)
     if not date_match:
         raise ValueError(f"WisdomTree {ticker} factsheet did not contain a document date")
     document_as_of = datetime.strptime(date_match.group(1), "%d/%m/%Y").date().isoformat()
-    required_markers = (
-        "JE00B78CGV99",
-        "BCOMCO4T",
-        "Synthetic - fully funded collateralised swap",
+    specification = dict(fund or {})
+    required_markers = tuple(
+        specification.get("factsheet_required_markers")
+        or (
+            "JE00B78CGV99",
+            "BCOMCO4T",
+            "Synthetic - fully funded collateralised swap",
+        )
     )
     missing = [marker for marker in required_markers if marker.casefold() not in compact.casefold()]
     if missing:
@@ -874,29 +879,64 @@ def normalize_wisdomtree_factsheet_text(
             f"WisdomTree {ticker} factsheet omitted required marker(s): {', '.join(missing)}"
         )
     supplied = dict(metrics or {})
-    provider_as_of = document_as_of
-    row = {
-        "fund_ticker": ticker,
-        "as_of": provider_as_of,
-        "ticker": "",
-        "description": (
-            "Bloomberg Commodity Brent Crude Subindex 4W Total Return benchmark exposure; "
-            "synthetic collateralized-swap ETC with no direct fund futures lot"
-        ),
-        "weight": "100.00000000%",
-        "exposure_value": "",
-        "market_value": "",
-        "contracts": "",
-        "contract_expiry": "",
-        "fund_assets": supplied.get("fund_assets") or "",
-        "fund_assets_currency": supplied.get("fund_assets_currency") or "",
-        "fund_assets_as_of": supplied.get("fund_assets_as_of") or "",
-    }
-    return provider_as_of, [row], {
+    components = list(specification.get("synthetic_benchmark_components") or [])
+    benchmark_name = str(
+        specification.get("benchmark_or_strategy")
+        or "Bloomberg Commodity Brent Crude Subindex 4W Total Return"
+    )
+    if not components:
+        components = [
+            {
+                "product": "brent",
+                "component_name": "Brent Crude Oil Benchmark Exposure",
+                "weight_pct": 100.0,
+            }
+        ]
+    component_total = sum(float(component.get("weight_pct") or 0.0) for component in components)
+    if abs(component_total - 100.0) > 0.02:
+        raise ValueError(
+            f"WisdomTree {ticker} benchmark component weights sum to {component_total:.6f}, not 100"
+        )
+    components_as_of = str(specification.get("last_verified_benchmark_components_as_of") or "")
+    provider_as_of = max(document_as_of, components_as_of)
+    rows: list[dict[str, Any]] = []
+    for component in components:
+        product = str(component.get("product") or "unknown")
+        component_name = str(
+            component.get("component_name")
+            or product.replace("_", " ").title()
+        )
+        weight = float(component.get("weight_pct") or 0.0)
+        rows.append(
+            {
+                "fund_ticker": ticker,
+                "as_of": provider_as_of,
+                "ticker": "",
+                "description": (
+                    f"{benchmark_name} - {component_name} futures benchmark exposure; "
+                    "synthetic collateralized-swap vehicle with no direct fund futures lot"
+                ),
+                "weight": f"{weight:.8f}%",
+                "exposure_value": "",
+                "market_value": "",
+                "contracts": "",
+                "contract_expiry": "",
+                "fund_assets": supplied.get("fund_assets") or "",
+                "fund_assets_currency": supplied.get("fund_assets_currency") or "",
+                "fund_assets_as_of": supplied.get("fund_assets_as_of") or "",
+            }
+        )
+    return provider_as_of, rows, {
         **supplied,
         "document_as_of": document_as_of,
+        "benchmark_components_as_of": components_as_of or document_as_of,
+        "benchmark_component_source_url": str(
+            specification.get("benchmark_components_source_url")
+            or specification.get("holdings_source_url")
+            or ""
+        ),
         "replication_type": "synthetic_fully_funded_collateralized_swap",
-        "benchmark_weight_pct": 100.0,
+        "benchmark_weight_pct": component_total,
     }
 
 
@@ -905,6 +945,7 @@ def normalize_wisdomtree_factsheet(
     data: bytes,
     *,
     metrics: dict[str, Any] | None = None,
+    fund: dict[str, Any] | None = None,
 ) -> tuple[str, list[dict[str, Any]], dict[str, Any]]:
     if not data.startswith(b"%PDF-"):
         raise ValueError(f"WisdomTree {ticker} factsheet response was not a PDF")
@@ -912,7 +953,7 @@ def normalize_wisdomtree_factsheet(
     if not reader.pages:
         raise ValueError(f"WisdomTree {ticker} factsheet contained no pages")
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
-    return normalize_wisdomtree_factsheet_text(ticker, text, metrics=metrics)
+    return normalize_wisdomtree_factsheet_text(ticker, text, metrics=metrics, fund=fund)
 
 
 class _HtmlTablesParser(HTMLParser):
@@ -1571,6 +1612,7 @@ def _refresh_wisdomtree_holdings(
                 ticker,
                 data,
                 metrics=metrics,
+                fund=fund,
             )
             if date.fromisoformat(provider_as_of) > as_of:
                 raise ValueError(
@@ -1592,7 +1634,10 @@ def _refresh_wisdomtree_holdings(
                     "data_url": data_url,
                     "raw_file": raw_path.relative_to(output_dir.parent).as_posix(),
                     "holding_status": "benchmark_component_weight_synthetic_replication",
-                    "weight_basis": "Official single-component benchmark exposure; not a direct fund future",
+                    "weight_basis": (
+                        "Official benchmark component exposure; not a direct fund future. "
+                        "A dated product-page snapshot is retained when the page blocks automation."
+                    ),
                     "quantity_basis": "No direct fund or swap-counterparty futures lots disclosed",
                     **parsed_metrics,
                 },

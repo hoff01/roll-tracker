@@ -6,7 +6,7 @@
 2. the existing seven-product Bloomberg open-interest migration report; and
 3. a detailed fund-by-fund holdings and roll appendix.
 
-The PDF and Outlook email begin with a five-trading-day matrix for WTI, Brent, NY Harbor ULSD/heating oil, gasoil, and RBOB gasoline, followed by every configured roll window that intersects the next 31 calendar days. The matrix calculates indicative outgoing lots only when a dated official direct book can be matched to a confirmed outgoing contract and an effective roll. Dynamic-selection windows remain `TBD`; index overlays and synthetic vehicles remain `N/A`. The PDF ends with all 16 configured passive or index-linked oil, petroleum, energy, and broad-commodity vehicles, their holdings or benchmark mix, current contract, reported or explicitly calculated weight, book value, quantity, next roll window, source, AUM when published, and evidence status.
+The PDF and Outlook email begin with a matrix covering **today plus the next five trading days** for WTI, Brent, NY Harbor ULSD/heating oil, gasoil, and RBOB gasoline, followed by every configured roll window that intersects the next 31 calendar days. The matrix calculates indicative outgoing lots only when a dated official direct book can be matched to a confirmed outgoing contract and an effective roll. Dynamic-selection windows remain `TBD`; index overlays and synthetic vehicles remain `N/A`. The PDF ends with all 22 configured passive or index-linked oil, petroleum, energy, and broad-commodity vehicles, their holdings or benchmark mix, current contract, reported or explicitly calculated weight, book value, quantity, next roll window, source, AUM when published, and evidence certification.
 
 The package preserves a strict distinction between:
 
@@ -48,9 +48,9 @@ The new roll-calendar and index-weight layer uses public official sources. The e
 
 ## Report layout
 
-The offline deterministic reference report contains 16 portrait letter pages:
+The offline deterministic reference report contains 19 portrait letter pages:
 
-1. Next-five-trading-day projected-lot matrix plus next-31-day roll summary
+1. Today-plus-next-five-trading-day projected-lot matrix plus next-31-day roll summary
 2. Heating Oil pace of roll
 3. Low Sulfur Gasoil pace of roll
 4. Brent pace of roll
@@ -58,34 +58,34 @@ The offline deterministic reference report contains 16 portrait letter pages:
 6. Gulf Coast Jet Up-Down pace of roll
 7. RBOB Gasoline pace of roll
 8. WTI pace of roll
-9-16. Detailed holdings and roll appendix for 16 vehicles
+9-19. Detailed holdings and roll appendix for 22 vehicles
 
 Connected runs add full-page appendix cards when a fund has more than six reported energy-derivative positions. This keeps every reported crude, ULSD/heating-oil, gasoil, gasoline, and natural-gas line visible, so the final page count can expand with the live book.
 
-The configured vehicle universe is USO, BNO, USL, UGA, UCO, SCO, DBO, DBE, DBC, GSG, BCI, BCD, USCI, COMT, BRNT, and LYTR. BRNT is a passive synthetic WisdomTree ETC, not a fund with direct futures holdings. Discretionary active strategies OILK, PDBC, USE, and FTGC are intentionally excluded.
+The configured vehicle universe is USO, BNO, USL, UGA, UCO, SCO, DBO, DBE, DBC, GSG, BCI, BCD, USCI, COMT, CMDY, CRUD, HEAT, UGAS, AIGE, AIGO, BRNT, and LYTR. CMDY discloses one Bloomberg Roll Select index-future overlay rather than direct component lots. CRUD, HEAT, UGAS, AIGE, AIGO, BRNT, and LYTR use synthetic replication, so benchmark exposure is shown but direct vehicle/counterparty futures lots are not inferred. Discretionary active strategies are intentionally excluded; see `docs\FUND_UNIVERSE_AUDIT.md` for the retained, excluded, inactive, and watchlist audit.
 
 ## Automatic public roll update
 
 Every report run automatically:
 
-1. validates the 16-vehicle passive/index-linked catalog and current index weights;
-2. recalculates S&P GSCI, S&P GSCI Dynamic Roll, BCOM, BCOM Brent 4W Total Return, BCOM 3 Month Forward, Bloomberg Energy and Metals Equal-Weighted, Bloomberg Balanced WTI, and current DBIQ business-day windows;
+1. validates the 22-vehicle passive/index-linked catalog, current index weights, and source-certification fields;
+2. recalculates S&P GSCI, S&P GSCI Dynamic Roll, BCOM, the Bloomberg WTI Multi-Tenor index, BCOM energy/petroleum/single-product subindexes, BCOM 3 Month Forward, Bloomberg Energy and Metals Equal-Weighted, Bloomberg Balanced WTI, and current DBIQ business-day windows;
 3. uses the NYSE-defined S&P GSCI calendar and a NYMEX/London intersection for BEMEWTR, and maps deterministic designated contracts only where the published methodology supports them;
 4. pulls and normalizes official USCF holdings for USO, BNO, USL, UGA, and USCI;
 5. pulls the official USCF annual roll-date CSV, including USCI's fund-level window;
 6. reads official public ProShares holdings for UCO and SCO;
 7. pulls official Invesco futures books for DBO, DBE, and DBC;
-8. pulls official iShares CSVs for GSG's index-future overlay and COMT's direct futures book, plus dated AUM from each official product page;
+8. pulls official iShares CSVs for GSG's and CMDY's index-future overlays and COMT's direct futures book, plus dated AUM from each official product page;
 9. posts the official page-derived request to abrdn's holdings service for BCI and BCD, preserving weights, market values, lots, and AUM;
-10. pulls the official WisdomTree BRNT factsheet and product-page AUM, with a dated last-verified official AUM fallback when Cloudflare blocks raw HTTP;
+10. pulls official WisdomTree factsheets for CRUD, HEAT, UGAS, AIGE, AIGO, and BRNT and attempts product-page AUM refreshes, with dated official AUM/component fallbacks when Cloudflare blocks raw HTTP;
 11. finds and parses the latest available official Amundi LYTR monthly factsheet for current BEMEWTR component weights and AUM;
 12. retrieves directly accessible official public index PDFs, including the separate Bloomberg 4W wrapper methodology, and records their hashes;
 13. optionally writes Bloomberg reference fields for BEMEWTR, BCOM, BCOM 3 Month Forward, LYTR, BCI, and BCD when Desktop API entitlements are available; and
-14. writes normalized CSV/JSON evidence files under the timestamped runtime folder.
+14. writes normalized CSV/JSON evidence files plus `coverage_certification.csv` under the timestamped runtime folder.
 
 USCF's public holdings API supplies the current contract quantity and market value. The report preserves those reported values exactly, then calculates a separately labeled indicative roll-lot figure from the latest outgoing-contract quantity and the announced roll window. It is an estimate of the current book to be rolled, not a provider order instruction or guarantee of execution.
 
-S&P may block generic scripted PDF requests on some networks. This does not stop the report: versioned official values remain bundled with their source URL, and source-refresh status records the fallback. Every configured vehicle has an automatic official source. The 2026 S&P designated-contract table is not carried into 2027: supported roll dates remain visible, but unsupported future contract pairs remain blank until the next annual table is configured. GSG is correctly shown as one observed S&P GSCI Excess Return index-future overlay plus separate benchmark look-through targets; its 22,343 overlay lots are never allocated across commodities. COMT's current direct lots remain visible, but its daily roll lots stay `TBD` until dated holdings confirm an effective contract change and selected destination; the contract may remain unchanged. BRNT and LYTR are synthetic, so the report shows benchmark exposure and dated AUM but explicitly states that direct futures lots and book values do not apply.
+S&P may block generic scripted PDF requests on some networks. This does not stop the report: versioned official values remain bundled with their source URL, and source-refresh status records the fallback. Every configured vehicle has an automatic official source. The 2026 S&P designated-contract table is not carried into 2027: supported roll dates remain visible, but unsupported future contract pairs remain blank until the next annual table is configured. GSG is correctly shown as one observed S&P GSCI Excess Return index-future overlay plus separate benchmark look-through targets; its overlay lots are never allocated across commodities. CMDY is likewise kept as one reported index-future overlay. COMT's current direct lots remain visible, but its daily roll lots stay `TBD` until dated holdings confirm an effective contract change and selected destination; the contract may remain unchanged. Synthetic vehicles show benchmark exposure and dated AUM but explicitly state that direct futures lots and book values do not apply.
 
 The public fund/index layer does not require Bloomberg. A live Bloomberg Terminal can add an entitlement-dependent reference snapshot, but a field or entitlement failure falls back to the same public-source report without blocking it. The seven open-interest migration pages continue to require Bloomberg Desktop data.
 

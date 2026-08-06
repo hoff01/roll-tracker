@@ -143,7 +143,7 @@ def validate_report_assets(
     summary_text = reader.pages[0].extract_text() or ""
     if (
         "Complete Roll Pull" not in summary_text
-        or "NEXT 5 TRADING DAYS" not in summary_text
+        or "TODAY + NEXT 5 TRADING DAYS" not in summary_text
         or "ROLL DATES IN THE NEXT 31 DAYS" not in summary_text
     ):
         raise ReportAssetError("PDF first page does not contain the required upcoming-roll summary")

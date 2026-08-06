@@ -167,7 +167,7 @@ def test_email_places_upcoming_roll_summary_before_product_charts(tmp_path, demo
     roll_report = build_roll_intelligence(roll_output, as_of=date(2026, 8, 3))
     sources = {report.product.key: f"cid:{report.product.key}" for report in reports}
     body = emailer.build_html(reports, sources, title="Test", roll_report=roll_report)
-    five_day_position = body.index("Projected Outgoing Lots — Next 5 Trading Days")
+    five_day_position = body.index("Projected Outgoing Lots — Today + Next 5 Trading Days")
     summary_position = body.index("Roll Dates in the Next 31 Days")
     first_chart_position = body.index(reports[0].product.display_name)
     assert five_day_position < summary_position

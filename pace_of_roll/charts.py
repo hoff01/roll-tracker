@@ -795,7 +795,7 @@ def build_roll_summary_figure(
     announced = sum(window.status.startswith("provider_announced") for window in windows)
     projected = sum(window.status.startswith("projected") for window in windows)
     kpis = (
-        ("5-DAY FUND ROWS", str(len(five_day_rows))),
+        ("TODAY + 5 ROWS", str(len(five_day_rows))),
         ("PROVIDER ANNOUNCED", str(announced)),
         ("METHODOLOGY PROJECTED", str(projected)),
         ("FUNDS COVERED", str(len(roll_report.funds))),
@@ -821,7 +821,7 @@ def build_roll_summary_figure(
     fig.text(
         0.07,
         0.785,
-        "PROJECTED OUTGOING LOTS | NEXT 5 TRADING DAYS",
+        "PROJECTED OUTGOING LOTS | TODAY + NEXT 5 TRADING DAYS",
         fontsize=9.2,
         color=NAVY,
         fontweight="bold",
@@ -830,13 +830,15 @@ def build_roll_summary_figure(
         (0.07, 0.075, "FUND"),
         (0.145, 0.185, "ENERGY / CONTRACT PATH"),
     ]
-    for index, session in enumerate(roll_report.next_trading_days):
+    daily_width = 0.49 / max(1, len(roll_report.projection_dates))
+    for index, session in enumerate(roll_report.projection_dates):
         session_day = date.fromisoformat(session)
+        prefix = "TODAY " if index == 0 else ""
         five_columns.append(
             (
-                0.33 + index * 0.098,
-                0.098,
-                f"{session_day.strftime('%a').upper()}\n{session_day.strftime('%b').upper()} {session_day.day}",
+                0.33 + index * daily_width,
+                daily_width,
+                f"{prefix}{session_day.strftime('%a').upper()}\n{session_day.strftime('%b').upper()} {session_day.day}",
             )
         )
     five_columns.append((0.82, 0.11, "BASIS"))
@@ -872,17 +874,19 @@ def build_roll_summary_figure(
             )
         )
         values = (row.owner, row.product_label, *row.daily_labels, row.basis_label)
-        wraps = (13, 29, 13, 13, 13, 13, 13, 20)
-        for (x, _column_width, _label), value, wrap_width in zip(
+        wraps = (13, 29, *(10 for _session in roll_report.projection_dates), 20)
+        max_lines = (3, 5, *(5 for _session in roll_report.projection_dates), 3)
+        for (x, _column_width, _label), value, wrap_width, cell_max_lines in zip(
             five_columns,
             values,
             wraps,
+            max_lines,
             strict=True,
         ):
             fig.text(
                 x + 0.004,
                 y + five_row_height / 2,
-                _wrapped_cell(str(value), width=wrap_width, max_lines=3),
+                _wrapped_cell(str(value), width=wrap_width, max_lines=cell_max_lines),
                 fontsize=4.25 if len(display_five_day) > 8 else 4.65,
                 color=TEXT,
                 ha="left",
@@ -957,8 +961,8 @@ def build_roll_summary_figure(
     fig.text(
         0.07,
         0.064,
-        "Five-day focus: WTI, Brent, NY Harbor ULSD / heating oil, gasoil, and RBOB gasoline. Values are indicative outgoing lots, not orders. "
-        "TBD means a dynamic change or destination is unconfirmed; N/A means GSG benchmark look-through or synthetic exposure has no direct component lots.",
+        "Today-plus-five focus: WTI, Brent, NY Harbor ULSD / heating oil, gasoil, and RBOB gasoline. Values are indicative outgoing lots, not orders. "
+        "TBD means a dynamic change or destination is unconfirmed; N/A means an index overlay or synthetic exposure has no direct component lots.",
         fontsize=6.3,
         color=MUTED,
         ha="left",
@@ -1016,7 +1020,11 @@ def _fund_card(fig: plt.Figure, fund: FundHoldingDetail, *, x: float, y: float, 
     fig.text(
         x + 0.014,
         y + height - 0.102,
-        textwrap.shorten(fund.evidence_note, width=78, placeholder="..."),
+        textwrap.shorten(
+            f"{fund.certification_code}: {fund.certification_label}",
+            width=92,
+            placeholder="...",
+        ),
         fontsize=6.5,
         color=_fund_status_color(fund),
         fontweight="bold",

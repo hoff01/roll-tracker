@@ -102,6 +102,26 @@
       ]
     },
     {
+      "index_id": "BCLMT4T",
+      "index_name": "Bloomberg WTI Crude Oil Multi-Tenor 4W Total Return Index",
+      "weight_year": 2026,
+      "effective_date": null,
+      "effective_period": "2026",
+      "weight_measure": "three_equal_tenor_sleeves_aggregated",
+      "status": "official_methodology_target_weight",
+      "source_url": "https://assets.bbhub.io/professional/sites/27/Bloomberg-Multi-Tenor-Index-Methodology1.pdf",
+      "published_energy_total_pct": 100.0,
+      "notes": "The methodology resets three WTI tenors to one third each. This aggregate row is benchmark exposure for a synthetic ETC, not a direct vehicle futures holding.",
+      "components": [
+        {
+          "sector": "energy",
+          "product": "wti",
+          "component_name": "WTI Crude Oil Multi-Tenor Exposure",
+          "target_weight_pct": 100.0
+        }
+      ]
+    },
+    {
       "index_id": "BCOMCO4T",
       "index_name": "Bloomberg Commodity Brent Crude Subindex 4W Total Return",
       "weight_year": 2026,
@@ -119,6 +139,85 @@
           "component_name": "Brent Crude Oil Benchmark Exposure",
           "target_weight_pct": 100.0
         }
+      ]
+    },
+    {
+      "index_id": "BCOMHO4T",
+      "index_name": "Bloomberg Commodity Heating Oil Subindex 4W Total Return",
+      "weight_year": 2026,
+      "effective_date": null,
+      "effective_period": "2026",
+      "weight_measure": "single_component_benchmark_weight",
+      "status": "official_methodology_target_weight",
+      "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-heating-oil",
+      "published_energy_total_pct": 100.0,
+      "notes": "Single-component heating-oil benchmark exposure for a synthetic ETC; no direct vehicle futures lot is asserted.",
+      "components": [
+        {
+          "sector": "energy",
+          "product": "ulsd",
+          "component_name": "Heating Oil Benchmark Exposure",
+          "target_weight_pct": 100.0
+        }
+      ]
+    },
+    {
+      "index_id": "BCOMRB4T",
+      "index_name": "Bloomberg Commodity Unleaded Gasoline Subindex 4W Total Return",
+      "weight_year": 2026,
+      "effective_date": null,
+      "effective_period": "2026",
+      "weight_measure": "single_component_benchmark_weight",
+      "status": "official_methodology_target_weight",
+      "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-gasoline",
+      "published_energy_total_pct": 100.0,
+      "notes": "Single-component RBOB benchmark exposure for a synthetic ETC; no direct vehicle futures lot is asserted.",
+      "components": [
+        {
+          "sector": "energy",
+          "product": "rbob",
+          "component_name": "RBOB Gasoline Benchmark Exposure",
+          "target_weight_pct": 100.0
+        }
+      ]
+    },
+    {
+      "index_id": "BCOMEN4T",
+      "index_name": "Bloomberg Commodity Energy Subindex 4W Total Return",
+      "weight_year": 2026,
+      "effective_date": "2026-07-27",
+      "effective_period": "2026-07-27",
+      "weight_measure": "dated_official_benchmark_component_weight",
+      "status": "official_product_page_benchmark_weight",
+      "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-energy",
+      "published_energy_total_pct": 100.0,
+      "notes": "Dated official benchmark composition for AIGE. Synthetic replication means these are benchmark weights, not direct fund futures holdings.",
+      "components": [
+        {"sector": "energy", "product": "brent", "component_name": "Brent Crude", "target_weight_pct": 28.65},
+        {"sector": "energy", "product": "wti", "component_name": "WTI Crude Oil", "target_weight_pct": 24.41},
+        {"sector": "energy", "product": "gasoil", "component_name": "Low Sulfur Gasoil", "target_weight_pct": 15.47},
+        {"sector": "energy", "product": "natural_gas", "component_name": "Natural Gas", "target_weight_pct": 11.76},
+        {"sector": "energy", "product": "ulsd", "component_name": "Heating Oil", "target_weight_pct": 11.27},
+        {"sector": "energy", "product": "rbob", "component_name": "RBOB Gasoline", "target_weight_pct": 8.44}
+      ]
+    },
+    {
+      "index_id": "BCOMPE4T",
+      "index_name": "Bloomberg Commodity Petroleum Subindex 4W Total Return",
+      "weight_year": 2026,
+      "effective_date": "2026-07-15",
+      "effective_period": "2026-07-15",
+      "weight_measure": "dated_official_benchmark_component_weight",
+      "status": "official_product_page_benchmark_weight",
+      "source_url": "https://www.wisdomtree.com/ch/en/products/commodities/wisdomtree-petroleum",
+      "published_energy_total_pct": 100.01,
+      "notes": "Dated official benchmark composition for AIGO; the 100.01 percent sum reflects published rounding. Synthetic replication means these are benchmark weights, not direct fund futures holdings.",
+      "components": [
+        {"sector": "energy", "product": "brent", "component_name": "Brent Crude", "target_weight_pct": 33.20},
+        {"sector": "energy", "product": "wti", "component_name": "WTI Crude Oil", "target_weight_pct": 27.59},
+        {"sector": "energy", "product": "gasoil", "component_name": "Low Sulfur Gasoil", "target_weight_pct": 16.77},
+        {"sector": "energy", "product": "ulsd", "component_name": "Heating Oil", "target_weight_pct": 12.72},
+        {"sector": "energy", "product": "rbob", "component_name": "RBOB Gasoline", "target_weight_pct": 9.73}
       ]
     },
     {

@@ -43,6 +43,30 @@ BCOM_BRENT_LEADS = {
     12: (3, 1),
 }
 
+# Bloomberg Multi-Tenor Table 5. Each tuple is the three WTI contract months
+# held at the beginning of the named calendar month.
+MULTI_TENOR_WTI_LEADS = {
+    1: (3, 4, 5),
+    2: (4, 5, 6),
+    3: (5, 6, 7),
+    4: (6, 7, 8),
+    5: (7, 8, 9),
+    6: (8, 9, 10),
+    7: (9, 10, 11),
+    8: (10, 11, 12),
+    9: (11, 12, 1),
+    10: (12, 1, 2),
+    11: (1, 2, 3),
+    12: (2, 3, 4),
+}
+
+BCOM_SINGLE_COMPONENT_INDEXES = {
+    "BCOMCO4T": ("brent", "brent_subindex"),
+    "BCOMHO4T": ("ulsd", "heating_oil_subindex"),
+    "BCOMRB4T": ("rbob", "gasoline_subindex"),
+}
+BCOM_BASKET_INDEXES = {"BCOMEN4T", "BCOMPE4T"}
+
 # S&P GSCI designated contract expirations at the beginning of each calendar
 # month, from Table 1 of the July 2026 public S&P GSCI methodology. Keep these
 # year-keyed: the annual table must not be silently carried into a later year.
@@ -202,6 +226,26 @@ def _bcom_forward_contract_pair(
     return _bcom_contract_pair(product, forward_year, forward_month)
 
 
+def _multi_tenor_wti_contract_pairs(
+    year: int,
+    month: int,
+) -> tuple[tuple[str, str], ...]:
+    next_year, next_month = _month_at_offset(date(year, month, 1), 1)
+    current_months = MULTI_TENOR_WTI_LEADS[month]
+    following_months = MULTI_TENOR_WTI_LEADS[next_month]
+    result: list[tuple[str, str]] = []
+    for from_month, to_month in zip(current_months, following_months, strict=True):
+        from_year = year + (1 if from_month <= month else 0)
+        to_year = next_year + (1 if to_month <= next_month else 0)
+        result.append(
+            (
+                format_contract("wti", from_year, from_month),
+                format_contract("wti", to_year, to_month),
+            )
+        )
+    return tuple(result)
+
+
 def _bcom_contract_pair(product: str, year: int, month: int) -> tuple[str, str, bool]:
     table = BCOM_BRENT_LEADS if product == "brent" else BCOM_ENERGY_LEADS
     lead_month, lead_shift = table[month]
@@ -333,26 +377,70 @@ def generate_methodology_events(
                             ),
                         )
                     )
-            elif index_id == "BCOMCO4T":
-                lead, following, active = _bcom_contract_pair("brent", year, month)
+            elif index_id == "BCLMT4T":
+                for sleeve_number, (lead, following) in enumerate(
+                    _multi_tenor_wti_contract_pairs(year, month),
+                    start=1,
+                ):
+                    result.extend(
+                        _event_rows(
+                            index=index,
+                            product="wti",
+                            calendar_month=calendar_month,
+                            dates=dates,
+                            sleeve=f"wti_tenor_{sleeve_number}",
+                            sleeve_weight_pct=33.333333,
+                            from_contract=lead,
+                            to_contract=following,
+                            notes=(
+                                "Projected Bloomberg WTI Multi-Tenor transition. Table 1 and "
+                                "the worked example use business days 5-9; nearby prose says "
+                                "sixth-through-tenth business days."
+                            ),
+                        )
+                    )
+            elif index_id in BCOM_SINGLE_COMPONENT_INDEXES:
+                product, sleeve = BCOM_SINGLE_COMPONENT_INDEXES[index_id]
+                lead, following, active = _bcom_contract_pair(product, year, month)
                 result.extend(
                     _event_rows(
                         index=index,
-                        product="brent",
+                        product=product,
                         calendar_month=calendar_month,
                         dates=dates,
-                        sleeve="brent_subindex",
+                        sleeve=sleeve,
                         sleeve_weight_pct=100.0,
                         from_contract=lead,
                         to_contract=following,
                         status="projected_methodology" if active else "projected_no_contract_change",
                         notes=(
-                            "Projected BCOM Brent subindex contract transition."
+                            f"Projected BCOM {product} subindex contract transition."
                             if active
-                            else "Projected calculation window; the BCOM Brent designated contract is unchanged."
+                            else f"Projected calculation window; the BCOM {product} designated contract is unchanged."
                         ),
                     )
                 )
+            elif index_id in BCOM_BASKET_INDEXES:
+                for product in tuple(str(value) for value in index.get("products") or ENERGY_PRODUCTS):
+                    lead, following, active = _bcom_contract_pair(product, year, month)
+                    result.extend(
+                        _event_rows(
+                            index=index,
+                            product=product,
+                            calendar_month=calendar_month,
+                            dates=dates,
+                            sleeve=str(index.get("sleeves", ["standard"])[0]),
+                            sleeve_weight_pct=None,
+                            from_contract=lead,
+                            to_contract=following,
+                            status="projected_methodology" if active else "projected_no_contract_change",
+                            notes=(
+                                f"Projected {index_id} {product} contract transition."
+                                if active
+                                else f"Projected calculation window; the {product} designated contract is unchanged."
+                            ),
+                        )
+                    )
             elif index_id == "BCOMF3":
                 for product in ENERGY_PRODUCTS:
                     lead, following, active = _bcom_forward_contract_pair(

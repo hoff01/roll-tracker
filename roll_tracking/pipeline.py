@@ -22,6 +22,8 @@ CATALOG_FIELDS = [
     "coverage_tier",
     "vehicle_type",
     "position_structure",
+    "management_style",
+    "quantity_disclosure",
     "exposure",
     "benchmark_or_strategy",
     "holdings_acquisition",
@@ -39,6 +41,27 @@ CATALOG_FIELDS = [
     "roll_source_url",
     "roll_policy",
     "notes",
+]
+COVERAGE_FIELDS = [
+    "ticker",
+    "name",
+    "provider",
+    "coverage_tier",
+    "management_style",
+    "certification_code",
+    "certification_label",
+    "quantity_disclosure",
+    "holdings_status",
+    "holdings_as_of",
+    "futures_holding_rows",
+    "unparsed_contract_rows",
+    "roll_status",
+    "announced_roll_rows",
+    "index_id",
+    "index_weight_status",
+    "index_weight_year",
+    "index_weight_rows",
+    "next_action",
 ]
 
 
@@ -339,11 +362,40 @@ def _fund_coverage(
         holdings_status = "observed_holdings"
     else:
         holdings_status = "manual_download_required"
+    direct_holding_statuses = {
+        "observed_holdings",
+        "observed_holdings_calculated_weight",
+        "observed_lookthrough_holding",
+    }
+    if holdings_status in direct_holding_statuses and roll_status == "provider_announced":
+        certification_code = "A"
+        certification_label = "Direct dated futures lots plus provider-announced roll dates"
+        quantity_disclosure = "direct_futures_lots"
+    elif holdings_status in direct_holding_statuses:
+        certification_code = "B"
+        certification_label = "Direct dated futures lots plus published methodology dates"
+        quantity_disclosure = "direct_futures_lots"
+    elif holdings_status == "observed_index_future_overlay":
+        certification_code = "C-OVERLAY"
+        certification_label = "Official index-future overlay; component lots are not applicable"
+        quantity_disclosure = "index_future_overlay_lots_only"
+    elif holdings_status == "benchmark_component_weight_synthetic_replication":
+        certification_code = "C-SYNTH"
+        certification_label = "Official synthetic benchmark exposure; direct lots are not disclosed"
+        quantity_disclosure = "not_applicable_synthetic_replication"
+    else:
+        certification_code = "GAP"
+        certification_label = "Current public holdings evidence is unavailable"
+        quantity_disclosure = "unavailable"
     return {
         "ticker": ticker,
         "name": fund["name"],
         "provider": fund["provider"],
         "coverage_tier": fund["coverage_tier"],
+        "management_style": fund.get("management_style", "rules_based_or_index_tracking"),
+        "certification_code": certification_code,
+        "certification_label": certification_label,
+        "quantity_disclosure": fund.get("quantity_disclosure", quantity_disclosure),
         "holdings_status": holdings_status,
         "holdings_as_of": max((record.as_of for record in fund_holdings), default=None),
         "futures_holding_rows": len(fund_holdings),
@@ -403,6 +455,8 @@ def _build_feed(
                 "coverage_tier": fund["coverage_tier"],
                 "vehicle_type": fund.get("vehicle_type"),
                 "position_structure": fund.get("position_structure"),
+                "management_style": fund.get("management_style", "rules_based_or_index_tracking"),
+                "quantity_disclosure": coverage_by_ticker[ticker]["quantity_disclosure"],
                 "benchmark_or_strategy": fund["benchmark_or_strategy"],
                 "exposure": list(fund.get("exposure") or []),
                 "isin": fund.get("isin"),
@@ -417,7 +471,7 @@ def _build_feed(
             }
         )
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "as_of": as_of.isoformat(),
         "purpose": "Public roll-date and holdings context for Complete Roll Pull.",
@@ -510,7 +564,7 @@ def build(
     coverage = [_fund_coverage(fund, holdings, manual_rolls, index_weights) for fund in funds]
     coverage.sort(key=lambda row: (str(row["coverage_tier"]), str(row["ticker"])))
     coverage_report = {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "as_of": as_of.isoformat(),
         "summary": {
@@ -527,6 +581,10 @@ def build(
             "funds_with_official_index_target_weights": sum(
                 str(row["index_weight_status"]).startswith("official_") for row in coverage
             ),
+            "certification_counts": {
+                code: sum(row["certification_code"] == code for row in coverage)
+                for code in ("A", "B", "C-OVERLAY", "C-SYNTH", "GAP")
+            },
             "normalized_latest_holding_rows": len(holdings),
             "index_target_weight_rows": len(index_weights),
             "roll_schedule_rows": len(roll_events),
@@ -546,6 +604,7 @@ def build(
     output_dir = (output_dir or (root / "outputs")).expanduser().resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     _write_csv(output_dir / "fund_catalog.csv", CATALOG_FIELDS, _catalog_rows(funds))
+    _write_csv(output_dir / "coverage_certification.csv", COVERAGE_FIELDS, coverage)
     _write_csv(output_dir / "holdings_latest.csv", HOLDING_FIELDS, [record.as_dict() for record in holdings])
     _write_csv(
         output_dir / "index_weights.csv",
@@ -566,6 +625,7 @@ def build(
         "output_dir": str(output_dir),
         "feed_path": str(output_dir / "pace_of_roll_index_feed.json"),
         "coverage_path": str(output_dir / "coverage_report.json"),
+        "coverage_certification_path": str(output_dir / "coverage_certification.csv"),
         "roll_schedule_path": str(output_dir / "roll_schedule.csv"),
         "holdings_path": str(output_dir / "holdings_latest.csv"),
         "index_weights_path": str(output_dir / "index_weights.csv"),

@@ -104,9 +104,10 @@ def _five_day_lot_summary_html(roll_report: RollIntelligenceReport | None) -> st
         return ""
     summaries = aggregate_five_day_lot_projections(roll_report)
     date_headers = []
-    for session in roll_report.next_trading_days:
+    for index, session in enumerate(roll_report.projection_dates):
         session_day = date.fromisoformat(session)
-        label = f"{session_day.strftime('%a')}<br>{session_day.strftime('%b')} {session_day.day}"
+        today = "Today<br>" if index == 0 else ""
+        label = f"{today}{session_day.strftime('%a')}<br>{session_day.strftime('%b')} {session_day.day}"
         date_headers.append(f'<th style="padding:7px;text-align:center;">{label}</th>')
     rows: list[str] = []
     for summary in summaries:
@@ -126,11 +127,11 @@ def _five_day_lot_summary_html(roll_report: RollIntelligenceReport | None) -> st
         )
     if not rows:
         rows.append(
-            '<tr><td colspan="8" style="padding:12px;color:#5f6978;">No configured energy roll window intersects the next five projected trading days.</td></tr>'
+            f'<tr><td colspan="{3 + len(roll_report.projection_dates)}" style="padding:12px;color:#5f6978;">No configured energy roll window intersects today or the next five projected trading days.</td></tr>'
         )
     return f"""
         <section style="margin:0 0 18px 0;padding:18px;border:1px solid #c9d6e3;border-radius:9px;background:#f7fbff;">
-          <h2 style="margin:0 0 5px 0;font-size:20px;line-height:1.25;color:#17324d;">Projected Outgoing Lots — Next 5 Trading Days</h2>
+          <h2 style="margin:0 0 5px 0;font-size:20px;line-height:1.25;color:#17324d;">Projected Outgoing Lots — Today + Next 5 Trading Days</h2>
           <p style="margin:0 0 14px 0;font-size:13px;line-height:1.4;color:#5f6978;">
             WTI, Brent, NY Harbor ULSD / heating oil, gasoil, and RBOB. Values are indicative outgoing lots from the latest official book—not orders. TBD means a dynamic change or destination is unconfirmed; N/A means no direct component lots exist or are disclosed.
           </p>

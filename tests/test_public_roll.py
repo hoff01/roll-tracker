@@ -30,7 +30,7 @@ from roll_tracking.public_sources import (
     parse_wisdomtree_product_page,
     refresh_public_documents,
 )
-from roll_tracking.reporting import build_roll_intelligence
+from roll_tracking.reporting import aggregate_five_day_lot_projections, build_roll_intelligence
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,9 +42,10 @@ def test_official_energy_weights_and_contract_calendars_reconcile():
     tickers = {fund["ticker"] for fund in funds}
     assert tickers == {
         "USO", "BNO", "USL", "UGA", "UCO", "SCO", "DBO", "DBE", "DBC",
-        "GSG", "BCI", "BCD", "USCI", "COMT", "BRNT", "LYTR",
+        "GSG", "BCI", "BCD", "USCI", "COMT", "CMDY", "CRUD", "HEAT",
+        "UGAS", "AIGE", "AIGO", "BRNT", "LYTR",
     }
-    assert not ({"OILK", "PDBC", "USE", "FTGC"} & tickers)
+    assert not ({"OILK", "PDBC", "USE", "FTGC", "PIT", "WTIB", "SDCI", "UHN"} & tickers)
     assert all(str(fund["holdings_acquisition"]).startswith("official_") for fund in funds)
     weights = load_index_weights(PUBLIC_ROLL_ROOT, indexes)
     gsci_weights = [row for row in weights if row.index_id == "SPGSCI"]
@@ -52,6 +53,11 @@ def test_official_energy_weights_and_contract_calendars_reconcile():
     bcomf3_weights = [row for row in weights if row.index_id == "BCOMF3"]
     bemew_weights = [row for row in weights if row.index_id == "BEMEWTR"]
     brnt_weights = [row for row in weights if row.index_id == "BCOMCO4T"]
+    crud_weights = [row for row in weights if row.index_id == "BCLMT4T"]
+    heat_weights = [row for row in weights if row.index_id == "BCOMHO4T"]
+    ugas_weights = [row for row in weights if row.index_id == "BCOMRB4T"]
+    aige_weights = [row for row in weights if row.index_id == "BCOMEN4T"]
+    aigo_weights = [row for row in weights if row.index_id == "BCOMPE4T"]
     assert {row.product: row.target_weight_pct for row in gsci_weights} == {
         "wti": 17.78920,
         "brent": 18.22456,
@@ -65,10 +71,16 @@ def test_official_energy_weights_and_contract_calendars_reconcile():
     assert round(sum(row.target_weight_pct for row in bcomf3_weights), 4) == 29.4355
     assert round(sum(row.target_weight_pct for row in bemew_weights), 6) == 33.333332
     assert sum(row.target_weight_pct for row in brnt_weights) == 100.0
+    assert sum(row.target_weight_pct for row in crud_weights) == 100.0
+    assert sum(row.target_weight_pct for row in heat_weights) == 100.0
+    assert sum(row.target_weight_pct for row in ugas_weights) == 100.0
+    assert round(sum(row.target_weight_pct for row in aige_weights), 2) == 100.0
+    assert round(sum(row.target_weight_pct for row in aigo_weights), 2) == 100.01
     calendars = {index["id"]: index["calendar_id"] for index in indexes}
     assert calendars["SPGSCI"] == "nyse_projected"
     assert calendars["SPGSCI_DR"] == "nyse_projected"
     assert calendars["BEMEWTR"] == "nymex_lme_intersection_projected"
+    assert calendars["BCLMT4T"] == "cme_group_energy_projected"
 
     events = generate_methodology_events(indexes, as_of=date(2026, 8, 5), months=1)
     gsci_wti = [row for row in events if row.index_id == "SPGSCI" and row.product == "wti"]
@@ -77,6 +89,8 @@ def test_official_energy_weights_and_contract_calendars_reconcile():
     bcomf3_wti = [row for row in events if row.index_id == "BCOMF3" and row.product == "wti"]
     bemew_wti = [row for row in events if row.index_id == "BEMEWTR" and row.product == "wti"]
     brnt = [row for row in events if row.index_id == "BCOMCO4T" and row.product == "brent"]
+    crud = [row for row in events if row.index_id == "BCLMT4T" and row.product == "wti"]
+    heat = [row for row in events if row.index_id == "BCOMHO4T" and row.product == "ulsd"]
     assert (gsci_wti[0].from_contract, gsci_wti[0].to_contract) == ("CLU26", "CLV26")
     assert (gsci_brent[0].from_contract, gsci_brent[0].to_contract) == ("LCOV26", "LCOX26")
     assert (bcom_wti[0].from_contract, bcom_wti[0].to_contract) == ("CLU26", "CLX26")
@@ -87,6 +101,13 @@ def test_official_energy_weights_and_contract_calendars_reconcile():
     assert (bemew_wti[0].from_contract, bemew_wti[0].to_contract) == ("CLU26", "CLV26")
     assert (brnt[0].from_contract, brnt[0].to_contract) == ("LCOX26", "LCOX26")
     assert all(row.status == "projected_no_contract_change" for row in brnt)
+    assert [row.roll_date for row in crud[:5]] == [
+        "2026-08-07", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13",
+    ]
+    assert [(row.from_contract, row.to_contract) for row in crud[::5]] == [
+        ("CLV26", "CLX26"), ("CLX26", "CLZ26"), ("CLZ26", "CLF27"),
+    ]
+    assert (heat[0].from_contract, heat[0].to_contract) == ("HOU26", "HOX26")
 
     assert SPGSCI_ENERGY_LEADS_BY_YEAR[2026] == {
         "wti": (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1),
@@ -175,9 +196,11 @@ def test_roll_intelligence_keeps_targets_and_observed_holdings_separate(tmp_path
         output_dir=roll_output,
     )
     report = build_roll_intelligence(roll_output, as_of=date(2026, 8, 5))
-    assert result["configured_funds"] == 16
+    assert result["configured_funds"] == 22
     assert result["latest_holding_rows"] == 0
-    assert len(report.funds) == 16
+    assert len(report.funds) == 22
+    assert (roll_output / "coverage_certification.csv").exists()
+    assert {fund.certification_code for fund in report.funds} == {"GAP"}
     assert report.summary_windows
     gsg = next(fund for fund in report.funds if fund.ticker == "GSG")
     uso = next(fund for fund in report.funds if fund.ticker == "USO")
@@ -233,7 +256,7 @@ def test_public_document_refresh_is_network_optional(tmp_path):
     )
     assert payload["network_enabled"] is False
     assert all(document["status"] == "demo_network_skipped" for document in payload["documents"])
-    assert len(payload["provider_holdings"]) == 16
+    assert len(payload["provider_holdings"]) == 22
     assert all(row["status"] == "demo_network_skipped" for row in payload["provider_holdings"])
     assert payload["normalized_holdings_files"] == []
     assert payload["normalized_roll_schedule_files"] == []
@@ -456,6 +479,25 @@ def test_ishares_and_wisdomtree_product_metrics_remain_dated_and_semantically_se
     assert rows[0]["contracts"] == ""
     assert metrics["document_as_of"] == "2026-06-30"
 
+    funds, _indexes = load_catalog(PUBLIC_ROLL_ROOT)
+    aige = next(fund for fund in funds if fund["ticker"] == "AIGE")
+    provider_as_of, rows, metrics = normalize_wisdomtree_factsheet_text(
+        "AIGE",
+        """Document Date: 30/06/2026 GB00B15KYB02 BCOMEN4T
+        Synthetic - fully funded collateralised swap""",
+        metrics={
+            "fund_assets": 135_529_998,
+            "fund_assets_currency": "USD",
+            "fund_assets_as_of": "2026-07-27",
+        },
+        fund=aige,
+    )
+    assert provider_as_of == "2026-07-27"
+    assert len(rows) == 6
+    assert round(sum(float(row["weight"].rstrip("%")) for row in rows), 2) == 100.0
+    assert all(row["contracts"] == "" for row in rows)
+    assert metrics["benchmark_components_as_of"] == "2026-07-27"
+
 
 def test_synthetic_factsheet_rows_never_become_direct_fund_lots(tmp_path):
     root = tmp_path / "public_roll"
@@ -669,6 +711,12 @@ def test_uscf_book_values_and_indicative_roll_lots_are_preserved(tmp_path):
         "USO,2026-08-05,CLV6,WTI CRUDE FUTURE Oct26,52.92%,847576300,847576300,11446\n",
         encoding="utf-8",
     )
+    (holdings_dir / "USL__2026-08-05__public_api.csv").write_text(
+        "fund_ticker,as_of,ticker,description,weight,exposure_value,market_value,contracts\n"
+        "USL,2026-08-05,CLU6,WTI CRUDE FUTURE SEP26,8.0%,4000000,4000000,50\n"
+        "USL,2026-08-05,CLV6,WTI CRUDE FUTURE OCT26,8.0%,4000000,4000000,51\n",
+        encoding="utf-8",
+    )
     (schedules_dir / "USCF__2026-01-01__public_roll_schedule.csv").write_text(
         "fund_ticker,product,roll_date,roll_start,roll_end,status,source_url\n"
         "USO,wti,,2026-08-03,2026-08-07,provider_announced,https://example.test/roll.csv\n"
@@ -705,6 +753,12 @@ def test_next_five_trading_day_lots_use_only_confirmed_direct_outgoing_books(tmp
         "fund_ticker,as_of,ticker,description,weight,exposure_value,market_value,contracts\n"
         "USO,2026-08-05,CLU6,WTI CRUDE FUTURE Sep26,35.28%,565052640,565052640,7512\n"
         "USO,2026-08-05,CLV6,WTI CRUDE FUTURE Oct26,52.92%,847576300,847576300,11446\n",
+        encoding="utf-8",
+    )
+    (holdings_dir / "USL__2026-08-05__public_api.csv").write_text(
+        "fund_ticker,as_of,ticker,description,weight,exposure_value,market_value,contracts\n"
+        "USL,2026-08-05,CLU6,WTI CRUDE FUTURE SEP26,8.0%,4000000,4000000,50\n"
+        "USL,2026-08-05,CLV6,WTI CRUDE FUTURE OCT26,8.0%,4000000,4000000,51\n",
         encoding="utf-8",
     )
     (holdings_dir / "BCI__2026-08-05__official.csv").write_text(
@@ -745,6 +799,7 @@ def test_next_five_trading_day_lots_use_only_confirmed_direct_outgoing_books(tmp
     (schedules_dir / "USCF__2026-01-01__public_roll_schedule.csv").write_text(
         "fund_ticker,product,roll_date,roll_start,roll_end,status,source_url\n"
         "USO,wti,,2026-08-03,2026-08-07,provider_announced,https://example.test/roll.csv\n"
+        "USL,wti,,2026-08-06,2026-08-06,provider_announced,https://example.test/roll.csv\n"
         "USCI,wti,,2026-08-07,2026-08-13,provider_announced_fund_window,https://example.test/roll.csv\n",
         encoding="utf-8",
     )
@@ -758,18 +813,37 @@ def test_next_five_trading_day_lots_use_only_confirmed_direct_outgoing_books(tmp
         "2026-08-12",
         "2026-08-13",
     )
+    assert report.projection_dates == (
+        "2026-08-06",
+        "2026-08-07",
+        "2026-08-10",
+        "2026-08-11",
+        "2026-08-12",
+        "2026-08-13",
+    )
     uso = next(
         row
         for row in report.five_day_lot_projections
         if row.owner == "USO" and row.product == "wti"
     )
-    assert uso.lots_by_date == {"2026-08-07": 3756.0}
+    assert uso.lots_by_date == {"2026-08-06": 3756.0, "2026-08-07": 3756.0}
+    usl = next(
+        row
+        for row in report.five_day_lot_projections
+        if row.owner == "USL" and row.product == "wti"
+    )
+    assert usl.from_contract == "CLU26"
+    assert usl.to_contract == "CLU27"
+    assert usl.lots_by_date == {"2026-08-06": 50.0}
     bci_wti = next(
         row
         for row in report.five_day_lot_projections
         if row.owner == "BCI" and row.product == "wti"
     )
     assert bci_wti.lots_by_date["2026-08-10"] == 20.0
+    summaries = aggregate_five_day_lot_projections(report)
+    summary_order = [summary.owner for summary in summaries]
+    assert summary_order.index("BCI") < summary_order.index("DBC")
     gsg = [
         row
         for row in report.five_day_lot_projections
@@ -812,3 +886,42 @@ def test_next_five_trading_day_lots_use_only_confirmed_direct_outgoing_books(tmp
         "S&P GSCI / GSG look-through"
     }
     assert all(row.outgoing_lots is None for row in gsci_windows)
+
+
+def test_multi_tenor_synthetic_sleeves_keep_distinct_contract_paths(tmp_path):
+    root = tmp_path / "public_roll"
+    shutil.copytree(PUBLIC_ROLL_ROOT / "config", root / "config")
+    holdings_dir = root / "inputs" / "holdings"
+    holdings_dir.mkdir(parents=True)
+    crud_path = holdings_dir / "CRUD__2026-07-27__official.csv"
+    crud_path.write_text(
+        "fund_ticker,as_of,ticker,description,weight,contracts,fund_assets,fund_assets_currency,fund_assets_as_of\n"
+        "CRUD,2026-07-27,,WTI Multi-Tenor Sleeve 1 futures benchmark exposure,33.333333%,,1164743824,USD,2026-07-27\n"
+        "CRUD,2026-07-27,,WTI Multi-Tenor Sleeve 2 futures benchmark exposure,33.333333%,,1164743824,USD,2026-07-27\n"
+        "CRUD,2026-07-27,,WTI Multi-Tenor Sleeve 3 futures benchmark exposure,33.333334%,,1164743824,USD,2026-07-27\n",
+        encoding="utf-8",
+    )
+    crud_path.with_suffix(".csv.meta.json").write_text(
+        json.dumps(
+            {
+                "provider_as_of": "2026-07-27",
+                "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-wti-crude-oil",
+                "holding_status": "benchmark_component_weight_synthetic_replication",
+            }
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "output"
+    build(root, as_of=date(2026, 8, 6), months=2, output_dir=output)
+    report = build_roll_intelligence(output, as_of=date(2026, 8, 6))
+    crud = next(fund for fund in report.funds if fund.ticker == "CRUD")
+    assert [line.component for line in crud.mix] == [
+        "WTI Multi-Tenor Sleeve 1",
+        "WTI Multi-Tenor Sleeve 2",
+        "WTI Multi-Tenor Sleeve 3",
+    ]
+    assert [line.next_roll for line in crud.mix] == [
+        "Aug 7-13, 2026; CLV26 -> CLX26 (Projected methodology)",
+        "Aug 7-13, 2026; CLX26 -> CLZ26 (Projected methodology)",
+        "Aug 7-13, 2026; CLZ26 -> CLF27 (Projected methodology)",
+    ]

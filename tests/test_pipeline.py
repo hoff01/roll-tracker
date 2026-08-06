@@ -30,12 +30,12 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     )
     reader = PdfReader(result["pdf_path"])
     product_count = len(settings.products)
-    expected_page_count = 1 + product_count + 8
+    expected_page_count = 1 + product_count + 11
     assert len(reader.pages) == expected_page_count
     assert all(float(page.mediabox.height) > float(page.mediabox.width) for page in reader.pages)
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
     assert "Complete Roll Pull" in (reader.pages[0].extract_text() or "")
-    assert "NEXT 5 TRADING DAYS" in (reader.pages[0].extract_text() or "")
+    assert "TODAY + NEXT 5 TRADING DAYS" in (reader.pages[0].extract_text() or "")
     assert "ROLL DATES IN THE NEXT 31 DAYS" in (reader.pages[0].extract_text() or "")
     assert "Fund Holdings and Roll Detail" in text
     compact_text = "".join(text.split())
@@ -93,8 +93,10 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     assert manifest["freshness"]["common_data_through"] == manifest["common_data_through"]
     assert manifest["asset_validation"]["passed"] is True
     assert manifest["asset_validation"]["pdf_pages"] == expected_page_count
-    assert len(manifest["public_roll"]["summary"]["funds"]) == 16
+    assert len(manifest["public_roll"]["summary"]["funds"]) == 22
     assert len(manifest["public_roll"]["summary"]["next_trading_days"]) == 5
+    assert len(manifest["public_roll"]["summary"]["projection_dates"]) == 6
+    assert manifest["public_roll"]["summary"]["projection_dates"][0] == "2026-08-03"
     assert manifest["public_roll"]["summary"]["five_day_lot_projections"]
     assert manifest["public_roll"]["bloomberg_reference_enrichment"]["status"] == "demo_skipped"
     assert "data/bloomberg_roll_reference_snapshot.json" in manifest["files"]
@@ -136,7 +138,7 @@ def test_manifest_records_outlook_retry_policy_and_attempts(tmp_path, settings, 
     assert observed["retry_count"] == 3
     assert observed["retry_seconds"] == 300
     assert observed["mode"] == "send"
-    assert len(observed["roll_report"].funds) == 16
+    assert len(observed["roll_report"].funds) == 22
     assert manifest["email"]["status"] == "sent"
     assert manifest["email"]["outlook_attempts"] == 3
     assert manifest["email"]["outlook_retry_policy"] == {

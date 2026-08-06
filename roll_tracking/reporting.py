@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -165,6 +166,8 @@ class FundHoldingDetail:
     holdings_status: str
     holdings_as_of: str
     roll_status: str
+    certification_code: str
+    certification_label: str
     evidence_note: str
     fund_assets_label: str
     source_url: str
@@ -176,6 +179,7 @@ class RollIntelligenceReport:
     as_of: str
     horizon_end: str
     next_trading_days: tuple[str, ...]
+    projection_dates: tuple[str, ...]
     five_day_lot_projections: tuple[FiveDayLotProjection, ...]
     summary_windows: tuple[RollWindowSummary, ...]
     funds: tuple[FundHoldingDetail, ...]
@@ -184,11 +188,12 @@ class RollIntelligenceReport:
 
     def as_dict(self) -> dict[str, Any]:
         return {
-            "schema_version": 2,
+            "schema_version": 3,
             "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
             "as_of": self.as_of,
             "horizon_end": self.horizon_end,
             "next_trading_days": list(self.next_trading_days),
+            "projection_dates": list(self.projection_dates),
             "five_day_lot_projections": [asdict(row) for row in self.five_day_lot_projections],
             "summary_windows": [asdict(row) for row in self.summary_windows],
             "funds": [
@@ -307,8 +312,23 @@ def _nearest_window(
     windows: list[RollWindowSummary],
     *,
     product: str,
+    description: str = "",
 ) -> RollWindowSummary | None:
     matching = [row for row in windows if row.product == product]
+    sleeve_match = re.search(r"\bsleeve\s+(\d+)\b", description, flags=re.IGNORECASE)
+    if sleeve_match:
+        sleeve_number = sleeve_match.group(1)
+        sleeve_window = next(
+            (
+                row
+                for row in matching
+                if row.sleeve.lower().endswith(f"_{sleeve_number}")
+                or row.sleeve.lower().endswith(f" {sleeve_number}")
+            ),
+            None,
+        )
+        if sleeve_window is not None:
+            return sleeve_window
     if matching:
         return matching[0]
     return windows[0] if windows else None
@@ -474,6 +494,20 @@ def next_projected_trading_days(as_of: date, *, count: int = 5) -> tuple[date, .
     return tuple(sessions)
 
 
+def today_and_next_projected_trading_days(
+    as_of: date,
+    *,
+    future_count: int = 5,
+) -> tuple[date, ...]:
+    """Return the requested as-of date plus the next projected energy sessions.
+
+    The as-of date is retained even when it is not an exchange session so the
+    user-facing table always includes an explicit TODAY column. In that case,
+    the column remains blank because no methodology event is scheduled there.
+    """
+    return (as_of, *next_projected_trading_days(as_of, count=future_count))
+
+
 def _business_dates(start: date, end: date) -> list[date]:
     if end < start:
         return []
@@ -492,7 +526,7 @@ def _five_day_lot_projections(
     *,
     as_of: date,
 ) -> tuple[tuple[str, ...], list[FiveDayLotProjection]]:
-    session_days = next_projected_trading_days(as_of)
+    session_days = today_and_next_projected_trading_days(as_of)
     session_set = set(session_days)
     grouped: dict[tuple[str, ...], list[dict[str, Any]]] = {}
     for row in schedule_rows:
@@ -587,7 +621,7 @@ def _five_day_lot_projections(
                 holdings_status == "benchmark_component_weight_synthetic_replication"
                 or str(fund.get("position_structure") or "") == "synthetic_replication"
             )
-            if is_overlay:
+            if is_overlay and associated_ticker == "GSG":
                 owner = "S&P GSCI / GSG look-through"
             lots_by_date: dict[str, float | None] = {
                 day.isoformat(): None for day in table_active_dates
@@ -729,6 +763,8 @@ def aggregate_five_day_lot_projections(
         "reported_remaining_book_equal_remaining_sessions": "Remaining book / remaining sessions",
     }
     for owner, grouped_rows in sorted(grouped.items()):
+        if all(row.lot_basis == "zero_no_effective_contract_change" for row in grouped_rows):
+            continue
         rows = (
             [row for row in grouped_rows if row.lot_basis != "zero_no_effective_contract_change"]
             if any(row.lot_basis != "zero_no_effective_contract_change" for row in grouped_rows)
@@ -749,7 +785,7 @@ def aggregate_five_day_lot_projections(
                 path = "change TBD"
             paths.append(f"{short} {path}")
         daily_labels: list[str] = []
-        for session in report.next_trading_days:
+        for session in report.projection_dates:
             active = [row for row in rows if session in row.lots_by_date]
             if not active:
                 daily_labels.append("-")
@@ -788,7 +824,31 @@ def aggregate_five_day_lot_projections(
                 status=status,
             )
         )
-    return summaries
+    def priority(summary: FiveDayFundSummary) -> tuple[int, str]:
+        today_value = summary.daily_labels[0] if summary.daily_labels else "-"
+        active_today = today_value != "-"
+        provider_announced = summary.status.startswith("provider_announced")
+        has_numeric_lots = any(
+            any(character.isdigit() for character in label)
+            for label in summary.daily_labels
+        )
+        if active_today and provider_announced and has_numeric_lots:
+            tier = 0
+        elif active_today and has_numeric_lots:
+            tier = 1
+        elif has_numeric_lots:
+            tier = 2
+        elif active_today and provider_announced:
+            tier = 3
+        elif provider_announced:
+            tier = 4
+        elif active_today:
+            tier = 5
+        else:
+            tier = 6
+        return tier, summary.owner
+
+    return sorted(summaries, key=priority)
 
 
 def aggregate_crude_distillate_windows(
@@ -938,7 +998,7 @@ def _fund_detail(
                     contract = "Synthetic index exposure"
                 else:
                     contract = "Index swap exposure" if "SWAP" in description.upper() else "Unparsed contract"
-            window = _nearest_window(windows, product=product)
+            window = _nearest_window(windows, product=product, description=description)
             book_value = _float(row.get("exposure_value"))
             if book_value is None:
                 book_value = _float(row.get("market_value"))
@@ -953,8 +1013,19 @@ def _fund_detail(
                 else "book value"
             )
             component = PRODUCT_LABELS.get(product, product.replace("_", " ").title())
+            synthetic_sleeve = re.search(
+                r"\b(WTI\s+Multi-Tenor\s+Sleeve\s+\d+)\b",
+                description,
+                flags=re.IGNORECASE,
+            )
+            if holding_status == "benchmark_component_weight_synthetic_replication" and synthetic_sleeve:
+                component = synthetic_sleeve.group(1)
             if holding_status == "observed_index_future_overlay" and product == "unknown":
-                component = "S&P GSCI Index Future Overlay"
+                component = (
+                    "S&P GSCI Index Future Overlay"
+                    if str(fund.get("ticker") or "") == "GSG"
+                    else f"{fund.get('ticker') or 'Fund'} Index Future Overlay"
+                )
             if holding_status == "benchmark_component_weight_synthetic_replication":
                 book_value_label = "No direct futures book value"
                 quantity_label = "No direct vehicle futures lots (synthetic exposure)"
@@ -978,8 +1049,8 @@ def _fund_detail(
                 except ValueError:
                     pass
                 next_roll = (
-                    f"Fund index-future roll is sponsor-determined{expiry_note}; "
-                    "benchmark look-through rows below"
+                    f"Fund index-future roll is sponsor-determined{expiry_note}"
+                    + ("; benchmark look-through rows below" if target_weights else "")
                 )
             mix.append(
                 HoldingMixLine(
@@ -994,7 +1065,7 @@ def _fund_detail(
                             "Official holding; weight = notional / disclosed book value"
                         ),
                         "observed_index_future_overlay": (
-                            "Official index-future overlay; benchmark look-through shown below"
+                            "Official index-future overlay; component lots are not disclosed"
                         ),
                         "benchmark_component_weight_synthetic_replication": (
                             "Current benchmark weight; fund uses synthetic replication"
@@ -1094,6 +1165,11 @@ def _fund_detail(
     if not source_url:
         source_url = str(fund.get("holdings_source_url") or "")
     status = str(evidence.get("holdings_status") or "unknown")
+    certification_code = str(evidence.get("certification_code") or "GAP")
+    certification_label = str(
+        evidence.get("certification_label")
+        or "Public-source coverage gap; no current evidence certification"
+    )
     evidence_note = {
         "observed_holdings": "Dated official fund holdings",
         "observed_lookthrough_holding": "Dated official subsidiary look-through holdings",
@@ -1116,6 +1192,8 @@ def _fund_detail(
         holdings_status=status,
         holdings_as_of=str(evidence.get("holdings_as_of") or ""),
         roll_status=str(evidence.get("roll_status") or "unknown"),
+        certification_code=certification_code,
+        certification_label=certification_label,
         evidence_note=evidence_note,
         fund_assets_label=_fund_assets_label(assets_value, assets_currency, assets_as_of),
         source_url=source_url,
@@ -1140,11 +1218,12 @@ def build_roll_intelligence(
         _window_rows(schedule_rows, start=as_of, end=horizon_end),
         feed_funds,
     )
-    next_trading_days, five_day_lot_projections = _five_day_lot_projections(
+    projection_dates, five_day_lot_projections = _five_day_lot_projections(
         schedule_rows,
         feed_funds,
         as_of=as_of,
     )
+    next_trading_days = tuple(day.isoformat() for day in next_projected_trading_days(as_of))
     funds = tuple(
         _fund_detail(fund, schedule_rows, as_of=as_of)
         for fund in feed_funds
@@ -1153,6 +1232,7 @@ def build_roll_intelligence(
         as_of=as_of.isoformat(),
         horizon_end=horizon_end.isoformat(),
         next_trading_days=next_trading_days,
+        projection_dates=projection_dates,
         five_day_lot_projections=tuple(five_day_lot_projections),
         summary_windows=tuple(summary_windows),
         funds=funds,
@@ -1163,8 +1243,10 @@ def build_roll_intelligence(
                 "Methodology dates are projected schedules, not proof of fund execution.",
                 "Roll lots are indicative calculations from the latest reported outgoing-contract quantity, not provider order instructions.",
                 "Dynamic-selection windows receive no daily lot projection until an outgoing and destination contract change is confirmed.",
+                "Bloomberg's WTI multi-tenor methodology Table 1 and worked example use business days 5-9, while nearby prose says sixth-through-tenth; this report follows the explicit table and example.",
                 "GSG component dates are S&P GSCI benchmark look-through; GSG's observed BBU index-future lots are never allocated across commodities.",
                 "Synthetic vehicles show benchmark exposure and dated AUM where available, but no direct futures lots.",
+                "Source certification is an evidence classification, not a legal, accounting, or investment certification.",
             ]
         ),
     )
