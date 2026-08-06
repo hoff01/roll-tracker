@@ -1,0 +1,2 @@
+# Installed separately by scripts/run_windows.ps1 from Bloomberg's official index.
+blpapi==3.26.6.1

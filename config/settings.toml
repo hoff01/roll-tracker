@@ -1,0 +1,39 @@
+[bloomberg]
+host = "localhost"
+port = 8194
+service = "//blp/refdata"
+open_interest_field = "OPEN_INT"
+# Roll alignment must use a true trading-expiry field. FUT_DLV_DT_LAST remains
+# in reference_fields for diagnostics but is intentionally not an expiry fallback.
+expiry_fields = ["FUT_LAST_TRADE_DT", "LAST_TRADEABLE_DT"]
+reference_fields = ["FUT_LAST_TRADE_DT", "LAST_TRADEABLE_DT", "FUT_DLV_DT_LAST", "FUT_MONTH_YEAR", "ID_BB_GLOBAL", "SECURITY_NAME", "EXCH_CODE"]
+request_timeout_ms = 120000
+request_chunk_size = 40
+retry_count = 3
+retry_seconds = 600
+
+[report]
+lookback_years = 9
+# Default for standard futures: compare like-for-like delivery-month rolls
+# across the prior eight years. Products can override this in products.toml.
+history_episodes = 8
+max_trading_days = 22
+minimum_history_episodes = 8
+max_data_age_business_days = 2
+max_product_date_spread_business_days = 1
+title = "Complete Roll Pull"
+
+[email]
+recipients_file = "config/email_recipients.txt"
+subject_prefix = "Complete Roll Pull"
+# Outlook is checked immediately. If Classic Outlook is unavailable and cannot
+# be started, retry three more times at five-minute intervals.
+outlook_retry_count = 3
+outlook_retry_seconds = 300
+# Leave blank to use Outlook's default account. An SMTP address or Outlook
+# display name can be supplied here when more than one account is configured.
+outlook_account = ""
+
+[catalog]
+# All contract names and the PDF/email order live in this one file.
+file = "products.toml"

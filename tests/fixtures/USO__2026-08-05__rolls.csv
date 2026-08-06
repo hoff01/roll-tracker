@@ -1,0 +1,2 @@
+fund_ticker,index_id,product,roll_date,roll_start,roll_end,from_contract,to_contract,target_roll_in_pct,status,source_url,notes
+USO,,wti,2026-08-07,2026-08-07,2026-08-13,CLU26,CLV26,20%,provider_announced,https://example.invalid/official-provider-file,Synthetic parser fixture only

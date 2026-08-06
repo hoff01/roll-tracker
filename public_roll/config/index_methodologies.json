@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "indexes": [
+    {
+      "id": "SPGSCI",
+      "name": "S&P GSCI",
+      "provider": "S&P Dow Jones Indices",
+      "source_url": "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-gsci.pdf",
+      "calendar_type": "monthly_business_days",
+      "roll_business_days": [5, 6, 7, 8, 9],
+      "cumulative_roll_in_pct": [20, 40, 60, 80, 100],
+      "sleeves": ["standard"],
+      "contract_rule": "Use Table 1 of the current public S&P GSCI methodology for designated energy contracts; refresh the calendar when the methodology changes.",
+      "status": "projected_methodology"
+    },
+    {
+      "id": "BCOM",
+      "name": "Bloomberg Commodity Index",
+      "provider": "Bloomberg Index Services",
+      "source_url": "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf",
+      "calendar_type": "monthly_business_days",
+      "roll_business_days": [6, 7, 8, 9, 10],
+      "cumulative_roll_in_pct": [20, 40, 60, 80, 100],
+      "sleeves": ["standard"],
+      "contract_rule": "Energy lead-month mapping is projected from the February 2026 public methodology and must be replaced if Bloomberg publishes a newer calendar.",
+      "status": "projected_methodology"
+    },
+    {
+      "id": "BCBCLI",
+      "name": "Bloomberg Commodity Balanced WTI Crude Oil Index",
+      "provider": "Bloomberg Index Services",
+      "source_url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/UCO",
+      "calendar_type": "monthly_business_days",
+      "roll_business_days": [2, 3],
+      "cumulative_roll_in_pct": [null, null],
+      "sleeves": ["monthly", "june_annual", "december_annual"],
+      "sleeve_weight_pct": 33.333333,
+      "contract_rule": "One third follows a monthly schedule, one third a June annual schedule, and one third a December annual schedule. Exact destination contracts must come from current holdings or licensed index data.",
+      "status": "projected_methodology"
+    },
+    {
+      "id": "DBIQ_OY_CRUDE",
+      "name": "DBIQ Optimum Yield Crude Oil Index",
+      "provider": "Deutsche Bank Index Quant",
+      "source_url": "https://index.db.com/dbiq-web/",
+      "calendar_type": "current_selection_report_required",
+      "roll_business_days": [],
+      "cumulative_roll_in_pct": [],
+      "sleeves": ["dynamic_modified_optimum_yield"],
+      "contract_rule": "Ingest the current monthly DBIQ selection report. Legacy fixed dates are not valid after the November 2025 methodology change.",
+      "status": "manual_current_selection_report"
+    },
+    {
+      "id": "DBIQ_OY_ENERGY",
+      "name": "DBIQ Optimum Yield Energy Index",
+      "provider": "Deutsche Bank Index Quant",
+      "source_url": "https://index.db.com/dbiq-web/",
+      "calendar_type": "current_selection_report_required",
+      "roll_business_days": [],
+      "cumulative_roll_in_pct": [],
+      "sleeves": ["dynamic_modified_optimum_yield"],
+      "contract_rule": "Ingest the current monthly DBIQ selection report for every energy component.",
+      "status": "manual_current_selection_report"
+    },
+    {
+      "id": "DBIQ_OY_DIVERSIFIED",
+      "name": "DBIQ Optimum Yield Diversified Commodity Index",
+      "provider": "Deutsche Bank Index Quant",
+      "source_url": "https://index.db.com/dbiq-web/",
+      "calendar_type": "current_selection_report_required",
+      "roll_business_days": [],
+      "cumulative_roll_in_pct": [],
+      "sleeves": ["dynamic_modified_optimum_yield"],
+      "contract_rule": "Ingest the current monthly DBIQ selection and annual weight files; isolate oil and energy components in output.",
+      "status": "manual_current_selection_report"
+    }
+  ]
+}

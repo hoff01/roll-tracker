@@ -1,0 +1,119 @@
+# Product catalog for the PDF and Outlook email.
+#
+# Reorder or temporarily exclude products by editing this one list. Every key
+# in report_order must have a matching [products.<key>] block below. Products
+# defined below but omitted from report_order remain available but are not
+# pulled, charted, attached, or emailed.
+report_order = [
+  "heating_oil",
+  "gasoil",
+  "brent",
+  "gulf_coast_up_down",
+  "gulf_coast_jet_up_down",
+  "rbob",
+  "wti",
+]
+
+# ADDING MORE CONTRACTS:
+# 1) Copy one [products.<key>] block below.
+# 2) Choose a unique lowercase key.
+# 3) Set common_name, generic_tickers, and contract_roots.
+# 4) Add the key once to report_order above wherever the page should appear.
+#
+# No Python, chart, PDF, or email code needs to be edited for a normal new
+# product.  The pipeline expands the PDF, email images, file names, freshness
+# checks, and manifest directly from this catalog.
+#
+# Standard outright example:
+# [products.natural_gas]
+# common_name = "Natural Gas"
+# generic_tickers = ["NG1 Comdty"]
+# contract_roots = ["NG"]
+# demo_open_interest_scale = 150000
+#
+# Explicit front/second generic-pair example:
+# [products.new_up_down]
+# common_name = "New Up-Down"
+# generic_tickers = ["XX1 Comdty"]
+# deferred_generic_tickers = ["XX2 Comdty"]
+# contract_roots = ["XX"]
+# open_interest_profile = "fixed_front_building_deferred"
+# history_selection = "recent_rolls"
+# history_data_source = "explicit_generic_pair"
+# history_episodes = 6
+# minimum_history_episodes = 6
+#
+# The demo_* fields are optional and affect synthetic samples only. Production
+# always uses Bloomberg's exact product/contract expiry fields.
+#
+# Products with an explicit front/deferred generic pair can add
+# deferred_generic_tickers. Set history_data_source = "explicit_generic_pair"
+# when the same two generics should also supply historical roll observations.
+# history_selection = "recent_rolls" uses consecutive completed monthly rolls
+# rather than same-delivery-month seasonality.
+# open_interest_profile = "fixed_front_building_deferred" preserves legitimate
+# zero/low second-month observations and does not treat a flat front path as malformed.
+
+[products.heating_oil]
+common_name = "Heating Oil"
+generic_tickers = ["HO1 Comdty"]
+contract_roots = ["HO"]
+demo_open_interest_scale = 115000
+demo_expiry_rule = "previous_month_end"
+
+[products.gulf_coast_up_down]
+common_name = "Gulf Coast Up-Down"
+generic_tickers = ["UDS1 Comdty"]
+deferred_generic_tickers = ["UDS2 Comdty"]
+contract_roots = ["UDS"]
+open_interest_profile = "fixed_front_building_deferred"
+history_selection = "recent_rolls"
+history_data_source = "explicit_generic_pair"
+history_episodes = 6
+minimum_history_episodes = 6
+demo_open_interest_scale = 16500
+demo_expiry_rule = "same_month_end"
+
+[products.gulf_coast_jet_up_down]
+common_name = "Gulf Coast Jet Up-Down"
+generic_tickers = ["WU1 Comdty"]
+deferred_generic_tickers = ["WU2 Comdty"]
+contract_roots = ["WU"]
+open_interest_profile = "fixed_front_building_deferred"
+history_selection = "recent_rolls"
+history_data_source = "explicit_generic_pair"
+history_episodes = 6
+minimum_history_episodes = 6
+demo_open_interest_scale = 10500
+demo_expiry_rule = "same_month_end"
+
+[products.gasoil]
+common_name = "Low Sulphur Gasoil"
+# Bloomberg installations commonly expose ICE gasoil under QS. GO is retained
+# as an automatic fallback because it is the user's preferred product alias.
+# Tickers and roots are positionally paired: QS1 -> QS, GO1 -> GO.
+generic_tickers = ["QS1 Comdty", "GO1 Comdty"]
+contract_roots = ["QS", "GO"]
+demo_open_interest_scale = 95000
+demo_expiry_rule = "same_month_14_minus_2bd"
+
+[products.brent]
+common_name = "Brent Crude"
+generic_tickers = ["CO1 Comdty"]
+contract_roots = ["CO"]
+demo_open_interest_scale = 360000
+demo_expiry_rule = "two_months_prior_end"
+
+[products.rbob]
+common_name = "RBOB Gasoline"
+generic_tickers = ["XB1 Comdty"]
+contract_roots = ["XB"]
+demo_open_interest_scale = 105000
+demo_expiry_rule = "previous_month_end"
+
+[products.wti]
+common_name = "WTI Crude"
+generic_tickers = ["CL1 Comdty"]
+contract_roots = ["CL"]
+demo_open_interest_scale = 460000
+demo_expiry_rule = "previous_month_25_minus_3bd"

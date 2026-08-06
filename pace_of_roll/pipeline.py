@@ -1,0 +1,472 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import time
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from PIL import Image
+from pypdf import PdfReader
+
+from .analytics import build_roll_reports
+from .bloomberg import BloombergUnavailableError, pull_bloomberg_data
+from .charts import holdings_appendix_page_count, render_reports
+from .config import REPO_ROOT, ReportSettings, Settings, default_runtime_root
+from .demo import generate_demo_data
+from .emailer import OutlookUnavailableError, deliver_outlook, read_recipients, write_html_preview
+from .models import ProductRollReport
+from roll_tracking.pipeline import build as build_roll_tracking
+from roll_tracking.public_sources import refresh_public_documents
+from roll_tracking.reporting import RollIntelligenceReport, build_roll_intelligence
+
+
+LOGGER = logging.getLogger(__name__)
+
+
+class ReportFreshnessError(RuntimeError):
+    """The report is too old or internally inconsistent to deliver."""
+
+
+class ReportAssetError(RuntimeError):
+    """The PDF or inline images failed the pre-delivery integrity checks."""
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _run_directory(output_dir: Path | None, runtime_root: Path) -> Path:
+    if output_dir is not None:
+        result = output_dir.expanduser().resolve()
+    else:
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        result = runtime_root / "runs" / stamp
+    result.mkdir(parents=True, exist_ok=True)
+    return result
+
+
+def _business_day_distance(start: date, end: date) -> int:
+    if start <= end:
+        return int(np.busday_count(np.datetime64(start), np.datetime64(end)))
+    return -int(np.busday_count(np.datetime64(end), np.datetime64(start)))
+
+
+def validate_report_freshness(
+    reports: list[ProductRollReport],
+    requested_as_of: date,
+    report_settings: ReportSettings,
+) -> dict[str, Any]:
+    if not reports:
+        raise ReportFreshnessError("No product reports were produced")
+    products: dict[str, dict[str, Any]] = {}
+    for report in reports:
+        age = _business_day_distance(report.as_of, requested_as_of)
+        if age < 0:
+            raise ReportFreshnessError(
+                f"{report.product.display_name}: Bloomberg OI date {report.as_of.isoformat()} "
+                f"is later than requested as-of date {requested_as_of.isoformat()}"
+            )
+        if age > report_settings.max_data_age_business_days:
+            raise ReportFreshnessError(
+                f"{report.product.display_name}: latest common front/deferred OI is "
+                f"{report.as_of.isoformat()} ({age} business days old); delivery is blocked above "
+                f"{report_settings.max_data_age_business_days} business days"
+            )
+        products[report.product.key] = {
+            "display_name": report.product.display_name,
+            "data_through": report.as_of.isoformat(),
+            "age_business_days": age,
+        }
+    oldest = min(report.as_of for report in reports)
+    newest = max(report.as_of for report in reports)
+    spread = _business_day_distance(oldest, newest)
+    if spread > report_settings.max_product_date_spread_business_days:
+        raise ReportFreshnessError(
+            f"Product OI dates span {spread} business days ({oldest.isoformat()} through "
+            f"{newest.isoformat()}); delivery is blocked above "
+            f"{report_settings.max_product_date_spread_business_days} business days"
+        )
+    return {
+        "passed": True,
+        "requested_as_of": requested_as_of.isoformat(),
+        "common_data_through": oldest.isoformat(),
+        "newest_product_data": newest.isoformat(),
+        "product_date_spread_business_days": spread,
+        "limits": {
+            "max_data_age_business_days": report_settings.max_data_age_business_days,
+            "max_product_date_spread_business_days": report_settings.max_product_date_spread_business_days,
+        },
+        "products": products,
+    }
+
+
+def validate_report_assets(
+    reports: list[ProductRollReport],
+    roll_report: RollIntelligenceReport,
+    pdf_path: Path,
+    image_paths: dict[str, Path],
+    run_dir: Path,
+) -> dict[str, Any]:
+    expected_keys = [report.product.key for report in reports]
+    if list(image_paths) != expected_keys:
+        raise ReportAssetError(
+            f"Inline image order/coverage mismatch: expected {expected_keys}, got {list(image_paths)}"
+        )
+    pdf_files = sorted(run_dir.glob("*.pdf"))
+    if len(pdf_files) != 1 or pdf_files[0].resolve() != pdf_path.resolve():
+        raise ReportAssetError(
+            f"Exactly one run PDF is required; found {[path.name for path in pdf_files]}"
+        )
+    try:
+        reader = PdfReader(pdf_path)
+    except Exception as exc:
+        raise ReportAssetError(f"PDF could not be opened: {pdf_path}") from exc
+    expected_pdf_pages = 1 + len(reports) + holdings_appendix_page_count(roll_report)
+    if len(reader.pages) != expected_pdf_pages:
+        raise ReportAssetError(
+            f"PDF page count mismatch: expected {expected_pdf_pages}, found {len(reader.pages)}"
+        )
+    page_checks: list[dict[str, Any]] = []
+    summary_text = reader.pages[0].extract_text() or ""
+    if "Complete Roll Pull" not in summary_text or "ROLL DATES IN THE NEXT 31 DAYS" not in summary_text:
+        raise ReportAssetError("PDF first page does not contain the required upcoming-roll summary")
+    page_checks.append(
+        {
+            "page": 1,
+            "type": "upcoming_roll_summary",
+            "width_points": round(float(reader.pages[0].mediabox.width), 2),
+            "height_points": round(float(reader.pages[0].mediabox.height), 2),
+        }
+    )
+    product_pages = reader.pages[1 : 1 + len(reports)]
+    for page_number, (page, report) in enumerate(zip(product_pages, reports, strict=True), start=2):
+        width = float(page.mediabox.width)
+        height = float(page.mediabox.height)
+        page_text = page.extract_text() or ""
+        if height <= width:
+            raise ReportAssetError(f"PDF page {page_number} is not portrait")
+        # PDF text extraction can insert spaces at glyph/kerning boundaries
+        # (for example, "Texas" may extract as "T exas"). Compare compacted
+        # text so user-configured common names remain safe validation anchors.
+        compact_page_text = "".join(page_text.split()).casefold()
+        compact_common_name = "".join(report.product.common_name.split()).casefold()
+        if compact_common_name not in compact_page_text:
+            raise ReportAssetError(
+                f"PDF page {page_number} does not contain the expected {report.product.common_name} heading"
+            )
+        page_checks.append(
+            {
+                "page": page_number,
+                "type": "pace_of_roll_product",
+                "product": report.product.key,
+                "width_points": round(width, 2),
+                "height_points": round(height, 2),
+            }
+        )
+    appendix_pages = reader.pages[1 + len(reports) :]
+    appendix_text = "\n".join(page.extract_text() or "" for page in appendix_pages)
+    if "Fund Holdings and Roll Detail" not in appendix_text:
+        raise ReportAssetError("PDF appendix heading is missing")
+    missing_funds = [fund.ticker for fund in roll_report.funds if fund.ticker not in appendix_text]
+    if missing_funds:
+        raise ReportAssetError(f"PDF appendix is missing fund ticker(s): {', '.join(missing_funds)}")
+    for offset, page in enumerate(appendix_pages, start=2 + len(reports)):
+        page_checks.append(
+            {
+                "page": offset,
+                "type": "fund_holdings_appendix",
+                "width_points": round(float(page.mediabox.width), 2),
+                "height_points": round(float(page.mediabox.height), 2),
+            }
+        )
+    image_checks: list[dict[str, Any]] = []
+    for report in reports:
+        image_path = image_paths[report.product.key]
+        if not image_path.exists():
+            raise ReportAssetError(f"Inline image is missing: {image_path}")
+        try:
+            with Image.open(image_path) as image:
+                image.verify()
+            with Image.open(image_path) as image:
+                width, height = image.size
+                image_format = image.format
+        except Exception as exc:
+            raise ReportAssetError(f"Inline image is unreadable: {image_path}") from exc
+        if image_format != "PNG" or width < 1500 or height < 2000 or height <= width:
+            raise ReportAssetError(
+                f"Inline image failed format/size checks: {image_path.name} is "
+                f"{image_format} {width}x{height}"
+            )
+        image_checks.append(
+            {
+                "product": report.product.key,
+                "file": image_path.relative_to(run_dir).as_posix(),
+                "format": image_format,
+                "width_pixels": width,
+                "height_pixels": height,
+            }
+        )
+    return {
+        "passed": True,
+        "single_pdf": pdf_path.relative_to(run_dir).as_posix(),
+        "pdf_pages": len(reader.pages),
+        "pdf_page_checks": page_checks,
+        "inline_images": image_checks,
+    }
+
+
+def _write_manifest(path: Path, manifest: dict[str, Any]) -> None:
+    path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+
+def _pull_with_retry(
+    settings: Settings,
+    as_of: date,
+    *,
+    retry_count: int,
+    retry_seconds: int,
+) -> tuple[Any, Any, list[str]]:
+    for attempt in range(retry_count + 1):
+        try:
+            LOGGER.info("Connecting to Bloomberg Desktop API (attempt %s of %s)", attempt + 1, retry_count + 1)
+            return pull_bloomberg_data(settings, as_of)
+        except BloombergUnavailableError:
+            if attempt >= retry_count:
+                raise
+            LOGGER.warning(
+                "Bloomberg is unavailable. Retrying in %s seconds (%s retries remain).",
+                retry_seconds,
+                retry_count - attempt,
+            )
+            time.sleep(retry_seconds)
+    raise AssertionError("unreachable")
+
+
+def _deliver_outlook_with_retry(
+    *,
+    retry_count: int,
+    retry_seconds: int,
+    **delivery_kwargs: Any,
+) -> int:
+    """Deliver once Outlook is available, without retrying an invoked Send()."""
+
+    for attempt in range(retry_count + 1):
+        try:
+            LOGGER.info(
+                "Checking Classic Outlook availability (attempt %s of %s)",
+                attempt + 1,
+                retry_count + 1,
+            )
+            deliver_outlook(**delivery_kwargs)
+            return attempt + 1
+        except OutlookUnavailableError as exc:
+            if attempt >= retry_count:
+                raise OutlookUnavailableError(
+                    f"Classic Outlook remained unavailable after {attempt + 1} attempts",
+                    attempts=attempt + 1,
+                ) from exc
+            LOGGER.warning(
+                "Classic Outlook is unavailable. Retrying in %s seconds (%s retries remain).",
+                retry_seconds,
+                retry_count - attempt,
+            )
+            time.sleep(retry_seconds)
+    raise AssertionError("unreachable")
+
+
+def run_pipeline(
+    settings: Settings,
+    *,
+    as_of: date,
+    demo: bool,
+    email_mode: str,
+    output_dir: Path | None = None,
+    retry_count: int | None = None,
+    retry_seconds: int | None = None,
+    refresh_public_in_demo: bool = False,
+) -> dict[str, Any]:
+    if email_mode not in {"send", "display", "none"}:
+        raise ValueError("email_mode must be send, display, or none")
+    runtime_root = default_runtime_root()
+    run_dir = _run_directory(output_dir, runtime_root)
+    data_dir = run_dir / "data"
+    image_dir = run_dir / "images"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    image_dir.mkdir(parents=True, exist_ok=True)
+    if demo:
+        contracts, observations, warnings = generate_demo_data(settings, as_of)
+        source = "deterministic-demo"
+    else:
+        contracts, observations, warnings = _pull_with_retry(
+            settings,
+            as_of,
+            retry_count=settings.bloomberg.retry_count if retry_count is None else retry_count,
+            retry_seconds=settings.bloomberg.retry_seconds if retry_seconds is None else retry_seconds,
+        )
+        source = "Bloomberg Desktop API"
+    contracts_path = data_dir / "contract_metadata.csv"
+    observations_path = data_dir / "open_interest.csv"
+    contracts.to_csv(contracts_path, index=False)
+    observations.to_csv(observations_path, index=False)
+    reports = build_roll_reports(contracts, observations, settings)
+    freshness = validate_report_freshness(reports, as_of, settings.report)
+    common_data_through = min(report.as_of for report in reports)
+    roll_root = REPO_ROOT / "public_roll"
+    roll_output_dir = run_dir / "roll_data"
+    public_source_refresh = refresh_public_documents(
+        roll_root,
+        roll_output_dir / "public_sources",
+        as_of=as_of,
+        network_enabled=(not demo) or refresh_public_in_demo,
+    )
+    roll_build = build_roll_tracking(
+        roll_root,
+        as_of=as_of,
+        months=6,
+        output_dir=roll_output_dir,
+        additional_holdings_paths=[
+            roll_output_dir / path
+            for path in public_source_refresh["normalized_holdings_files"]
+        ],
+        additional_roll_schedule_paths=[
+            roll_output_dir / path
+            for path in public_source_refresh["normalized_roll_schedule_files"]
+        ],
+    )
+    warnings.extend(public_source_refresh["warnings"])
+    roll_report = build_roll_intelligence(roll_output_dir, as_of=as_of, horizon_days=31)
+    pdf_path = run_dir / f"complete_roll_pull_{common_data_through.isoformat()}.pdf"
+    image_paths = render_reports(
+        reports,
+        settings.report,
+        pdf_path,
+        image_dir,
+        demo=demo,
+        roll_report=roll_report,
+    )
+    asset_validation = validate_report_assets(reports, roll_report, pdf_path, image_paths, run_dir)
+    preview_path = run_dir / "email_preview.html"
+    demo_prefix = "[DEMO] " if demo else ""
+    subject = f"{demo_prefix}{settings.email.subject_prefix} - {common_data_through.isoformat()}"
+    write_html_preview(
+        reports,
+        image_paths,
+        preview_path,
+        title=subject,
+        roll_report=roll_report,
+    )
+    email_status = "not requested" if email_mode == "none" else f"ready to {email_mode}"
+    recipients: list[str] = []
+    if email_mode != "none":
+        recipients = read_recipients(settings.email.recipients_file)
+    roll_files = sorted(path for path in roll_output_dir.rglob("*") if path.is_file())
+    files = [pdf_path, preview_path, contracts_path, observations_path, *image_paths.values(), *roll_files]
+    manifest = {
+        "schema_version": 5,
+        "built_at": datetime.now().astimezone().isoformat(),
+        "requested_as_of": as_of.isoformat(),
+        "common_data_through": common_data_through.isoformat(),
+        "source": source,
+        "demo": demo,
+        "product_catalog": settings.product_catalog_path.name,
+        "report_order": [report.product.key for report in reports],
+        "products": [report.summary() for report in reports],
+        "methodology": {
+            "front_share": "100 * front OI / (front OI + deferred OI)",
+            "percent_complete": "100 * deferred OI / (front OI + deferred OI)",
+            "alignment": "Monday-Friday sessions to each exact front-contract last-trade date",
+            "historical_reference": (
+                f"Standard products use up to {settings.report.history_episodes} prior completed "
+                "rolls with the same front/deferred contract-month pair. Configured swap products "
+                "use their six most recent completed monthly front/second-month generic roll "
+                "episodes instead of same-month seasonality due to thinness in historical swap OI data. "
+                "Incomplete paths are excluded; Type-7 quantiles are used."
+            ),
+            "fixed_front_profile": (
+                "For configured up-down products, front OI may remain fixed while deferred OI "
+                "builds; legitimate zero deferred OI is retained when total OI is positive"
+            ),
+        },
+        "freshness": freshness,
+        "asset_validation": asset_validation,
+        "warnings": warnings,
+        "public_roll": {
+            "build": {
+                "as_of": roll_build["as_of"],
+                "configured_funds": roll_build["configured_funds"],
+                "latest_holding_rows": roll_build["latest_holding_rows"],
+                "index_weight_rows": roll_build["index_weight_rows"],
+                "roll_schedule_rows": roll_build["roll_schedule_rows"],
+                "imported_files": roll_build["imported_files"],
+                "output_dir": roll_output_dir.relative_to(run_dir).as_posix(),
+            },
+            "summary": roll_report.as_dict(),
+            "source_refresh": {
+                **{key: value for key, value in public_source_refresh.items() if key != "status_path"},
+                "status_path": Path(public_source_refresh["status_path"]).relative_to(run_dir).as_posix(),
+            },
+        },
+        "email": {
+            "mode": email_mode,
+            "status": email_status,
+            "recipients": recipients,
+            "subject": subject,
+            "outlook_attempts": 0,
+            "outlook_retry_policy": {
+                "retry_count": settings.email.outlook_retry_count,
+                "retry_seconds": settings.email.outlook_retry_seconds,
+            },
+        },
+        "files": {
+            path.relative_to(run_dir).as_posix(): {"bytes": path.stat().st_size, "sha256": _sha256(path)}
+            for path in files
+        },
+    }
+    manifest_path = run_dir / "manifest.json"
+    _write_manifest(manifest_path, manifest)
+    if email_mode != "none":
+        try:
+            outlook_attempts = _deliver_outlook_with_retry(
+                retry_count=settings.email.outlook_retry_count,
+                retry_seconds=settings.email.outlook_retry_seconds,
+                reports=reports,
+                image_paths=image_paths,
+                pdf_path=pdf_path,
+                recipients=recipients,
+                subject=subject,
+                account_hint=settings.email.outlook_account,
+                mode=email_mode,
+                roll_report=roll_report,
+            )
+        except Exception as exc:
+            manifest["email"]["status"] = "failed or unconfirmed"
+            manifest["email"]["error"] = f"{type(exc).__name__}: {exc}"
+            manifest["email"]["outlook_attempts"] = int(getattr(exc, "attempts", 1))
+            _write_manifest(manifest_path, manifest)
+            raise
+        manifest["email"]["outlook_attempts"] = outlook_attempts
+        email_status = "draft displayed" if email_mode == "display" else "sent"
+        manifest["email"]["status"] = email_status
+        _write_manifest(manifest_path, manifest)
+    if output_dir is None:
+        runtime_root.mkdir(parents=True, exist_ok=True)
+        (runtime_root / "latest_run.txt").write_text(str(run_dir), encoding="utf-8")
+    LOGGER.info("Report complete: %s", pdf_path)
+    LOGGER.info("Email status: %s", email_status)
+    return {
+        "run_dir": run_dir,
+        "pdf_path": pdf_path,
+        "preview_path": preview_path,
+        "manifest_path": manifest_path,
+        "image_paths": image_paths,
+        "roll_output_dir": roll_output_dir,
+        "email_status": email_status,
+    }

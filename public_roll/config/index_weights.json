@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "weight_sets": [
+    {
+      "index_id": "SPGSCI",
+      "index_name": "S&P GSCI",
+      "weight_year": 2026,
+      "effective_date": "2026-01-08",
+      "effective_period": "2026-01",
+      "weight_measure": "reference_percentage_dollar_weight",
+      "status": "official_annual_target_weight",
+      "source_url": "https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20251106-1480756/1480756_spgsci2026cpwindexannouncement.pdf",
+      "published_energy_total_pct": 51.78283,
+      "notes": "Official 2026 Reference Percentage Dollar Weights. They became effective with the January 2026 roll beginning 2026-01-08 and are index targets, not observed GSG holdings.",
+      "components": [
+        {
+          "sector": "energy",
+          "product": "wti",
+          "component_name": "WTI Crude Oil",
+          "target_weight_pct": 17.78920
+        },
+        {
+          "sector": "energy",
+          "product": "brent",
+          "component_name": "Brent Crude Oil",
+          "target_weight_pct": 18.22456
+        },
+        {
+          "sector": "energy",
+          "product": "gasoil",
+          "component_name": "Gas Oil",
+          "target_weight_pct": 5.220289
+        },
+        {
+          "sector": "energy",
+          "product": "ulsd",
+          "component_name": "Heating Oil",
+          "target_weight_pct": 3.686760
+        },
+        {
+          "sector": "energy",
+          "product": "rbob",
+          "component_name": "RBOB Gasoline",
+          "target_weight_pct": 3.290147
+        },
+        {
+          "sector": "energy",
+          "product": "natural_gas",
+          "component_name": "Natural Gas",
+          "target_weight_pct": 3.571871
+        }
+      ]
+    },
+    {
+      "index_id": "BCOM",
+      "index_name": "Bloomberg Commodity Index",
+      "weight_year": 2026,
+      "effective_date": null,
+      "effective_period": "2026-01",
+      "weight_measure": "rounded_target_weight",
+      "status": "official_annual_target_weight",
+      "source_url": "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf",
+      "published_energy_total_pct": 29.4355,
+      "notes": "Official rounded target weights as of January 2026. Actual index percentages vary with market prices; these are index targets, not observed BCI holdings.",
+      "components": [
+        {
+          "sector": "energy",
+          "product": "natural_gas",
+          "component_name": "Natural Gas",
+          "target_weight_pct": 7.1979
+        },
+        {
+          "sector": "energy",
+          "product": "wti",
+          "component_name": "WTI Crude Oil",
+          "target_weight_pct": 6.6398
+        },
+        {
+          "sector": "energy",
+          "product": "brent",
+          "component_name": "Brent Crude Oil",
+          "target_weight_pct": 8.3602
+        },
+        {
+          "sector": "energy",
+          "product": "rbob",
+          "component_name": "RBOB Gasoline",
+          "target_weight_pct": 2.1547
+        },
+        {
+          "sector": "energy",
+          "product": "ulsd",
+          "component_name": "Heating Oil",
+          "target_weight_pct": 2.1923
+        },
+        {
+          "sector": "energy",
+          "product": "gasoil",
+          "component_name": "Low Sulfur Gas Oil",
+          "target_weight_pct": 2.8906
+        }
+      ]
+    }
+  ]
+}

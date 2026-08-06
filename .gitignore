@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.playwright-cli/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+.DS_Store
+.env
+
+# Bloomberg data and generated reports are licensed/runtime artifacts.
+data/
+output/
+runtime/
+logs/
+tmp/
+*.log
+
+# Public-roll runtime outputs and provider files stay local.
+public_roll/outputs/
+public_roll/inputs/holdings/*.csv
+public_roll/inputs/holdings/*.json
+public_roll/inputs/roll_schedules/*.csv
+public_roll/inputs/roll_schedules/*.json
+!public_roll/inputs/holdings/.gitkeep
+!public_roll/inputs/roll_schedules/.gitkeep
+
+# Keep only the deterministic, non-Bloomberg sample report.
+!sample_output/
+!sample_output/**
