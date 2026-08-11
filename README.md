@@ -27,7 +27,8 @@ Market OI is a separate measure. Each `front_three_contracts` row is Bloomberg o
 
 ## One-click Windows run
 
-Before the first production send, confirm the recipient list in `config\email_recipients.txt`.
+Before the first production send, copy `config\email_recipients.example.txt` to
+`config\email_recipients.txt`, replace the placeholder, and confirm the recipient list. The live recipient file is Git-ignored and must never be committed.
 
 Then double-click:
 
@@ -96,7 +97,7 @@ Every report run automatically:
 17. ranks the eligible U.S. crude-exposed candidate buffer by dated official USD AUM and restricts numeric roll-pressure aggregation to the resulting top 15; and
 18. writes normalized CSV/JSON evidence files, `coverage_certification.csv`, `roll_intelligence_report.json`, and `data\product_roll_pressure.json` / `.csv` under the timestamped runtime folder.
 
-USCF's public holdings API supplies the current contract quantity and market value. The report preserves those reported values exactly, then calculates a separately labeled indicative roll-lot figure from the latest outgoing-contract quantity and the announced roll window. For UNL, only the expiring lead contract is mapped to the contract twelve months forward. These are estimates of the current book to be rolled, not provider order instructions or guarantees of execution.
+USCF's public holdings API supplies the current contract quantity and market value. The report preserves those reported values exactly, then calculates a separately labeled indicative roll-lot figure from the latest outgoing-contract quantity and the announced roll window. Daily USCF allocations use full U.S. fund business days, so Labor Day and other full business holidays receive no lots even when futures trade a shortened session. For UNL, only the expiring lead contract is mapped to the contract twelve months forward. These are estimates of the current book to be rolled, not provider order instructions or guarantees of execution.
 
 SDCI is handled separately from USCF funds that have a row in the fetched annual provider CSV. Its published SummerHaven methodology establishes a fifth-to-last-business-day selection and four-day month-end rebalance framework, but the fetched 2026 provider CSV has no SDCI row. The report therefore preserves the methodology context while leaving daily lots unquantified until the outgoing and destination contracts are confirmed.
 

@@ -1,0 +1,2 @@
+# Copy this file to email_recipients.txt and replace the placeholder.
+your.email@example.com

@@ -10,6 +10,7 @@ build/
 *.egg-info/
 .DS_Store
 .env
+config/email_recipients.txt
 
 # Bloomberg data and generated reports are licensed/runtime artifacts.
 data/

@@ -890,6 +890,52 @@ def test_uscf_book_values_and_indicative_roll_lots_are_preserved(tmp_path):
     assert "7,512 remaining" in outgoing.roll_lots_label
 
 
+def test_uscf_labor_day_is_excluded_from_roll_lot_allocation(tmp_path):
+    root = tmp_path / "public_roll"
+    shutil.copytree(PUBLIC_ROLL_ROOT / "config", root / "config")
+    holdings_dir = root / "inputs" / "holdings"
+    schedules_dir = root / "inputs" / "roll_schedules"
+    holdings_dir.mkdir(parents=True)
+    schedules_dir.mkdir(parents=True)
+    (holdings_dir / "USO__2026-08-10__public_api.csv").write_text(
+        "fund_ticker,as_of,ticker,description,weight,exposure_value,market_value,contracts\n"
+        "USO,2026-08-10,CLV6,WTI CRUDE FUTURE Oct26,90.0%,1900000000,1900000000,23264\n",
+        encoding="utf-8",
+    )
+    (schedules_dir / "USCF__2026-01-01__public_roll_schedule.csv").write_text(
+        "fund_ticker,product,roll_date,roll_start,roll_end,status,source_url\n"
+        "USO,wti,,2026-09-01,2026-09-08,provider_announced,https://example.test/roll.csv\n",
+        encoding="utf-8",
+    )
+    output = tmp_path / "output"
+    build(root, as_of=date(2026, 8, 11), months=2, output_dir=output)
+    report = build_roll_intelligence(output, as_of=date(2026, 8, 11))
+
+    uso = next(
+        row
+        for row in report.thirty_day_lot_projections
+        if row.owner == "USO" and row.product == "wti"
+    )
+    assert uso.lots_by_date == {
+        "2026-09-01": 4652.8,
+        "2026-09-02": 4652.8,
+        "2026-09-03": 4652.8,
+        "2026-09-04": 4652.8,
+        "2026-09-08": 4652.8,
+    }
+    assert "2026-09-07" not in uso.lots_by_date
+    assert all(
+        row.roll_date != "2026-09-07"
+        for row in report.daily_product_roll_totals
+    )
+    uso_window = next(
+        window
+        for window in report.summary_windows
+        if window.fund_ticker == "USO" and window.roll_start == "2026-09-01"
+    )
+    assert uso_window.estimated_lots_per_day == 4652.8
+
+
 def test_unl_announced_ladder_roll_moves_only_the_lead_contract_twelve_months(tmp_path):
     root = tmp_path / "public_roll"
     shutil.copytree(PUBLIC_ROLL_ROOT / "config", root / "config")

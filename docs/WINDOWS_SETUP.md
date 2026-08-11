@@ -6,7 +6,7 @@
 2. Confirm 64-bit Python 3.11-3.14 is installed and available through `py` or `python`.
 3. Open Bloomberg Terminal and log in.
 4. Open classic Outlook desktop and confirm the intended sending account works.
-5. Edit `config\email_recipients.txt`.
+5. Copy `config\email_recipients.example.txt` to `config\email_recipients.txt`, then replace the placeholder. The live recipient file is Git-ignored.
 6. Double-click `Check_Complete_Roll_Pull.bat` and confirm the printed product order.
 7. Double-click `Demo_Complete_Roll_Pull.bat` and inspect the synthetic-OI Outlook draft. The public holdings and roll-date layer still refreshes live.
 8. Double-click `Test_Complete_Roll_Pull.bat` and inspect the real-data Outlook draft.

@@ -1,6 +1,6 @@
 {
   "schema_version": 6,
-  "generated_at": "2026-08-11T02:06:35-04:00",
+  "generated_at": "2026-08-11T11:01:33-04:00",
   "as_of": "2026-08-11",
   "horizon_end": "2026-09-11",
   "next_trading_days": [
@@ -229,10 +229,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 98.25,
-        "2026-08-12": 98.25,
-        "2026-08-13": 98.25,
-        "2026-08-14": 98.25
+        "2026-08-11": null,
+        "2026-08-12": 98.33333333333333,
+        "2026-08-13": 98.33333333333333,
+        "2026-08-14": 98.33333333333333
       }
     },
     {
@@ -355,10 +355,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 256.0,
-        "2026-08-12": 256.0,
-        "2026-08-13": 256.0,
-        "2026-08-14": 256.0
+        "2026-08-11": null,
+        "2026-08-12": 255.66666666666666,
+        "2026-08-13": 255.66666666666666,
+        "2026-08-14": 255.66666666666666
       }
     },
     {
@@ -373,10 +373,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 1309.0,
-        "2026-08-12": 1309.0,
-        "2026-08-13": 1309.0,
-        "2026-08-14": 1309.0
+        "2026-08-11": null,
+        "2026-08-12": 1307.3333333333333,
+        "2026-08-13": 1307.3333333333333,
+        "2026-08-14": 1307.3333333333333
       }
     },
     {
@@ -391,7 +391,7 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 158.0,
+        "2026-08-11": null,
         "2026-08-12": 158.0,
         "2026-08-13": 158.0,
         "2026-08-14": 158.0
@@ -409,10 +409,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 134.75,
-        "2026-08-12": 134.75,
-        "2026-08-13": 134.75,
-        "2026-08-14": 134.75
+        "2026-08-11": null,
+        "2026-08-12": 134.66666666666666,
+        "2026-08-13": 134.66666666666666,
+        "2026-08-14": 134.66666666666666
       }
     },
     {
@@ -427,10 +427,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 629.25,
-        "2026-08-12": 629.25,
-        "2026-08-13": 629.25,
-        "2026-08-14": 629.25
+        "2026-08-11": null,
+        "2026-08-12": 628.3333333333334,
+        "2026-08-13": 628.3333333333334,
+        "2026-08-14": 628.3333333333334
       }
     },
     {
@@ -1316,10 +1316,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 98.25,
-        "2026-08-12": 98.25,
-        "2026-08-13": 98.25,
-        "2026-08-14": 98.25
+        "2026-08-11": null,
+        "2026-08-12": 98.33333333333333,
+        "2026-08-13": 98.33333333333333,
+        "2026-08-14": 98.33333333333333
       }
     },
     {
@@ -1400,7 +1400,7 @@
       "lot_basis": "reported_outgoing_book_by_published_step",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-09-09": 174.2
+        "2026-09-09": 174.0
       }
     },
     {
@@ -1499,7 +1499,7 @@
       "lot_basis": "reported_outgoing_book_by_published_step",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-09-09": 83.8
+        "2026-09-09": 83.6
       }
     },
     {
@@ -1514,7 +1514,7 @@
       "lot_basis": "reported_outgoing_book_by_published_step",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-09-09": 738.6
+        "2026-09-09": 737.8
       }
     },
     {
@@ -1547,10 +1547,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 256.0,
-        "2026-08-12": 256.0,
-        "2026-08-13": 256.0,
-        "2026-08-14": 256.0
+        "2026-08-11": null,
+        "2026-08-12": 255.66666666666666,
+        "2026-08-13": 255.66666666666666,
+        "2026-08-14": 255.66666666666666
       }
     },
     {
@@ -1580,10 +1580,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 1309.0,
-        "2026-08-12": 1309.0,
-        "2026-08-13": 1309.0,
-        "2026-08-14": 1309.0
+        "2026-08-11": null,
+        "2026-08-12": 1307.3333333333333,
+        "2026-08-13": 1307.3333333333333,
+        "2026-08-14": 1307.3333333333333
       }
     },
     {
@@ -1613,7 +1613,7 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 158.0,
+        "2026-08-11": null,
         "2026-08-12": 158.0,
         "2026-08-13": 158.0,
         "2026-08-14": 158.0
@@ -1646,10 +1646,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 134.75,
-        "2026-08-12": 134.75,
-        "2026-08-13": 134.75,
-        "2026-08-14": 134.75
+        "2026-08-11": null,
+        "2026-08-12": 134.66666666666666,
+        "2026-08-13": 134.66666666666666,
+        "2026-08-14": 134.66666666666666
       }
     },
     {
@@ -1679,10 +1679,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 629.25,
-        "2026-08-12": 629.25,
-        "2026-08-13": 629.25,
-        "2026-08-14": 629.25
+        "2026-08-11": null,
+        "2026-08-12": 628.3333333333334,
+        "2026-08-13": 628.3333333333334,
+        "2026-08-14": 628.3333333333334
       }
     },
     {
@@ -3111,89 +3111,22 @@
       "lot_basis": "reported_remaining_book_equal_remaining_sessions",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-09-01": 3877.3333333333335,
-        "2026-09-02": 3877.3333333333335,
-        "2026-09-03": 3877.3333333333335,
-        "2026-09-04": 3877.3333333333335,
-        "2026-09-07": 3877.3333333333335,
-        "2026-09-08": 3877.3333333333335
+        "2026-09-01": 4652.8,
+        "2026-09-02": 4652.8,
+        "2026-09-03": 4652.8,
+        "2026-09-04": 4652.8,
+        "2026-09-08": 4652.8
       }
     }
   ],
   "daily_product_roll_totals": [
     {
-      "roll_date": "2026-08-11",
-      "product": "wti",
-      "product_label": "WTI Crude",
-      "announced_lots": 0.0,
-      "methodology_lots": 629.25,
-      "total_lots": 629.25,
-      "contributing_funds": [
-        "BCI"
-      ]
-    },
-    {
-      "roll_date": "2026-08-11",
-      "product": "brent",
-      "product_label": "Brent Crude",
-      "announced_lots": 0.0,
-      "methodology_lots": 98.25,
-      "total_lots": 98.25,
-      "contributing_funds": [
-        "BCD"
-      ]
-    },
-    {
-      "roll_date": "2026-08-11",
-      "product": "ulsd",
-      "product_label": "ULSD / Heating Oil",
-      "announced_lots": 0.0,
-      "methodology_lots": 134.75,
-      "total_lots": 134.75,
-      "contributing_funds": [
-        "BCI"
-      ]
-    },
-    {
-      "roll_date": "2026-08-11",
-      "product": "gasoil",
-      "product_label": "Low Sulfur Gasoil",
-      "announced_lots": 0.0,
-      "methodology_lots": 256.0,
-      "total_lots": 256.0,
-      "contributing_funds": [
-        "BCI"
-      ]
-    },
-    {
-      "roll_date": "2026-08-11",
-      "product": "rbob",
-      "product_label": "RBOB Gasoline",
-      "announced_lots": 0.0,
-      "methodology_lots": 158.0,
-      "total_lots": 158.0,
-      "contributing_funds": [
-        "BCI"
-      ]
-    },
-    {
-      "roll_date": "2026-08-11",
-      "product": "natural_gas",
-      "product_label": "Natural Gas",
-      "announced_lots": 0.0,
-      "methodology_lots": 1309.0,
-      "total_lots": 1309.0,
-      "contributing_funds": [
-        "BCI"
-      ]
-    },
-    {
       "roll_date": "2026-08-12",
       "product": "wti",
       "product_label": "WTI Crude",
       "announced_lots": 0.0,
-      "methodology_lots": 629.25,
-      "total_lots": 629.25,
+      "methodology_lots": 628.333333,
+      "total_lots": 628.333333,
       "contributing_funds": [
         "BCI"
       ]
@@ -3203,8 +3136,8 @@
       "product": "brent",
       "product_label": "Brent Crude",
       "announced_lots": 0.0,
-      "methodology_lots": 98.25,
-      "total_lots": 98.25,
+      "methodology_lots": 98.333333,
+      "total_lots": 98.333333,
       "contributing_funds": [
         "BCD"
       ]
@@ -3214,8 +3147,8 @@
       "product": "ulsd",
       "product_label": "ULSD / Heating Oil",
       "announced_lots": 0.0,
-      "methodology_lots": 134.75,
-      "total_lots": 134.75,
+      "methodology_lots": 134.666667,
+      "total_lots": 134.666667,
       "contributing_funds": [
         "BCI"
       ]
@@ -3225,8 +3158,8 @@
       "product": "gasoil",
       "product_label": "Low Sulfur Gasoil",
       "announced_lots": 0.0,
-      "methodology_lots": 256.0,
-      "total_lots": 256.0,
+      "methodology_lots": 255.666667,
+      "total_lots": 255.666667,
       "contributing_funds": [
         "BCI"
       ]
@@ -3247,8 +3180,8 @@
       "product": "natural_gas",
       "product_label": "Natural Gas",
       "announced_lots": 0.0,
-      "methodology_lots": 1309.0,
-      "total_lots": 1309.0,
+      "methodology_lots": 1307.333333,
+      "total_lots": 1307.333333,
       "contributing_funds": [
         "BCI"
       ]
@@ -3258,8 +3191,8 @@
       "product": "wti",
       "product_label": "WTI Crude",
       "announced_lots": 0.0,
-      "methodology_lots": 629.25,
-      "total_lots": 629.25,
+      "methodology_lots": 628.333333,
+      "total_lots": 628.333333,
       "contributing_funds": [
         "BCI"
       ]
@@ -3269,8 +3202,8 @@
       "product": "brent",
       "product_label": "Brent Crude",
       "announced_lots": 0.0,
-      "methodology_lots": 98.25,
-      "total_lots": 98.25,
+      "methodology_lots": 98.333333,
+      "total_lots": 98.333333,
       "contributing_funds": [
         "BCD"
       ]
@@ -3280,8 +3213,8 @@
       "product": "ulsd",
       "product_label": "ULSD / Heating Oil",
       "announced_lots": 0.0,
-      "methodology_lots": 134.75,
-      "total_lots": 134.75,
+      "methodology_lots": 134.666667,
+      "total_lots": 134.666667,
       "contributing_funds": [
         "BCI"
       ]
@@ -3291,8 +3224,8 @@
       "product": "gasoil",
       "product_label": "Low Sulfur Gasoil",
       "announced_lots": 0.0,
-      "methodology_lots": 256.0,
-      "total_lots": 256.0,
+      "methodology_lots": 255.666667,
+      "total_lots": 255.666667,
       "contributing_funds": [
         "BCI"
       ]
@@ -3313,8 +3246,8 @@
       "product": "natural_gas",
       "product_label": "Natural Gas",
       "announced_lots": 0.0,
-      "methodology_lots": 1309.0,
-      "total_lots": 1309.0,
+      "methodology_lots": 1307.333333,
+      "total_lots": 1307.333333,
       "contributing_funds": [
         "BCI"
       ]
@@ -3324,8 +3257,8 @@
       "product": "wti",
       "product_label": "WTI Crude",
       "announced_lots": 0.0,
-      "methodology_lots": 629.25,
-      "total_lots": 629.25,
+      "methodology_lots": 628.333333,
+      "total_lots": 628.333333,
       "contributing_funds": [
         "BCI"
       ]
@@ -3335,8 +3268,8 @@
       "product": "brent",
       "product_label": "Brent Crude",
       "announced_lots": 1807.75,
-      "methodology_lots": 98.25,
-      "total_lots": 1906.0,
+      "methodology_lots": 98.333333,
+      "total_lots": 1906.083333,
       "contributing_funds": [
         "BCD",
         "BNO"
@@ -3347,8 +3280,8 @@
       "product": "ulsd",
       "product_label": "ULSD / Heating Oil",
       "announced_lots": 0.0,
-      "methodology_lots": 134.75,
-      "total_lots": 134.75,
+      "methodology_lots": 134.666667,
+      "total_lots": 134.666667,
       "contributing_funds": [
         "BCI"
       ]
@@ -3358,8 +3291,8 @@
       "product": "gasoil",
       "product_label": "Low Sulfur Gasoil",
       "announced_lots": 0.0,
-      "methodology_lots": 256.0,
-      "total_lots": 256.0,
+      "methodology_lots": 255.666667,
+      "total_lots": 255.666667,
       "contributing_funds": [
         "BCI"
       ]
@@ -3380,8 +3313,8 @@
       "product": "natural_gas",
       "product_label": "Natural Gas",
       "announced_lots": 0.0,
-      "methodology_lots": 1309.0,
-      "total_lots": 1309.0,
+      "methodology_lots": 1307.333333,
+      "total_lots": 1307.333333,
       "contributing_funds": [
         "BCI"
       ]
@@ -3423,9 +3356,9 @@
       "roll_date": "2026-09-01",
       "product": "wti",
       "product_label": "WTI Crude",
-      "announced_lots": 3877.333333,
+      "announced_lots": 4652.8,
       "methodology_lots": 0.0,
-      "total_lots": 3877.333333,
+      "total_lots": 4652.8,
       "contributing_funds": [
         "USO"
       ]
@@ -3434,9 +3367,9 @@
       "roll_date": "2026-09-02",
       "product": "wti",
       "product_label": "WTI Crude",
-      "announced_lots": 3877.333333,
+      "announced_lots": 4652.8,
       "methodology_lots": 6692.0,
-      "total_lots": 10569.333333,
+      "total_lots": 11344.8,
       "contributing_funds": [
         "SCO",
         "UCO",
@@ -3447,9 +3380,9 @@
       "roll_date": "2026-09-03",
       "product": "wti",
       "product_label": "WTI Crude",
-      "announced_lots": 3877.333333,
+      "announced_lots": 4652.8,
       "methodology_lots": 6692.0,
-      "total_lots": 10569.333333,
+      "total_lots": 11344.8,
       "contributing_funds": [
         "SCO",
         "UCO",
@@ -3460,20 +3393,9 @@
       "roll_date": "2026-09-04",
       "product": "wti",
       "product_label": "WTI Crude",
-      "announced_lots": 3877.333333,
+      "announced_lots": 4652.8,
       "methodology_lots": 0.0,
-      "total_lots": 3877.333333,
-      "contributing_funds": [
-        "USO"
-      ]
-    },
-    {
-      "roll_date": "2026-09-07",
-      "product": "wti",
-      "product_label": "WTI Crude",
-      "announced_lots": 3877.333333,
-      "methodology_lots": 0.0,
-      "total_lots": 3877.333333,
+      "total_lots": 4652.8,
       "contributing_funds": [
         "USO"
       ]
@@ -3482,9 +3404,9 @@
       "roll_date": "2026-09-08",
       "product": "wti",
       "product_label": "WTI Crude",
-      "announced_lots": 3877.333333,
+      "announced_lots": 4652.8,
       "methodology_lots": 0.0,
-      "total_lots": 3877.333333,
+      "total_lots": 4652.8,
       "contributing_funds": [
         "USO"
       ]
@@ -3494,8 +3416,8 @@
       "product": "wti",
       "product_label": "WTI Crude",
       "announced_lots": 0.0,
-      "methodology_lots": 83.8,
-      "total_lots": 83.8,
+      "methodology_lots": 83.6,
+      "total_lots": 83.6,
       "contributing_funds": [
         "BCD"
       ]
@@ -3505,8 +3427,8 @@
       "product": "brent",
       "product_label": "Brent Crude",
       "announced_lots": 0.0,
-      "methodology_lots": 738.6,
-      "total_lots": 738.6,
+      "methodology_lots": 737.8,
+      "total_lots": 737.8,
       "contributing_funds": [
         "BCI"
       ]
@@ -3549,8 +3471,8 @@
       "product": "natural_gas",
       "product_label": "Natural Gas",
       "announced_lots": 0.0,
-      "methodology_lots": 174.2,
-      "total_lots": 174.2,
+      "methodology_lots": 174.0,
+      "total_lots": 174.0,
       "contributing_funds": [
         "BCD"
       ]
@@ -3784,10 +3706,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 98.25,
-        "2026-08-12": 98.25,
-        "2026-08-13": 98.25,
-        "2026-08-14": 98.25
+        "2026-08-11": null,
+        "2026-08-12": 98.33333333333333,
+        "2026-08-13": 98.33333333333333,
+        "2026-08-14": 98.33333333333333
       }
     },
     {
@@ -3910,10 +3832,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 256.0,
-        "2026-08-12": 256.0,
-        "2026-08-13": 256.0,
-        "2026-08-14": 256.0
+        "2026-08-11": null,
+        "2026-08-12": 255.66666666666666,
+        "2026-08-13": 255.66666666666666,
+        "2026-08-14": 255.66666666666666
       }
     },
     {
@@ -3928,10 +3850,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 1309.0,
-        "2026-08-12": 1309.0,
-        "2026-08-13": 1309.0,
-        "2026-08-14": 1309.0
+        "2026-08-11": null,
+        "2026-08-12": 1307.3333333333333,
+        "2026-08-13": 1307.3333333333333,
+        "2026-08-14": 1307.3333333333333
       }
     },
     {
@@ -3946,7 +3868,7 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 158.0,
+        "2026-08-11": null,
         "2026-08-12": 158.0,
         "2026-08-13": 158.0,
         "2026-08-14": 158.0
@@ -3964,10 +3886,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 134.75,
-        "2026-08-12": 134.75,
-        "2026-08-13": 134.75,
-        "2026-08-14": 134.75
+        "2026-08-11": null,
+        "2026-08-12": 134.66666666666666,
+        "2026-08-13": 134.66666666666666,
+        "2026-08-14": 134.66666666666666
       }
     },
     {
@@ -3982,10 +3904,10 @@
       "lot_basis": "reported_remaining_book_by_remaining_published_steps",
       "note": "Indicative outgoing lots calculated from the latest dated official book; not a provider order instruction.",
       "lots_by_date": {
-        "2026-08-11": 629.25,
-        "2026-08-12": 629.25,
-        "2026-08-13": 629.25,
-        "2026-08-14": 629.25
+        "2026-08-11": null,
+        "2026-08-12": 628.3333333333334,
+        "2026-08-13": 628.3333333333334,
+        "2026-08-14": 628.3333333333334
       }
     },
     {
@@ -4582,78 +4504,12 @@
   ],
   "month_end_daily_product_roll_totals": [
     {
-      "roll_date": "2026-08-11",
-      "product": "wti",
-      "product_label": "WTI Crude",
-      "announced_lots": 0.0,
-      "methodology_lots": 629.25,
-      "total_lots": 629.25,
-      "contributing_funds": [
-        "BCI"
-      ]
-    },
-    {
-      "roll_date": "2026-08-11",
-      "product": "brent",
-      "product_label": "Brent Crude",
-      "announced_lots": 0.0,
-      "methodology_lots": 98.25,
-      "total_lots": 98.25,
-      "contributing_funds": [
-        "BCD"
-      ]
-    },
-    {
-      "roll_date": "2026-08-11",
-      "product": "ulsd",
-      "product_label": "ULSD / Heating Oil",
-      "announced_lots": 0.0,
-      "methodology_lots": 134.75,
-      "total_lots": 134.75,
-      "contributing_funds": [
-        "BCI"
-      ]
-    },
-    {
-      "roll_date": "2026-08-11",
-      "product": "gasoil",
-      "product_label": "Low Sulfur Gasoil",
-      "announced_lots": 0.0,
-      "methodology_lots": 256.0,
-      "total_lots": 256.0,
-      "contributing_funds": [
-        "BCI"
-      ]
-    },
-    {
-      "roll_date": "2026-08-11",
-      "product": "rbob",
-      "product_label": "RBOB Gasoline",
-      "announced_lots": 0.0,
-      "methodology_lots": 158.0,
-      "total_lots": 158.0,
-      "contributing_funds": [
-        "BCI"
-      ]
-    },
-    {
-      "roll_date": "2026-08-11",
-      "product": "natural_gas",
-      "product_label": "Natural Gas",
-      "announced_lots": 0.0,
-      "methodology_lots": 1309.0,
-      "total_lots": 1309.0,
-      "contributing_funds": [
-        "BCI"
-      ]
-    },
-    {
       "roll_date": "2026-08-12",
       "product": "wti",
       "product_label": "WTI Crude",
       "announced_lots": 0.0,
-      "methodology_lots": 629.25,
-      "total_lots": 629.25,
+      "methodology_lots": 628.333333,
+      "total_lots": 628.333333,
       "contributing_funds": [
         "BCI"
       ]
@@ -4663,8 +4519,8 @@
       "product": "brent",
       "product_label": "Brent Crude",
       "announced_lots": 0.0,
-      "methodology_lots": 98.25,
-      "total_lots": 98.25,
+      "methodology_lots": 98.333333,
+      "total_lots": 98.333333,
       "contributing_funds": [
         "BCD"
       ]
@@ -4674,8 +4530,8 @@
       "product": "ulsd",
       "product_label": "ULSD / Heating Oil",
       "announced_lots": 0.0,
-      "methodology_lots": 134.75,
-      "total_lots": 134.75,
+      "methodology_lots": 134.666667,
+      "total_lots": 134.666667,
       "contributing_funds": [
         "BCI"
       ]
@@ -4685,8 +4541,8 @@
       "product": "gasoil",
       "product_label": "Low Sulfur Gasoil",
       "announced_lots": 0.0,
-      "methodology_lots": 256.0,
-      "total_lots": 256.0,
+      "methodology_lots": 255.666667,
+      "total_lots": 255.666667,
       "contributing_funds": [
         "BCI"
       ]
@@ -4707,8 +4563,8 @@
       "product": "natural_gas",
       "product_label": "Natural Gas",
       "announced_lots": 0.0,
-      "methodology_lots": 1309.0,
-      "total_lots": 1309.0,
+      "methodology_lots": 1307.333333,
+      "total_lots": 1307.333333,
       "contributing_funds": [
         "BCI"
       ]
@@ -4718,8 +4574,8 @@
       "product": "wti",
       "product_label": "WTI Crude",
       "announced_lots": 0.0,
-      "methodology_lots": 629.25,
-      "total_lots": 629.25,
+      "methodology_lots": 628.333333,
+      "total_lots": 628.333333,
       "contributing_funds": [
         "BCI"
       ]
@@ -4729,8 +4585,8 @@
       "product": "brent",
       "product_label": "Brent Crude",
       "announced_lots": 0.0,
-      "methodology_lots": 98.25,
-      "total_lots": 98.25,
+      "methodology_lots": 98.333333,
+      "total_lots": 98.333333,
       "contributing_funds": [
         "BCD"
       ]
@@ -4740,8 +4596,8 @@
       "product": "ulsd",
       "product_label": "ULSD / Heating Oil",
       "announced_lots": 0.0,
-      "methodology_lots": 134.75,
-      "total_lots": 134.75,
+      "methodology_lots": 134.666667,
+      "total_lots": 134.666667,
       "contributing_funds": [
         "BCI"
       ]
@@ -4751,8 +4607,8 @@
       "product": "gasoil",
       "product_label": "Low Sulfur Gasoil",
       "announced_lots": 0.0,
-      "methodology_lots": 256.0,
-      "total_lots": 256.0,
+      "methodology_lots": 255.666667,
+      "total_lots": 255.666667,
       "contributing_funds": [
         "BCI"
       ]
@@ -4773,8 +4629,8 @@
       "product": "natural_gas",
       "product_label": "Natural Gas",
       "announced_lots": 0.0,
-      "methodology_lots": 1309.0,
-      "total_lots": 1309.0,
+      "methodology_lots": 1307.333333,
+      "total_lots": 1307.333333,
       "contributing_funds": [
         "BCI"
       ]
@@ -4784,8 +4640,8 @@
       "product": "wti",
       "product_label": "WTI Crude",
       "announced_lots": 0.0,
-      "methodology_lots": 629.25,
-      "total_lots": 629.25,
+      "methodology_lots": 628.333333,
+      "total_lots": 628.333333,
       "contributing_funds": [
         "BCI"
       ]
@@ -4795,8 +4651,8 @@
       "product": "brent",
       "product_label": "Brent Crude",
       "announced_lots": 1807.75,
-      "methodology_lots": 98.25,
-      "total_lots": 1906.0,
+      "methodology_lots": 98.333333,
+      "total_lots": 1906.083333,
       "contributing_funds": [
         "BCD",
         "BNO"
@@ -4807,8 +4663,8 @@
       "product": "ulsd",
       "product_label": "ULSD / Heating Oil",
       "announced_lots": 0.0,
-      "methodology_lots": 134.75,
-      "total_lots": 134.75,
+      "methodology_lots": 134.666667,
+      "total_lots": 134.666667,
       "contributing_funds": [
         "BCI"
       ]
@@ -4818,8 +4674,8 @@
       "product": "gasoil",
       "product_label": "Low Sulfur Gasoil",
       "announced_lots": 0.0,
-      "methodology_lots": 256.0,
-      "total_lots": 256.0,
+      "methodology_lots": 255.666667,
+      "total_lots": 255.666667,
       "contributing_funds": [
         "BCI"
       ]
@@ -4840,8 +4696,8 @@
       "product": "natural_gas",
       "product_label": "Natural Gas",
       "announced_lots": 0.0,
-      "methodology_lots": 1309.0,
-      "total_lots": 1309.0,
+      "methodology_lots": 1307.333333,
+      "total_lots": 1307.333333,
       "contributing_funds": [
         "BCI"
       ]
@@ -5428,8 +5284,8 @@
       "daily_step_pct": 20.0,
       "status": "projected_methodology",
       "source_url": "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf",
-      "outgoing_lots": 393.0,
-      "estimated_lots_per_day": 98.25,
+      "outgoing_lots": 295.0,
+      "estimated_lots_per_day": 98.33333333333333,
       "lot_basis": "remaining_current_book"
     },
     {
@@ -5942,7 +5798,7 @@
       "status": "provider_announced_date_mapped_contract",
       "source_url": "https://secure.alpsinc.com/MarketingAPI/api/v1/Content/uscfinvestments/uscf-rolldates-commodities-2026.csv",
       "outgoing_lots": 23264.0,
-      "estimated_lots_per_day": 3877.3333333333335,
+      "estimated_lots_per_day": 4652.8,
       "lot_basis": "current_book_indicative_total"
     },
     {
@@ -6853,8 +6709,8 @@
       "daily_step_pct": 20.0,
       "status": "projected_methodology",
       "source_url": "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf",
-      "outgoing_lots": 871.0,
-      "estimated_lots_per_day": 174.2,
+      "outgoing_lots": 870.0,
+      "estimated_lots_per_day": 174.0,
       "lot_basis": "current_book_indicative_total"
     },
     {
@@ -6910,8 +6766,8 @@
       "daily_step_pct": 20.0,
       "status": "projected_methodology",
       "source_url": "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf",
-      "outgoing_lots": 419.0,
-      "estimated_lots_per_day": 83.8,
+      "outgoing_lots": 418.0,
+      "estimated_lots_per_day": 83.6,
       "lot_basis": "current_book_indicative_total"
     },
     {
@@ -7082,7 +6938,7 @@
           "next_roll": "Sep 1-8, 2026; CLV26 -> CLX26 (Provider date / mapped contract)",
           "book_value_label": "$1,888,106,240 book value",
           "quantity_label": "23,264 lots",
-          "roll_lots_label": "23,264 current book; ~3,877/day",
+          "roll_lots_label": "23,264 current book; ~4,653/day",
           "contract_expiry": ""
         }
       ]
@@ -7840,16 +7696,16 @@
       "management_style": "rules_based_or_index_tracking",
       "benchmark_or_strategy": "DBIQ Optimum Yield Crude Oil Index Excess Return",
       "holdings_status": "observed_holdings",
-      "holdings_as_of": "2026-08-07",
+      "holdings_as_of": "2026-08-10",
       "roll_status": "projected_methodology",
       "certification_code": "B",
       "certification_label": "Direct dated futures lots plus published methodology dates",
       "evidence_note": "Dated official fund holdings",
-      "fund_assets": 233525275.75762507,
+      "fund_assets": 234729034.08060697,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-08-07",
+      "fund_assets_as_of": "2026-08-10",
       "fund_assets_source_url": "https://www.invesco.com/us/en/financial-products/etfs/invesco-db-oil-fund.html",
-      "fund_assets_label": "Fund AUM: $233.53m as of 2026-08-07",
+      "fund_assets_label": "Fund AUM: $234.73m as of 2026-08-10",
       "roll_policy": "The index tests its contract on the first Index Business Day, selects the eligible contract with the best implied roll yield, and rolls on the second through sixth Index Business Days.",
       "source_url": "https://www.invesco.com/us/en/financial-products/etfs/invesco-db-oil-fund.html",
       "mix": [
@@ -7858,14 +7714,14 @@
           "product": "wti",
           "contract": "CLU26",
           "contract_month": "2026-09",
-          "contracts": 1222.0,
+          "contracts": 611.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 40.880718,
-          "weight_label": "40.88%",
+          "weight_pct": 21.356879,
+          "weight_label": "21.36%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; CLX26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$95,535,960 book value",
-          "quantity_label": "1,222 lots",
+          "book_value_label": "$50,181,430 book value",
+          "quantity_label": "611 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-08-20"
         },
@@ -7874,14 +7730,14 @@
           "product": "wti",
           "contract": "CLX26",
           "contract_month": "2026-11",
-          "contracts": 1890.0,
+          "contracts": 2521.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 61.43253,
-          "weight_label": "61.43%",
+          "weight_pct": 85.747817,
+          "weight_label": "85.75%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; CLX26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$143,564,400 book value",
-          "quantity_label": "1,890 lots",
+          "book_value_label": "$201,478,320 book value",
+          "quantity_label": "2,521 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2026-10-20"
         }
@@ -7894,16 +7750,16 @@
       "management_style": "rules_based_or_index_tracking",
       "benchmark_or_strategy": "DBIQ Optimum Yield Energy Index Excess Return",
       "holdings_status": "observed_holdings",
-      "holdings_as_of": "2026-08-07",
+      "holdings_as_of": "2026-08-10",
       "roll_status": "projected_methodology",
       "certification_code": "B",
       "certification_label": "Direct dated futures lots plus published methodology dates",
       "evidence_note": "Dated official fund holdings",
-      "fund_assets": 93570401.53390783,
+      "fund_assets": 97506936.03150497,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-08-07",
+      "fund_assets_as_of": "2026-08-10",
       "fund_assets_source_url": "https://www.invesco.com/us/en/financial-products/etfs/invesco-db-energy-fund.html",
-      "fund_assets_label": "Fund AUM: $93.57m as of 2026-08-07",
+      "fund_assets_label": "Fund AUM: $97.51m as of 2026-08-10",
       "roll_policy": "Dynamic contract selection by commodity on the first Index Business Day; monthly roll window is the second through sixth Index Business Days.",
       "source_url": "https://www.invesco.com/us/en/financial-products/etfs/invesco-db-energy-fund.html",
       "mix": [
@@ -7912,14 +7768,14 @@
           "product": "brent",
           "contract": "COV26",
           "contract_month": "2026-10",
-          "contracts": 152.0,
+          "contracts": 79.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 13.562584,
-          "weight_label": "13.56%",
+          "weight_pct": 7.100279,
+          "weight_label": "7.10%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; COX26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$12,699,600 book value",
-          "quantity_label": "152 lots",
+          "book_value_label": "$6,929,880 book value",
+          "quantity_label": "79 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-08-28"
         },
@@ -7928,14 +7784,14 @@
           "product": "brent",
           "contract": "COX26",
           "contract_month": "2026-11",
-          "contracts": 233.0,
+          "contracts": 326.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 20.31723,
-          "weight_label": "20.32%",
+          "weight_pct": 28.688635,
+          "weight_label": "28.69%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; COX26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$19,024,450 book value",
-          "quantity_label": "233 lots",
+          "book_value_label": "$28,000,140 book value",
+          "quantity_label": "326 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2026-09-30"
         },
@@ -7944,14 +7800,14 @@
           "product": "gasoil",
           "contract": "QSZ26",
           "contract_month": "2026-12",
-          "contracts": 149.0,
+          "contracts": 156.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 15.972181,
-          "weight_label": "15.97%",
+          "weight_pct": 16.866682,
+          "weight_label": "16.87%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; QSZ26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$14,955,875 book value",
-          "quantity_label": "149 lots",
+          "book_value_label": "$16,461,900 book value",
+          "quantity_label": "156 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2026-12-10"
         },
@@ -7960,14 +7816,14 @@
           "product": "natural_gas",
           "contract": "NGJ27",
           "contract_month": "2027-04",
-          "contracts": 173.0,
+          "contracts": 181.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 5.175015,
-          "weight_label": "5.18%",
+          "weight_pct": 5.266797,
+          "weight_label": "5.27%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; NGJ27 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$4,845,730 book value",
-          "quantity_label": "173 lots",
+          "book_value_label": "$5,140,400 book value",
+          "quantity_label": "181 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2027-03-29"
         },
@@ -7976,14 +7832,14 @@
           "product": "rbob",
           "contract": "XBZ26",
           "contract_month": "2026-12",
-          "contracts": 64.0,
+          "contracts": 67.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 7.147942,
-          "weight_label": "7.15%",
+          "weight_pct": 7.491978,
+          "weight_label": "7.49%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; XBZ26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$6,693,120 book value",
-          "quantity_label": "64 lots",
+          "book_value_label": "$7,312,179 book value",
+          "quantity_label": "67 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2026-11-30"
         },
@@ -7992,14 +7848,14 @@
           "product": "ulsd",
           "contract": "HOM27",
           "contract_month": "2027-06",
-          "contracts": 75.0,
+          "contracts": 79.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 10.38618,
-          "weight_label": "10.39%",
+          "weight_pct": 10.877656,
+          "weight_label": "10.88%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; HOM27 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$9,725,310 book value",
-          "quantity_label": "75 lots",
+          "book_value_label": "$10,616,605 book value",
+          "quantity_label": "79 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2027-05-28"
         },
@@ -8008,14 +7864,14 @@
           "product": "wti",
           "contract": "CLU26",
           "contract_month": "2026-09",
-          "contracts": 140.0,
+          "contracts": 73.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 11.688966,
-          "weight_label": "11.69%",
+          "weight_pct": 6.142913,
+          "weight_label": "6.14%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; CLX26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$10,945,200 book value",
-          "quantity_label": "140 lots",
+          "book_value_label": "$5,995,490 book value",
+          "quantity_label": "73 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-08-20"
         },
@@ -8024,14 +7880,14 @@
           "product": "wti",
           "contract": "CLX26",
           "contract_month": "2026-11",
-          "contracts": 216.0,
+          "contracts": 302.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 17.5223,
-          "weight_label": "17.52%",
+          "weight_pct": 24.729316,
+          "weight_label": "24.73%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; CLX26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$16,407,360 book value",
-          "quantity_label": "216 lots",
+          "book_value_label": "$24,135,840 book value",
+          "quantity_label": "302 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2026-10-20"
         }
@@ -8044,16 +7900,16 @@
       "management_style": "rules_based_or_index_tracking",
       "benchmark_or_strategy": "DBIQ Optimum Yield Diversified Commodity Index Excess Return",
       "holdings_status": "observed_holdings",
-      "holdings_as_of": "2026-08-07",
+      "holdings_as_of": "2026-08-10",
       "roll_status": "projected_methodology",
       "certification_code": "B",
       "certification_label": "Direct dated futures lots plus published methodology dates",
       "evidence_note": "Dated official fund holdings",
-      "fund_assets": 1668243347.6869938,
+      "fund_assets": 1666914148.0647862,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-08-07",
+      "fund_assets_as_of": "2026-08-10",
       "fund_assets_source_url": "https://www.invesco.com/us/en/financial-products/etfs/invesco-db-commodity-index-tracking-fund.html",
-      "fund_assets_label": "Fund AUM: $1.67bn as of 2026-08-07",
+      "fund_assets_label": "Fund AUM: $1.67bn as of 2026-08-10",
       "roll_policy": "Dynamic contract selection by commodity on the first Index Business Day; monthly roll window is the second through sixth Index Business Days.",
       "source_url": "https://www.invesco.com/us/en/financial-products/etfs/invesco-db-commodity-index-tracking-fund.html",
       "mix": [
@@ -8062,14 +7918,14 @@
           "product": "brent",
           "contract": "COV26",
           "contract_month": "2026-10",
-          "contracts": 1343.0,
+          "contracts": 671.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 6.721431,
-          "weight_label": "6.72%",
+          "weight_pct": 3.527627,
+          "weight_label": "3.53%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; COX26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$112,207,650 book value",
-          "quantity_label": "1,343 lots",
+          "book_value_label": "$58,860,120 book value",
+          "quantity_label": "671 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-08-28"
         },
@@ -8078,14 +7934,14 @@
           "product": "brent",
           "contract": "COX26",
           "contract_month": "2026-11",
-          "contracts": 2056.0,
+          "contracts": 2752.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 10.055845,
-          "weight_label": "10.06%",
+          "weight_pct": 14.166173,
+          "weight_label": "14.17%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; COX26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$167,872,400 book value",
-          "quantity_label": "2,056 lots",
+          "book_value_label": "$236,369,280 book value",
+          "quantity_label": "2,752 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2026-09-30"
         },
@@ -8094,14 +7950,14 @@
           "product": "gasoil",
           "contract": "QSZ26",
           "contract_month": "2026-12",
-          "contracts": 1320.0,
+          "contracts": 1321.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 7.936678,
-          "weight_label": "7.94%",
+          "weight_pct": 8.354485,
+          "weight_label": "8.35%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; QSZ26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$132,495,000 book value",
-          "quantity_label": "1,320 lots",
+          "book_value_label": "$139,398,525 book value",
+          "quantity_label": "1,321 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2026-12-10"
         },
@@ -8110,14 +7966,14 @@
           "product": "natural_gas",
           "contract": "NGJ27",
           "contract_month": "2027-04",
-          "contracts": 1526.0,
+          "contracts": 1529.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 2.560395,
-          "weight_label": "2.56%",
+          "weight_pct": 2.60248,
+          "weight_label": "2.60%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; NGJ27 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$42,743,260 book value",
-          "quantity_label": "1,526 lots",
+          "book_value_label": "$43,423,600 book value",
+          "quantity_label": "1,529 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2027-03-29"
         },
@@ -8126,14 +7982,14 @@
           "product": "rbob",
           "contract": "XBZ26",
           "contract_month": "2026-12",
-          "contracts": 568.0,
+          "contracts": 569.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 3.558248,
-          "weight_label": "3.56%",
+          "weight_pct": 3.721738,
+          "weight_label": "3.72%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; XBZ26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$59,401,440 book value",
-          "quantity_label": "568 lots",
+          "book_value_label": "$62,098,953 book value",
+          "quantity_label": "569 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2026-11-30"
         },
@@ -8142,14 +7998,14 @@
           "product": "ulsd",
           "contract": "HOM27",
           "contract_month": "2027-06",
-          "contracts": 664.0,
+          "contracts": 665.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 5.157622,
-          "weight_label": "5.16%",
+          "weight_pct": 5.356014,
+          "weight_label": "5.36%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; HOM27 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$86,101,411 book value",
-          "quantity_label": "664 lots",
+          "book_value_label": "$89,367,621 book value",
+          "quantity_label": "665 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2027-05-28"
         },
@@ -8158,14 +8014,14 @@
           "product": "wti",
           "contract": "CLU26",
           "contract_month": "2026-09",
-          "contracts": 1234.0,
+          "contracts": 618.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 5.778965,
-          "weight_label": "5.78%",
+          "weight_pct": 3.041948,
+          "weight_label": "3.04%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; CLX26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$96,474,120 book value",
-          "quantity_label": "1,234 lots",
+          "book_value_label": "$50,756,340 book value",
+          "quantity_label": "618 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-08-20"
         },
@@ -8174,14 +8030,14 @@
           "product": "wti",
           "contract": "CLX26",
           "contract_month": "2026-11",
-          "contracts": 1909.0,
+          "contracts": 2548.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 8.686206,
-          "weight_label": "8.69%",
+          "weight_pct": 12.2044,
+          "weight_label": "12.20%",
           "basis": "Reported fund holding",
           "next_roll": "Sep 2-9, 2026; CLX26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$145,007,640 book value",
-          "quantity_label": "1,909 lots",
+          "book_value_label": "$203,636,160 book value",
+          "quantity_label": "2,548 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2026-10-20"
         }
@@ -8344,7 +8200,7 @@
       "management_style": "rules_based_or_index_tracking",
       "benchmark_or_strategy": "S&P GSCI Total Return Index",
       "holdings_status": "observed_index_future_overlay",
-      "holdings_as_of": "2026-08-07",
+      "holdings_as_of": "2026-08-10",
       "roll_status": "projected_methodology",
       "certification_code": "C-OVERLAY",
       "certification_label": "Official index-future overlay; component lots are not applicable",
@@ -8364,11 +8220,11 @@
           "contract_month": "2026-09",
           "contracts": 22538.0,
           "holding_status": "observed_index_future_overlay",
-          "weight_pct": 99.82569697,
+          "weight_pct": 99.82763881,
           "weight_label": "99.83%",
           "basis": "Official index-future overlay; component lots are not disclosed",
           "next_roll": "Fund index-future roll is sponsor-determined; expires Sep 16, 2026; benchmark look-through rows below",
-          "book_value_label": "$912,942,484 reported notional",
+          "book_value_label": "$941,489,115 reported notional",
           "quantity_label": "22,538 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-09-16"
@@ -8478,7 +8334,7 @@
       "management_style": "rules_based_or_index_tracking",
       "benchmark_or_strategy": "Bloomberg Commodity Index Total Return",
       "holdings_status": "observed_holdings",
-      "holdings_as_of": "2026-08-10",
+      "holdings_as_of": "2026-08-11",
       "roll_status": "projected_methodology",
       "certification_code": "B",
       "certification_label": "Direct dated futures lots plus published methodology dates",
@@ -8496,14 +8352,14 @@
           "product": "brent",
           "contract": "LCOX26",
           "contract_month": "2026-11",
-          "contracts": 3693.0,
+          "contracts": 3689.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 5.00463676,
-          "weight_label": "5.00%",
+          "weight_pct": 5.19559108,
+          "weight_label": "5.20%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; LCOX26 unchanged (Calculation window only)",
-          "book_value_label": "$301,533,450 book value",
-          "quantity_label": "3,693 lots",
+          "book_value_label": "$316,848,210 book value",
+          "quantity_label": "3,689 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-09-30"
         },
@@ -8512,15 +8368,15 @@
           "product": "gasoil",
           "contract": "LGOU26",
           "contract_month": "2026-09",
-          "contracts": 1024.0,
+          "contracts": 767.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 1.93495138,
-          "weight_label": "1.93%",
+          "weight_pct": 1.52842699,
+          "weight_label": "1.53%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; LGOU26 -> LGOX26 (Projected methodology)",
-          "book_value_label": "$116,582,400 book value",
-          "quantity_label": "1,024 lots",
-          "roll_lots_label": "1,024 remaining; ~256/day",
+          "book_value_label": "$93,209,675 book value",
+          "quantity_label": "767 lots",
+          "roll_lots_label": "767 remaining; ~256/day",
           "contract_expiry": "2026-09-10"
         },
         {
@@ -8528,14 +8384,14 @@
           "product": "gasoil",
           "contract": "LGOX26",
           "contract_month": "2026-11",
-          "contracts": 256.0,
+          "contracts": 512.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 0.44687859,
-          "weight_label": "0.45%",
+          "weight_pct": 0.93107617,
+          "weight_label": "0.93%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; LGOU26 -> LGOX26 (Projected methodology)",
-          "book_value_label": "$26,924,800 book value",
-          "quantity_label": "256 lots",
+          "book_value_label": "$56,780,800 book value",
+          "quantity_label": "512 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-11-12"
         },
@@ -8544,15 +8400,15 @@
           "product": "natural_gas",
           "contract": "NGU26",
           "contract_month": "2026-09",
-          "contracts": 5236.0,
+          "contracts": 3922.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 2.31336816,
-          "weight_label": "2.31%",
+          "weight_pct": 1.79687429,
+          "weight_label": "1.80%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; NGU26 -> NGX26 (Projected methodology)",
-          "book_value_label": "$139,382,320 book value",
-          "quantity_label": "5,236 lots",
-          "roll_lots_label": "5,236 remaining; ~1,309/day",
+          "book_value_label": "$109,580,680 book value",
+          "quantity_label": "3,922 lots",
+          "roll_lots_label": "3,922 remaining; ~1,307/day",
           "contract_expiry": "2026-08-27"
         },
         {
@@ -8560,14 +8416,14 @@
           "product": "natural_gas",
           "contract": "NGX26",
           "contract_month": "2026-11",
-          "contracts": 1309.0,
+          "contracts": 2615.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 0.64438861,
-          "weight_label": "0.64%",
+          "weight_pct": 1.32585149,
+          "weight_label": "1.33%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; NGU26 -> NGX26 (Projected methodology)",
-          "book_value_label": "$38,824,940 book value",
-          "quantity_label": "1,309 lots",
+          "book_value_label": "$80,855,800 book value",
+          "quantity_label": "2,615 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-10-28"
         },
@@ -8576,15 +8432,15 @@
           "product": "rbob",
           "contract": "RBU26",
           "contract_month": "2026-09",
-          "contracts": 632.0,
+          "contracts": 474.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 1.31519883,
-          "weight_label": "1.32%",
+          "weight_pct": 1.02353875,
+          "weight_label": "1.02%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; RBU26 -> RBX26 (Projected methodology)",
-          "book_value_label": "$79,241,803 book value",
-          "quantity_label": "632 lots",
-          "roll_lots_label": "632 remaining; ~158/day",
+          "book_value_label": "$62,419,543 book value",
+          "quantity_label": "474 lots",
+          "roll_lots_label": "474 remaining; ~158/day",
           "contract_expiry": "2026-08-31"
         },
         {
@@ -8592,14 +8448,14 @@
           "product": "rbob",
           "contract": "RBX26",
           "contract_month": "2026-11",
-          "contracts": 158.0,
+          "contracts": 316.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 0.2868145,
-          "weight_label": "0.29%",
+          "weight_pct": 0.59302178,
+          "weight_label": "0.59%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; RBU26 -> RBX26 (Projected methodology)",
-          "book_value_label": "$17,280,808 book value",
-          "quantity_label": "158 lots",
+          "book_value_label": "$36,164,873 book value",
+          "quantity_label": "316 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-10-30"
         },
@@ -8608,15 +8464,15 @@
           "product": "ulsd",
           "contract": "HOU26",
           "contract_month": "2026-09",
-          "contracts": 539.0,
+          "contracts": 404.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 1.46624621,
-          "weight_label": "1.47%",
+          "weight_pct": 1.16575598,
+          "weight_label": "1.17%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; HOU26 -> HOX26 (Projected methodology)",
-          "book_value_label": "$88,342,531 book value",
-          "quantity_label": "539 lots",
-          "roll_lots_label": "539 remaining; ~135/day",
+          "book_value_label": "$71,092,526 book value",
+          "quantity_label": "404 lots",
+          "roll_lots_label": "404 remaining; ~135/day",
           "contract_expiry": "2026-08-31"
         },
         {
@@ -8624,14 +8480,14 @@
           "product": "ulsd",
           "contract": "HOX26",
           "contract_month": "2026-11",
-          "contracts": 135.0,
+          "contracts": 269.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 0.34956841,
-          "weight_label": "0.35%",
+          "weight_pct": 0.73265382,
+          "weight_label": "0.73%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; HOU26 -> HOX26 (Projected methodology)",
-          "book_value_label": "$21,061,782 book value",
-          "quantity_label": "135 lots",
+          "book_value_label": "$44,680,201 book value",
+          "quantity_label": "269 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-10-30"
         },
@@ -8640,15 +8496,15 @@
           "product": "wti",
           "contract": "CLU26",
           "contract_month": "2026-09",
-          "contracts": 2517.0,
+          "contracts": 1885.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 3.26599824,
-          "weight_label": "3.27%",
+          "weight_pct": 2.53861523,
+          "weight_label": "2.54%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; CLU26 -> CLX26 (Projected methodology)",
-          "book_value_label": "$196,779,060 book value",
-          "quantity_label": "2,517 lots",
-          "roll_lots_label": "2,517 remaining; ~629/day",
+          "book_value_label": "$154,815,050 book value",
+          "quantity_label": "1,885 lots",
+          "roll_lots_label": "1,885 remaining; ~628/day",
           "contract_expiry": "2026-08-20"
         },
         {
@@ -8656,14 +8512,14 @@
           "product": "wti",
           "contract": "CLX26",
           "contract_month": "2026-11",
-          "contracts": 629.0,
+          "contracts": 1257.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 0.79299905,
-          "weight_label": "0.79%",
+          "weight_pct": 1.64730667,
+          "weight_label": "1.65%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; CLU26 -> CLX26 (Projected methodology)",
-          "book_value_label": "$47,778,840 book value",
-          "quantity_label": "629 lots",
+          "book_value_label": "$100,459,440 book value",
+          "quantity_label": "1,257 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-10-20"
         }
@@ -8676,7 +8532,7 @@
       "management_style": "rules_based_or_index_tracking",
       "benchmark_or_strategy": "Bloomberg Commodity Index 3 Month Forward Total Return",
       "holdings_status": "observed_holdings",
-      "holdings_as_of": "2026-08-10",
+      "holdings_as_of": "2026-08-11",
       "roll_status": "projected_methodology",
       "certification_code": "B",
       "certification_label": "Direct dated futures lots plus published methodology dates",
@@ -8694,15 +8550,15 @@
           "product": "brent",
           "contract": "LCOF27",
           "contract_month": "2027-01",
-          "contracts": 393.0,
+          "contracts": 295.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 3.75969915,
-          "weight_label": "3.76%",
+          "weight_pct": 2.93977262,
+          "weight_label": "2.94%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; LCOF27 -> LCOH27 (Projected methodology)",
-          "book_value_label": "$30,921,240 book value",
-          "quantity_label": "393 lots",
-          "roll_lots_label": "393 remaining; ~98/day",
+          "book_value_label": "$24,358,150 book value",
+          "quantity_label": "295 lots",
+          "roll_lots_label": "295 remaining; ~98/day",
           "contract_expiry": "2026-11-30"
         },
         {
@@ -8710,14 +8566,14 @@
           "product": "brent",
           "contract": "LCOH27",
           "contract_month": "2027-03",
-          "contracts": 98.0,
+          "contracts": 196.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 0.91548894,
-          "weight_label": "0.92%",
+          "weight_pct": 1.89808838,
+          "weight_label": "1.90%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; LCOF27 -> LCOH27 (Projected methodology)",
-          "book_value_label": "$7,529,340 book value",
-          "quantity_label": "98 lots",
+          "book_value_label": "$15,727,040 book value",
+          "quantity_label": "196 lots",
           "roll_lots_label": "",
           "contract_expiry": "2027-01-29"
         },
@@ -8728,11 +8584,11 @@
           "contract_month": "2027-01",
           "contracts": 170.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 2.01017896,
-          "weight_label": "2.01%",
+          "weight_pct": 2.09172984,
+          "weight_label": "2.09%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; LGOF27 unchanged (Calculation window only)",
-          "book_value_label": "$16,532,500 book value",
+          "book_value_label": "$17,331,500 book value",
           "quantity_label": "170 lots",
           "roll_lots_label": "",
           "contract_expiry": "2027-01-12"
@@ -8742,14 +8598,14 @@
           "product": "natural_gas",
           "contract": "NGF27",
           "contract_month": "2027-01",
-          "contracts": 871.0,
+          "contracts": 870.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 4.26477356,
-          "weight_label": "4.26%",
+          "weight_pct": 4.31129398,
+          "weight_label": "4.31%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; NGF27 unchanged (Calculation window only)",
-          "book_value_label": "$35,075,170 book value",
-          "quantity_label": "871 lots",
+          "book_value_label": "$35,722,200 book value",
+          "quantity_label": "870 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-12-29"
         },
@@ -8760,11 +8616,11 @@
           "contract_month": "2027-01",
           "contracts": 105.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 1.30073784,
-          "weight_label": "1.30%",
+          "weight_pct": 1.34459952,
+          "weight_label": "1.34%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; RBF27 unchanged (Calculation window only)",
-          "book_value_label": "$10,697,778 book value",
+          "book_value_label": "$11,140,983 book value",
           "quantity_label": "105 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-12-31"
@@ -8776,11 +8632,11 @@
           "contract_month": "2027-01",
           "contracts": 90.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 1.60463093,
-          "weight_label": "1.60%",
+          "weight_pct": 1.6794321,
+          "weight_label": "1.68%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; HOF27 unchanged (Calculation window only)",
-          "book_value_label": "$13,197,114 book value",
+          "book_value_label": "$13,915,314 book value",
           "quantity_label": "90 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-12-31"
@@ -8790,14 +8646,14 @@
           "product": "wti",
           "contract": "CLF27",
           "contract_month": "2027-01",
-          "contracts": 419.0,
+          "contracts": 418.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 3.74453207,
-          "weight_label": "3.74%",
+          "weight_pct": 3.89308801,
+          "weight_label": "3.89%",
           "basis": "Reported fund holding",
           "next_roll": "Aug 10-14, 2026; CLF27 unchanged (Calculation window only)",
-          "book_value_label": "$30,796,500 book value",
-          "quantity_label": "419 lots",
+          "book_value_label": "$32,257,060 book value",
+          "quantity_label": "418 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-12-21"
         }
@@ -8912,7 +8768,7 @@
       "management_style": "rules_based_or_index_tracking",
       "benchmark_or_strategy": "S&P GSCI Dynamic Roll (USD) Total Return Index",
       "holdings_status": "observed_holdings_calculated_weight",
-      "holdings_as_of": "2026-08-07",
+      "holdings_as_of": "2026-08-10",
       "roll_status": "projected_methodology",
       "certification_code": "B",
       "certification_label": "Direct dated futures lots plus published methodology dates",
@@ -8930,14 +8786,14 @@
           "product": "brent",
           "contract": "COX26",
           "contract_month": "2026-11",
-          "contracts": 525.0,
+          "contracts": 1044.0,
           "holding_status": "observed_holdings_calculated_weight",
-          "weight_pct": 3.57718625,
-          "weight_label": "3.58%",
+          "weight_pct": 7.30827927,
+          "weight_label": "7.31%",
           "basis": "Official holding; weight calculated from disclosed official values",
           "next_roll": "Aug 7-13, 2026; CON27 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$42,866,250 reported notional",
-          "quantity_label": "525 lots",
+          "book_value_label": "$89,669,160 reported notional",
+          "quantity_label": "1,044 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-09-30"
         },
@@ -8946,14 +8802,14 @@
           "product": "brent",
           "contract": "CON27",
           "contract_month": "2027-07",
-          "contracts": 2102.0,
+          "contracts": 1566.0,
           "holding_status": "observed_holdings_calculated_weight",
-          "weight_pct": 13.08922753,
-          "weight_label": "13.09%",
+          "weight_pct": 9.86222038,
+          "weight_label": "9.86%",
           "basis": "Official holding; weight calculated from disclosed official values",
           "next_roll": "Aug 7-13, 2026; CON27 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$156,851,240 reported notional",
-          "quantity_label": "2,102 lots",
+          "book_value_label": "$121,004,820 reported notional",
+          "quantity_label": "1,566 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2027-05-28"
         },
@@ -8962,14 +8818,14 @@
           "product": "gasoil",
           "contract": "QSZ26",
           "contract_month": "2026-12",
-          "contracts": 796.0,
+          "contracts": 790.0,
           "holding_status": "observed_holdings_calculated_weight",
-          "weight_pct": 6.66752552,
-          "weight_label": "6.67%",
+          "weight_pct": 6.79445279,
+          "weight_label": "6.79%",
           "basis": "Official holding; weight calculated from disclosed official values",
           "next_roll": "Aug 7-13, 2026; QSZ26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$79,898,500 reported notional",
-          "quantity_label": "796 lots",
+          "book_value_label": "$83,364,750 reported notional",
+          "quantity_label": "790 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2026-12-10"
         },
@@ -8978,14 +8834,14 @@
           "product": "natural_gas",
           "contract": "NGH27",
           "contract_month": "2027-03",
-          "contracts": 1088.0,
+          "contracts": 1080.0,
           "holding_status": "observed_holdings_calculated_weight",
-          "weight_pct": 2.65117141,
-          "weight_label": "2.65%",
+          "weight_pct": 2.61692152,
+          "weight_label": "2.62%",
           "basis": "Official holding; weight calculated from disclosed official values",
           "next_roll": "Aug 7-13, 2026; NGH27 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$31,769,600 reported notional",
-          "quantity_label": "1,088 lots",
+          "book_value_label": "$32,108,400 reported notional",
+          "quantity_label": "1,080 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2027-02-24"
         },
@@ -8994,14 +8850,14 @@
           "product": "rbob",
           "contract": "XBV26",
           "contract_month": "2026-10",
-          "contracts": 387.0,
+          "contracts": 384.0,
           "holding_status": "observed_holdings_calculated_weight",
-          "weight_pct": 3.71476015,
-          "weight_label": "3.71%",
+          "weight_pct": 3.77425396,
+          "weight_label": "3.77%",
           "basis": "Official holding; weight calculated from disclosed official values",
           "next_roll": "Aug 7-13, 2026; XBV26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$44,514,830 reported notional",
-          "quantity_label": "387 lots",
+          "book_value_label": "$46,308,326 reported notional",
+          "quantity_label": "384 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2026-09-30"
         },
@@ -9010,14 +8866,14 @@
           "product": "ulsd",
           "contract": "HOZ26",
           "contract_month": "2026-12",
-          "contracts": 398.0,
+          "contracts": 395.0,
           "holding_status": "observed_holdings_calculated_weight",
-          "weight_pct": 4.99768486,
-          "weight_label": "5.00%",
+          "weight_pct": 5.13106257,
+          "weight_label": "5.13%",
           "basis": "Official holding; weight calculated from disclosed official values",
           "next_roll": "Aug 7-13, 2026; HOZ26 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$59,888,413 reported notional",
-          "quantity_label": "398 lots",
+          "book_value_label": "$62,955,732 reported notional",
+          "quantity_label": "395 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2026-11-30"
         },
@@ -9026,14 +8882,14 @@
           "product": "wti",
           "contract": "CLV26",
           "contract_month": "2026-10",
-          "contracts": 535.0,
+          "contracts": 1064.0,
           "holding_status": "observed_holdings_calculated_weight",
-          "weight_pct": 3.44441739,
-          "weight_label": "3.44%",
+          "weight_pct": 7.03810432,
+          "weight_label": "7.04%",
           "basis": "Official holding; weight calculated from disclosed official values",
           "next_roll": "Aug 7-13, 2026; CLU27 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$41,275,250 reported notional",
-          "quantity_label": "535 lots",
+          "book_value_label": "$86,354,240 reported notional",
+          "quantity_label": "1,064 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-09-22"
         },
@@ -9042,14 +8898,14 @@
           "product": "wti",
           "contract": "CLU27",
           "contract_month": "2027-09",
-          "contracts": 2142.0,
+          "contracts": 1596.0,
           "holding_status": "observed_holdings_calculated_weight",
-          "weight_pct": 12.35339761,
-          "weight_label": "12.35%",
+          "weight_pct": 9.28368972,
+          "weight_label": "9.28%",
           "basis": "Official holding; weight calculated from disclosed official values",
           "next_roll": "Aug 7-13, 2026; CLU27 current; change/destination unconfirmed (contract may remain unchanged) (Projected methodology)",
-          "book_value_label": "$148,033,620 reported notional",
-          "quantity_label": "2,142 lots",
+          "book_value_label": "$113,906,520 reported notional",
+          "quantity_label": "1,596 lots",
           "roll_lots_label": "Lot estimate unavailable",
           "contract_expiry": "2027-08-20"
         }
@@ -9116,16 +8972,16 @@
       "management_style": "active",
       "benchmark_or_strategy": "Actively managed global tactical commodity strategy",
       "holdings_status": "observed_holdings",
-      "holdings_as_of": "2026-08-07",
+      "holdings_as_of": "2026-08-10",
       "roll_status": "observed_from_holdings",
       "certification_code": "B-DYNAMIC",
       "certification_label": "Direct dated futures lots; dynamic roll timing is observed from successive holdings",
       "evidence_note": "Dated official fund holdings",
-      "fund_assets": 3038589686.0986547,
+      "fund_assets": 3095574979.512949,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-08-07",
+      "fund_assets_as_of": "2026-08-10",
       "fund_assets_source_url": "https://www.ftportfolios.com/Retail/Etf/EtfHoldings.aspx?Ticker=FTGC",
-      "fund_assets_label": "Fund AUM: $3.04bn as of 2026-08-07",
+      "fund_assets_label": "Fund AUM: $3.10bn as of 2026-08-10",
       "roll_policy": "Active implementation with no fixed public contract-roll calendar. Current futures contracts and lots are observed from the dated official holdings page; future dates, destinations, and daily roll lots remain unannounced until successive holdings establish a change.",
       "source_url": "https://www.ftportfolios.com/Retail/Etf/EtfHoldings.aspx?Ticker=FTGC",
       "mix": [
@@ -9136,11 +8992,11 @@
           "contract_month": "2026-11",
           "contracts": 1905.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 5.12,
-          "weight_label": "5.12%",
+          "weight_pct": 5.29,
+          "weight_label": "5.29%",
           "basis": "Reported fund holding",
           "next_roll": "Dynamic roll; timing and destination observed from successive official holdings",
-          "book_value_label": "$155,543,250 reported notional",
+          "book_value_label": "$163,620,450 reported notional",
           "quantity_label": "1,905 lots",
           "roll_lots_label": "",
           "contract_expiry": ""
@@ -9152,11 +9008,11 @@
           "contract_month": "2026-09",
           "contracts": 780.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 2.92,
-          "weight_label": "2.92%",
+          "weight_pct": 3.06,
+          "weight_label": "3.06%",
           "basis": "Reported fund holding",
           "next_roll": "Dynamic roll; timing and destination observed from successive official holdings",
-          "book_value_label": "$88,803,000 reported notional",
+          "book_value_label": "$94,789,500 reported notional",
           "quantity_label": "780 lots",
           "roll_lots_label": "",
           "contract_expiry": ""
@@ -9168,11 +9024,11 @@
           "contract_month": "2026-10",
           "contracts": 3575.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 3.2,
-          "weight_label": "3.20%",
+          "weight_pct": 3.29,
+          "weight_label": "3.29%",
           "basis": "Reported fund holding",
           "next_roll": "Dynamic roll; timing and destination observed from successive official holdings",
-          "book_value_label": "$97,275,750 reported notional",
+          "book_value_label": "$101,959,000 reported notional",
           "quantity_label": "3,575 lots",
           "roll_lots_label": "",
           "contract_expiry": ""
@@ -9184,28 +9040,12 @@
           "contract_month": "2026-12",
           "contracts": 2728.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 3.23,
-          "weight_label": "3.23%",
+          "weight_pct": 3.25,
+          "weight_label": "3.25%",
           "basis": "Reported fund holding",
           "next_roll": "Dynamic roll; timing and destination observed from successive official holdings",
-          "book_value_label": "$97,989,760 reported notional",
+          "book_value_label": "$100,608,640 reported notional",
           "quantity_label": "2,728 lots",
-          "roll_lots_label": "",
-          "contract_expiry": ""
-        },
-        {
-          "component": "RBOB Gasoline",
-          "product": "rbob",
-          "contract": "XBU26",
-          "contract_month": "2026-09",
-          "contracts": 216.0,
-          "holding_status": "observed_holdings",
-          "weight_pct": 0.89,
-          "weight_label": "0.89%",
-          "basis": "Reported fund holding",
-          "next_roll": "Dynamic roll; timing and destination observed from successive official holdings",
-          "book_value_label": "$27,082,642 reported notional",
-          "quantity_label": "216 lots",
           "roll_lots_label": "",
           "contract_expiry": ""
         },
@@ -9214,14 +9054,14 @@
           "product": "rbob",
           "contract": "XBV26",
           "contract_month": "2026-10",
-          "contracts": 1250.0,
+          "contracts": 1466.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 4.73,
-          "weight_label": "4.73%",
+          "weight_pct": 5.71,
+          "weight_label": "5.71%",
           "basis": "Reported fund holding",
           "next_roll": "Dynamic roll; timing and destination observed from successive official holdings",
-          "book_value_label": "$143,781,750 reported notional",
-          "quantity_label": "1,250 lots",
+          "book_value_label": "$176,791,684 reported notional",
+          "quantity_label": "1,466 lots",
           "roll_lots_label": "",
           "contract_expiry": ""
         },
@@ -9232,11 +9072,11 @@
           "contract_month": "2026-10",
           "contracts": 799.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 4.22,
-          "weight_label": "4.22%",
+          "weight_pct": 4.43,
+          "weight_label": "4.43%",
           "basis": "Reported fund holding",
           "next_roll": "Dynamic roll; timing and destination observed from successive official holdings",
-          "book_value_label": "$128,295,590 reported notional",
+          "book_value_label": "$137,164,969 reported notional",
           "quantity_label": "799 lots",
           "roll_lots_label": "",
           "contract_expiry": ""
@@ -9248,11 +9088,11 @@
           "contract_month": "2026-10",
           "contracts": 1518.0,
           "holding_status": "observed_holdings",
-          "weight_pct": 3.86,
-          "weight_label": "3.86%",
+          "weight_pct": 3.98,
+          "weight_label": "3.98%",
           "basis": "Reported fund holding",
           "next_roll": "Dynamic roll; timing and destination observed from successive official holdings",
-          "book_value_label": "$117,113,700 reported notional",
+          "book_value_label": "$123,200,880 reported notional",
           "quantity_label": "1,518 lots",
           "roll_lots_label": "",
           "contract_expiry": ""
@@ -9626,16 +9466,16 @@
       "management_style": "passive_rules_based_index_tracking",
       "benchmark_or_strategy": "Auspice Broad Commodity Index",
       "holdings_status": "observed_holdings_reported_notional",
-      "holdings_as_of": "2026-08-10",
+      "holdings_as_of": "2026-08-11",
       "roll_status": "observed_from_holdings",
       "certification_code": "B-DYNAMIC",
       "certification_label": "Direct dated futures lots; dynamic roll timing is observed from successive holdings",
       "evidence_note": "Dated official direct holdings with provider-reported notional and weight",
-      "fund_assets": 206389517.38007945,
+      "fund_assets": 207227286.1697797,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-08-10",
+      "fund_assets_as_of": "2026-08-11",
       "fund_assets_source_url": "https://www.direxion.com/product/auspice-broad-commodity-strategy-etf",
-      "fund_assets_label": "Fund AUM: $206.39m as of 2026-08-10",
+      "fund_assets_label": "Fund AUM: $207.23m as of 2026-08-11",
       "roll_policy": "The rules-based long/flat index uses dynamic smart contract selection; current contracts and lots are official observations, while future roll dates and destinations remain unannounced.",
       "source_url": "https://www.direxion.com/product/auspice-broad-commodity-strategy-etf",
       "mix": [
@@ -9646,11 +9486,11 @@
           "contract_month": "2026-10",
           "contracts": 53.0,
           "holding_status": "observed_holdings_reported_notional",
-          "weight_pct": 2.95380612,
-          "weight_label": "2.95%",
+          "weight_pct": 3.08430126,
+          "weight_label": "3.08%",
           "basis": "Official direct holding; provider-reported notional and weight",
           "next_roll": "Dynamic roll; timing and destination observed from successive official holdings",
-          "book_value_label": "$6,096,346 reported notional",
+          "book_value_label": "$6,391,514 reported notional",
           "quantity_label": "53 lots",
           "roll_lots_label": "",
           "contract_expiry": ""
@@ -9662,11 +9502,11 @@
           "contract_month": "2026-12",
           "contracts": 28.0,
           "holding_status": "observed_holdings_reported_notional",
-          "weight_pct": 2.04140949,
-          "weight_label": "2.04%",
+          "weight_pct": 2.15352181,
+          "weight_label": "2.15%",
           "basis": "Official direct holding; provider-reported notional and weight",
           "next_roll": "Dynamic roll; timing and destination observed from successive official holdings",
-          "book_value_label": "$4,213,255 reported notional",
+          "book_value_label": "$4,462,685 reported notional",
           "quantity_label": "28 lots",
           "roll_lots_label": "",
           "contract_expiry": ""
@@ -9678,11 +9518,11 @@
           "contract_month": "2026-12",
           "contracts": 49.0,
           "holding_status": "observed_holdings_reported_notional",
-          "weight_pct": 1.77206674,
-          "weight_label": "1.77%",
+          "weight_pct": 1.85593802,
+          "weight_label": "1.86%",
           "basis": "Official direct holding; provider-reported notional and weight",
           "next_roll": "Dynamic roll; timing and destination observed from successive official holdings",
-          "book_value_label": "$3,657,360 reported notional",
+          "book_value_label": "$3,846,010 reported notional",
           "quantity_label": "49 lots",
           "roll_lots_label": "",
           "contract_expiry": ""
@@ -9696,7 +9536,7 @@
       "management_style": "passive_index_tracking",
       "benchmark_or_strategy": "Bloomberg Roll Select Commodity Strategy Index",
       "holdings_status": "observed_index_future_overlay",
-      "holdings_as_of": "2026-08-07",
+      "holdings_as_of": "2026-08-10",
       "roll_status": "observed_from_holdings",
       "certification_code": "C-OVERLAY",
       "certification_label": "Official index-future overlay; component lots are not applicable",
@@ -9714,14 +9554,14 @@
           "product": "unknown",
           "contract": "DRCU26",
           "contract_month": "2026-09",
-          "contracts": 16403.0,
+          "contracts": 17951.0,
           "holding_status": "observed_index_future_overlay",
-          "weight_pct": 99.72537103,
-          "weight_label": "99.73%",
+          "weight_pct": 99.55565517,
+          "weight_label": "99.56%",
           "basis": "Official index-future overlay; component lots are not disclosed",
           "next_roll": "Fund index-future roll is sponsor-determined; expires Sep 16, 2026",
-          "book_value_label": "$563,496,032 reported notional",
-          "quantity_label": "16,403 lots",
+          "book_value_label": "$628,839,865 reported notional",
+          "quantity_label": "17,951 lots",
           "roll_lots_label": "",
           "contract_expiry": "2026-09-16"
         }
@@ -9739,11 +9579,11 @@
       "certification_code": "C-SYNTH",
       "certification_label": "Official synthetic benchmark exposure; direct lots are not disclosed",
       "evidence_note": "Official benchmark exposure; synthetic vehicle has no direct futures lots",
-      "fund_assets": 1164743824.0,
+      "fund_assets": 1222551750.0,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-07-27",
+      "fund_assets_as_of": "2026-08-10",
       "fund_assets_source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-wti-crude-oil",
-      "fund_assets_label": "Fund AUM: $1.16bn as of 2026-07-27",
+      "fund_assets_label": "Fund AUM: $1.22bn as of 2026-08-10",
       "roll_policy": "The public multi-tenor methodology resets three WTI sleeves to equal weights monthly. Table 1 and the worked example identify business days five through nine; prose elsewhere calls them the sixth through tenth, so the report flags that source inconsistency.",
       "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-wti-crude-oil",
       "mix": [
@@ -9809,11 +9649,11 @@
       "certification_code": "C-SYNTH",
       "certification_label": "Official synthetic benchmark exposure; direct lots are not disclosed",
       "evidence_note": "Official benchmark exposure; synthetic vehicle has no direct futures lots",
-      "fund_assets": 5646353.0,
+      "fund_assets": 5658233.0,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-07-24",
+      "fund_assets_as_of": "2026-08-10",
       "fund_assets_source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-heating-oil",
-      "fund_assets_label": "Fund AUM: $5.65m as of 2026-07-24",
+      "fund_assets_label": "Fund AUM: $5.66m as of 2026-08-10",
       "roll_policy": "The futures benchmark follows the standard BCOM heating-oil designated-contract schedule and sixth-through-tenth BCOM business-day roll.",
       "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-heating-oil",
       "mix": [
@@ -9847,11 +9687,11 @@
       "certification_code": "C-SYNTH",
       "certification_label": "Official synthetic benchmark exposure; direct lots are not disclosed",
       "evidence_note": "Official benchmark exposure; synthetic vehicle has no direct futures lots",
-      "fund_assets": 5534600.0,
+      "fund_assets": 6658681.0,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-07-24",
+      "fund_assets_as_of": "2026-08-10",
       "fund_assets_source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-gasoline",
-      "fund_assets_label": "Fund AUM: $5.53m as of 2026-07-24",
+      "fund_assets_label": "Fund AUM: $6.66m as of 2026-08-10",
       "roll_policy": "The futures benchmark follows the standard BCOM RBOB designated-contract schedule and sixth-through-tenth BCOM business-day roll.",
       "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-gasoline",
       "mix": [
@@ -9885,11 +9725,11 @@
       "certification_code": "C-SYNTH",
       "certification_label": "Official synthetic benchmark exposure; direct lots are not disclosed",
       "evidence_note": "Official benchmark exposure; synthetic vehicle has no direct futures lots",
-      "fund_assets": 135529998.0,
+      "fund_assets": 140236335.0,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-07-27",
+      "fund_assets_as_of": "2026-08-10",
       "fund_assets_source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-energy",
-      "fund_assets_label": "Fund AUM: $135.53m as of 2026-07-27",
+      "fund_assets_label": "Fund AUM: $140.24m as of 2026-08-10",
       "roll_policy": "The six energy benchmark components follow their standard BCOM designated-contract schedules and sixth-through-tenth BCOM business-day roll.",
       "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-energy",
       "mix": [
@@ -10003,11 +9843,11 @@
       "certification_code": "C-SYNTH",
       "certification_label": "Official synthetic benchmark exposure; direct lots are not disclosed",
       "evidence_note": "Official benchmark exposure; synthetic vehicle has no direct futures lots",
-      "fund_assets": 9344162.0,
+      "fund_assets": 10468235.0,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-08-07",
+      "fund_assets_as_of": "2026-07-24",
       "fund_assets_source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-petroleum",
-      "fund_assets_label": "Fund AUM: $9.34m as of 2026-08-07",
+      "fund_assets_label": "Fund AUM: $10.47m as of 2026-07-24",
       "roll_policy": "The five petroleum benchmark components follow their standard BCOM designated-contract schedules and sixth-through-tenth BCOM business-day roll.",
       "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-petroleum",
       "mix": [
@@ -10105,11 +9945,11 @@
       "certification_code": "C-SYNTH",
       "certification_label": "Official synthetic benchmark exposure; direct lots are not disclosed",
       "evidence_note": "Official benchmark exposure; synthetic vehicle has no direct futures lots",
-      "fund_assets": 819824254.0,
+      "fund_assets": 902849473.0,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-08-04",
+      "fund_assets_as_of": "2026-08-10",
       "fund_assets_source_url": "https://www.wisdomtree.com/nl/products/commodities/wisdomtree-brent-crude-oil",
-      "fund_assets_label": "Fund AUM: $819.82m as of 2026-08-04",
+      "fund_assets_label": "Fund AUM: $902.85m as of 2026-08-10",
       "roll_policy": "The 4W total-return wrapper follows the standard BCOM Brent designated contract and sixth-through-tenth BCOM business-day roll. The 4W label refers to the Treasury-bill return, not a four-week futures roll.",
       "source_url": "https://www.wisdomtree.com/nl/products/commodities/wisdomtree-brent-crude-oil",
       "mix": [
@@ -10229,11 +10069,11 @@
       "certification_code": "C-SYNTH",
       "certification_label": "Official synthetic benchmark exposure; direct lots are not disclosed",
       "evidence_note": "Official benchmark exposure; synthetic vehicle has no direct futures lots",
-      "fund_assets": 4173242230.05,
+      "fund_assets": 4299988087.31,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-08-07",
+      "fund_assets_as_of": "2026-08-10",
       "fund_assets_source_url": "https://www.invesco.com/ch/en/financial-products/etfs/invesco-bloomberg-commodity-ucits-etf.html",
-      "fund_assets_label": "Fund AUM: $4.17bn as of 2026-08-07",
+      "fund_assets_label": "Fund AUM: $4.30bn as of 2026-08-10",
       "roll_policy": "The BCOM benchmark follows its published designated-contract calendar and standard BCOM roll window. CMOD obtains the index return through unfunded swaps, so benchmark roll timing is included as methodology evidence but cannot be converted into direct fund or swap-counterparty futures lots.",
       "source_url": "https://www.invesco.com/ch/en/financial-products/etfs/invesco-bloomberg-commodity-ucits-etf.html",
       "mix": [
@@ -10371,9 +10211,9 @@
       "name": "First Trust Global Tactical Commodity Strategy Fund",
       "provider": "First Trust",
       "management_style": "active",
-      "fund_assets": 3038589686.0986547,
+      "fund_assets": 3095574979.512949,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-08-07",
+      "fund_assets_as_of": "2026-08-10",
       "fund_assets_source_url": "https://www.ftportfolios.com/Retail/Etf/EtfHoldings.aspx?Ticker=FTGC",
       "crude_products": [
         "brent",
@@ -10410,9 +10250,9 @@
       "name": "Invesco DB Commodity Index Tracking Fund",
       "provider": "Invesco",
       "management_style": "rules_based_or_index_tracking",
-      "fund_assets": 1668243347.6869938,
+      "fund_assets": 1666914148.0647862,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-08-07",
+      "fund_assets_as_of": "2026-08-10",
       "fund_assets_source_url": "https://www.invesco.com/us/en/financial-products/etfs/invesco-db-commodity-index-tracking-fund.html",
       "crude_products": [
         "brent",

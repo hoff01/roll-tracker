@@ -416,13 +416,24 @@ def _roll_label(window: RollWindowSummary | None, *, contract_expiry: str = "") 
     return f"{window.date_label}; {window.contract_label} ({window.evidence_label})"
 
 
-def _business_sessions(start: date, end: date, *, after: date | None = None) -> int:
+def _business_sessions(
+    start: date,
+    end: date,
+    *,
+    after: date | None = None,
+    fund_business_days: bool = False,
+) -> int:
     if end < start:
         return 0
     count = 0
     cursor = start
     while cursor <= end:
-        if _is_projected_energy_session(cursor) and (after is None or cursor > after):
+        is_session = (
+            _is_projected_fund_business_session(cursor)
+            if fund_business_days
+            else _is_projected_energy_session(cursor)
+        )
+        if is_session and (after is None or cursor > after):
             count += 1
         cursor += timedelta(days=1)
     return count
@@ -433,6 +444,22 @@ def _is_projected_energy_session(day: date) -> bool:
         day.year,
         day.month,
         calendar_id="cme_group_energy_projected",
+    )
+
+
+def _is_projected_fund_business_session(day: date) -> bool:
+    """Return full U.S. fund business days, excluding holidays such as Labor Day.
+
+    CME energy futures can have a shortened Globex session on a U.S. business
+    holiday. Provider-announced fund roll windows are operational business-day
+    windows, so they use the full-day NYSE calendar rather than treating that
+    shortened futures session as an allocation day.
+    """
+
+    return day in projected_business_days(
+        day.year,
+        day.month,
+        calendar_id="nyse_projected",
     )
 
 
@@ -536,6 +563,7 @@ def _attach_lot_estimates(
             roll_start,
             roll_end,
             after=holdings_as_of if in_progress else None,
+            fund_business_days=window.status.startswith("provider_announced"),
         )
         per_day = lots / sessions if sessions > 0 else None
         result.append(
@@ -578,13 +606,23 @@ def today_and_next_projected_trading_days(
     return (as_of, *next_projected_trading_days(as_of, count=future_count))
 
 
-def _business_dates(start: date, end: date) -> list[date]:
+def _business_dates(
+    start: date,
+    end: date,
+    *,
+    fund_business_days: bool = False,
+) -> list[date]:
     if end < start:
         return []
     dates: list[date] = []
     cursor = start
     while cursor <= end:
-        if _is_projected_energy_session(cursor):
+        is_session = (
+            _is_projected_fund_business_session(cursor)
+            if fund_business_days
+            else _is_projected_energy_session(cursor)
+        )
+        if is_session:
             dates.append(cursor)
         cursor += timedelta(days=1)
     return dates
@@ -656,7 +694,11 @@ def _lot_projections_for_dates(
         all_active_dates = (
             sorted({day for day, _event in dated_events})
             if dated_events
-            else _business_dates(roll_start, roll_end)
+            else _business_dates(
+                roll_start,
+                roll_end,
+                fund_business_days=status.startswith("provider_announced"),
+            )
         )
         table_active_dates = [day for day in all_active_dates if day in session_set]
         if not table_active_dates:
