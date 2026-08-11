@@ -30,14 +30,9 @@ Market OI is a separate measure. Each `front_three_contracts` row is Bloomberg o
 Before the first production send, copy `config\email_recipients.example.txt` to
 `config\email_recipients.txt`, replace the placeholder, and confirm the recipient list. The live recipient file is Git-ignored and must never be committed.
 
-Then double-click:
+Then double-click the only Windows launcher, `Complete_Roll_Pull.bat`. Its menu provides configuration check, official-source demo draft, live test draft, live report without Outlook, and confirmed production send. The production option requires typing `SEND` before Outlook is invoked. For command-line use, pass `check`, `demo`, `test`, `report`, or `send` to the same BAT file.
 
-- `Run_Complete_Roll_Pull.bat` - pulls current report data, builds and validates the PDF/email, and sends through Classic Outlook.
-- `Test_Complete_Roll_Pull.bat` - uses real data but opens an Outlook draft instead of sending.
-- `Demo_Complete_Roll_Pull.bat` - uses deterministic synthetic open-interest data and opens a draft.
-- `Check_Complete_Roll_Pull.bat` - validates configuration without Bloomberg or Outlook.
-
-The first click finds Python 3.11-3.14, creates a managed environment, repairs `pip` if necessary, installs pinned dependencies, and runs the report. Runtime files stay outside the project:
+The first click prefers 64-bit Python 3.12, then falls back to 3.11 or 3.13. It creates a managed environment, repairs `pip` if necessary, installs pinned dependencies, and runs the selected action. An existing 3.14 environment is automatically replaced with a supported version. Runtime files stay outside the project:
 
 ```text
 %USERPROFILE%\pyenvs\complete-roll-pull
@@ -47,7 +42,7 @@ The first click finds Python 3.11-3.14, creates a managed environment, repairs `
 
 ## Requirements
 
-- 64-bit Python 3.11, 3.12, 3.13, or 3.14
+- 64-bit Python 3.12 preferred; Python 3.11 or 3.13 supported as fallbacks
 - Bloomberg Terminal running on the same Windows machine for the front-three OI inventory
 - Bloomberg Desktop API access at `localhost:8194`
 - Classic Outlook desktop with an active mail profile for display/send modes

@@ -7,7 +7,7 @@ name = "complete-roll-pull"
 version = "2.5.0"
 description = "Public roll-calendar and holdings context with Bloomberg-powered energy open-interest reporting"
 readme = "README.md"
-requires-python = ">=3.11,<3.15"
+requires-python = ">=3.11,<3.14"
 dependencies = [
   "matplotlib==3.11.1",
   "numpy==2.4.6; python_version == '3.11'",

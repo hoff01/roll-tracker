@@ -3,14 +3,14 @@
 ## First deployment
 
 1. Copy or clone the repository to the Windows Bloomberg workstation.
-2. Confirm 64-bit Python 3.11-3.14 is installed and available through `py` or `python`.
+2. Confirm 64-bit Python 3.12 is installed and available through `py` or `python`. Python 3.11 and 3.13 are supported fallbacks; Python 3.14 is not used.
 3. Open Bloomberg Terminal and log in.
 4. Open classic Outlook desktop and confirm the intended sending account works.
 5. Copy `config\email_recipients.example.txt` to `config\email_recipients.txt`, then replace the placeholder. The live recipient file is Git-ignored.
-6. Double-click `Check_Complete_Roll_Pull.bat` and confirm the printed product order.
-7. Double-click `Demo_Complete_Roll_Pull.bat` and inspect the synthetic-OI Outlook draft. The public holdings and roll-date layer still refreshes live.
-8. Double-click `Test_Complete_Roll_Pull.bat` and inspect the real-data Outlook draft.
-9. Only after both checks are correct, use `Run_Complete_Roll_Pull.bat` for automatic sending.
+6. Double-click `Complete_Roll_Pull.bat` and choose `1` to confirm the printed product order without Bloomberg or Outlook.
+7. Run the same BAT and choose `2` to inspect the synthetic-OI Outlook draft. The public holdings and roll-date layer still refreshes live.
+8. Run the same BAT and choose `3` to inspect a live-data Outlook draft without sending, or choose `4` to build the live report without Outlook.
+9. Only after those checks are correct, choose `5` and type `SEND` for production delivery.
 
 ## Managed paths
 
@@ -27,7 +27,7 @@ Each timestamped run contains the combined PDF, HTML preview, six inline commodi
 
 ## Bloomberg unavailable
 
-The real-data launchers make one immediate attempt and three retries, ten minutes apart. Leave the command window open, start/log into Bloomberg, and the next attempt will proceed. After all attempts fail, the BAT pauses and prints the log location.
+The real-data actions in the launcher make one immediate attempt and three retries, ten minutes apart. Leave the command window open, start/log into Bloomberg, and the next attempt will proceed. After all attempts fail, the BAT pauses and prints the log location.
 
 ## Outlook unavailable
 
@@ -43,7 +43,7 @@ Outlook is not invoked when the latest common front/deferred OI is too old, prod
 
 ## Product catalog
 
-Edit `config\products.toml` to add contracts, change their common names, disable them, or switch the order used by both the PDF and Outlook body. The `report_order` list controls enablement and ordering; each key points to one `[products.<key>]` block. Run `Check_Complete_Roll_Pull.bat` after each edit. See `docs\PRODUCT_CATALOG.md` for the copyable recipe.
+Edit `config\products.toml` to add contracts, change their common names, disable them, or switch the order used by both the PDF and Outlook body. The `report_order` list controls enablement and ordering; each key points to one `[products.<key>]` block. Run `Complete_Roll_Pull.bat check` after each edit. See `docs\PRODUCT_CATALOG.md` for the copyable recipe.
 
 ## Environment repair
 
@@ -63,7 +63,7 @@ To force a clean environment manually, it is safe to remove only:
 %USERPROFILE%\pyenvs\complete-roll-pull
 ```
 
-The next BAT run recreates it. Do not delete `%USERPROFILE%\pyenvs` as a whole because other projects may use sibling environments.
+The next `Complete_Roll_Pull.bat` run recreates it with Python 3.12 when available, otherwise 3.11 or 3.13. Do not delete `%USERPROFILE%\pyenvs` as a whole because other projects may use sibling environments.
 
 ## Optional Task Scheduler command
 

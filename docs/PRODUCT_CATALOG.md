@@ -124,4 +124,4 @@ The run stops before any data or Outlook work begins when:
 - a product minimum history count exceeds its target; or
 - optional demo values are invalid.
 
-After editing the catalog, double-click `Check_Complete_Roll_Pull.bat`. It validates the file and prints the exact enabled order, configured generics, contract roots, and the OI profile without contacting the data service or Outlook. Then use `Demo_Complete_Roll_Pull.bat` to create a synthetic draft with the same commodity-page and image order.
+After editing the catalog, run `Complete_Roll_Pull.bat check`. It validates the file and prints the exact enabled order, configured generics, contract roots, and the OI profile without contacting the data service or Outlook. Then run `Complete_Roll_Pull.bat demo` to create a synthetic draft with the same commodity-page and image order.

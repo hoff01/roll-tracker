@@ -31,7 +31,7 @@ $RuntimeRoot = if ($env:COMPLETE_ROLL_PULL_RUNTIME_ROOT) {
 }
 $VersionCheck = @"
 import sys
-ok = sys.version_info[:2] in {(3, 11), (3, 12), (3, 13), (3, 14)}
+ok = sys.version_info[:2] in {(3, 11), (3, 12), (3, 13)}
 print(sys.version.split()[0])
 raise SystemExit(0 if ok else 1)
 "@
@@ -39,7 +39,7 @@ raise SystemExit(0 if ok else 1)
 function Get-CompatiblePython {
     $Candidates = @()
     if (Get-Command py -ErrorAction SilentlyContinue) {
-        foreach ($Version in @("3.14", "3.13", "3.12", "3.11")) {
+        foreach ($Version in @("3.12", "3.11", "3.13")) {
             $Candidates += [PSCustomObject]@{
                 Command = "py"
                 Prefix = @("-$Version")
@@ -108,7 +108,7 @@ function Remove-ManagedEnvironment {
 function New-ManagedEnvironment {
     $BasePython = Get-CompatiblePython
     if ($null -eq $BasePython) {
-        throw "Python 3.11, 3.12, 3.13, or 3.14 was not found. Install 64-bit Python from python.org and rerun the BAT file."
+        throw "Python 3.12, 3.11, or 3.13 was not found. Install 64-bit Python 3.12 from python.org and rerun Complete_Roll_Pull.bat."
     }
     New-Item -ItemType Directory -Path $VenvRoot -Force | Out-Null
     Write-Host "Creating $VenvPath with $($BasePython.Label) (Python $($BasePython.Version))"

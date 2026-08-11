@@ -1,2 +1,6 @@
 # Official provider snapshots are retained byte-for-byte, including CRLF endings.
 sample_output/official_pull_copy_demo/*.csv whitespace=cr-at-eol
+
+# Windows launchers should check out with native line endings.
+*.bat text eol=crlf
+*.ps1 text eol=crlf
