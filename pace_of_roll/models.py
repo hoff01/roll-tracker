@@ -12,6 +12,24 @@ from .config import ProductSettings
 METRICS = ("front_share", "deferred_share", "front_oi", "deferred_oi")
 
 
+@dataclass(frozen=True)
+class ContractOpenInterestSnapshot:
+    rank: int
+    security: str
+    contract_month: str
+    expiry: date
+    open_interest: int | None
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "rank": self.rank,
+            "security": self.security,
+            "contract_month": self.contract_month,
+            "expiry": self.expiry.isoformat(),
+            "open_interest": self.open_interest,
+        }
+
+
 @dataclass
 class ProductRollReport:
     product: ProductSettings
@@ -29,6 +47,7 @@ class ProductRollReport:
     history_candidate_count: int
     history_episode_audit: list[dict[str, Any]]
     latest: dict[str, Any]
+    front_three_contracts: tuple[ContractOpenInterestSnapshot, ...]
 
     def summary(self) -> dict[str, Any]:
         return {
@@ -57,4 +76,7 @@ class ProductRollReport:
             ),
             "history_episode_audit": self.history_episode_audit,
             "latest": self.latest,
+            "front_three_contracts": [
+                contract.as_dict() for contract in self.front_three_contracts
+            ],
         }

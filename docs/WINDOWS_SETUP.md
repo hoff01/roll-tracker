@@ -39,7 +39,7 @@ Retries stop at the availability boundary. The application never automatically c
 
 ## Stale or incomplete Bloomberg data
 
-Outlook is not invoked when the latest common front/deferred OI is too old, product dates are out of sync, any configured page image fails validation, or the run directory does not contain exactly one valid combined PDF. Validation requires all four overview pages, exact product roll-pressure coverage for every configured OI product, every ordered product page, and every fund appendix entry. The command window and log show the product/date or report asset that failed. Defaults are controlled by `max_data_age_business_days` and `max_product_date_spread_business_days` in `config\settings.toml`.
+Outlook is not invoked when the latest common front/deferred OI is too old, product dates are out of sync, any configured page image fails validation, or the run directory does not contain exactly one valid combined PDF. Validation requires the all-product front-three summary, exactly three live contract identities for every configured OI product, reconciled daily A/M totals, every ordered product page, and every fund appendix entry. The command window and log show the product/date or report asset that failed. Defaults are controlled by `max_data_age_business_days` and `max_product_date_spread_business_days` in `config\settings.toml`.
 
 ## Product catalog
 

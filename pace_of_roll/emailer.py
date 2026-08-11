@@ -318,6 +318,75 @@ def _thirty_day_product_totals_html(
     """
 
 
+def _front_three_summary_html(
+    reports: list[ProductRollReport],
+    roll_report: RollIntelligenceReport | None,
+    product_roll_pressure: list[ProductRollPressure] | None,
+) -> str:
+    if roll_report is None or not product_roll_pressure:
+        return ""
+    pressure_by_key = {row.product: row for row in product_roll_pressure}
+    ranked_tickers = {fund.ticker for fund in roll_report.top_crude_funds}
+    rows: list[str] = []
+    for report in reports:
+        item = pressure_by_key[report.product.key]
+        contracts: list[str] = []
+        for contract in item.front_three_contracts:
+            oi_label = f"{contract.open_interest:,.0f}" if contract.open_interest is not None else "unavailable"
+            contracts.append(
+                f"<strong>{html.escape(contract.contract)}</strong> | {html.escape(contract.contract_month)}<br>"
+                f"exp {html.escape(contract.contract_expiry)}<br>"
+                f"OI {oi_label} | tracked {contract.tracked_gross_lots:,.0f}<br>"
+                f"known need {contract.total_known_roll_need_next_30_days:,.0f}"
+            )
+        while len(contracts) < 3:
+            contracts.append("Contract unavailable")
+        projections = [
+            row
+            for row in roll_report.thirty_day_lot_projections
+            if row.product == item.roll_product and row.fund_ticker in ranked_tickers
+        ]
+        need = (
+            f"<strong>ALL {item.total_needed_lots_next_30_days:,.0f}</strong><br>"
+            f"A {item.announced_lots_next_30_days:,.0f} | M {item.methodology_lots_next_30_days:,.0f}<br>"
+            f"U {item.observed_unscheduled_lots_next_30_days:,.0f}"
+            if item.roll_product
+            else "No ETF roll mapping"
+        )
+        rows.append(
+            "<tr>"
+            f'<td style="padding:7px;border-bottom:1px solid #e0e5eb;font-weight:bold;">{html.escape(report.product.common_name)}<br><span style="font-weight:normal;color:#5f6978;">OI {html.escape(item.oi_as_of)}</span></td>'
+            + "".join(
+                f'<td style="padding:7px;border-bottom:1px solid #e0e5eb;">{contract}</td>'
+                for contract in contracts
+            )
+            + f'<td style="padding:7px;border-bottom:1px solid #e0e5eb;">{need}</td>'
+            + f'<td style="padding:7px;border-bottom:1px solid #e0e5eb;">{len(projections)}</td>'
+            + "</tr>"
+        )
+    linked = [row for row in product_roll_pressure if row.roll_product]
+    total_a = sum(row.announced_lots_next_30_days for row in linked)
+    total_m = sum(row.methodology_lots_next_30_days for row in linked)
+    total_u = sum(row.observed_unscheduled_lots_next_30_days for row in linked)
+    rows.append(
+        '<tr style="background:#17324d;color:#ffffff;">'
+        '<td colspan="4" style="padding:8px;font-weight:bold;">TOTAL KNOWN 30-DAY NEED</td>'
+        f'<td style="padding:8px;font-weight:bold;">ALL {total_a + total_m + total_u:,.0f}<br>A {total_a:,.0f} | M {total_m:,.0f} | U {total_u:,.0f}</td>'
+        '<td style="padding:8px;">Detailed below</td>'
+        '</tr>'
+    )
+    return f"""
+        <section style="margin:0 0 22px 0;padding:18px;border:1px solid #c9d6e3;border-radius:9px;background:#f7fbff;">
+          <h2 style="margin:0 0 5px 0;font-size:20px;line-height:1.25;color:#17324d;">Front Three Contracts and Known Roll Need</h2>
+          <p style="margin:0 0 14px 0;font-size:13px;line-height:1.4;color:#5f6978;">Open interest outstanding for the first three unexpired contracts in each configured product. Known need covers the top-{roll_report.top_crude_fund_target} fund target (current coverage {len(roll_report.top_crude_funds)}/{roll_report.top_crude_fund_target}) over the next 30 calendar days. A and M have dates; U remains on its expiry deadline because the execution day is unpublished.</p>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #d7dee8;font-size:10px;line-height:1.3;">
+            <thead><tr style="background:#e8edf3;color:#44505f;text-align:left;"><th style="padding:7px;">Product</th><th style="padding:7px;">Front</th><th style="padding:7px;">Second</th><th style="padding:7px;">Third</th><th style="padding:7px;">Known 30-Day Need</th><th style="padding:7px;">Method Paths</th></tr></thead>
+            <tbody>{''.join(rows)}</tbody>
+          </table>
+        </section>
+    """
+
+
 def build_html(
     reports: list[ProductRollReport],
     image_sources: dict[str, str],
@@ -336,23 +405,14 @@ def build_html(
     sections: list[str] = []
     for report in reports:
         source = image_sources[report.product.key]
-        history_note = ""
-        if report.product.uses_recent_roll_history:
-            history_note = (
-                '<p style="margin:0 0 10px 0;font-size:13px;line-height:1.4;color:#5f6978;">'
-                f"Due to thinness in historical swap OI data, the bands use the {report.completed_episode_count} "
-                "most recent completed monthly front/second-month rolls instead of same-month seasonality."
-                "</p>"
-            )
         sections.append(
             f"""
             <section style="margin:0 0 28px 0;padding:0;">
               <h2 style="margin:0 0 8px 0;font-size:20px;line-height:1.25;color:#172033;">
-                {html.escape(report.product.display_name)}
+                {html.escape(report.product.common_name)} Roll Inventory
               </h2>
-              {history_note}
               <img src="{html.escape(source, quote=True)}"
-                   alt="{html.escape(report.product.display_name)} pace-of-roll charts"
+                   alt="{html.escape(report.product.common_name)} roll inventory page"
                    width="1400"
                    style="display:block;width:100%;max-width:1400px;height:auto;border:1px solid #d7dee8;border-radius:8px;background:#ffffff;" />
             </section>
@@ -370,11 +430,7 @@ def build_html(
     <div style="max-width:1440px;margin:0 auto;padding:20px 12px;">
       <div style="background:#ffffff;border:1px solid #d7dee8;border-radius:10px;padding:20px;">
         <h1 style="margin:0 0 22px 0;font-size:26px;line-height:1.2;">{html.escape(title)}</h1>
-        {_five_day_lot_summary_html(roll_report)}
-        {_top_crude_funds_html(roll_report)}
-        {_product_roll_pressure_html(product_roll_pressure)}
-        {_thirty_day_product_totals_html(roll_report, product_roll_pressure)}
-        {_roll_summary_html(roll_report)}
+        {_front_three_summary_html(reports, roll_report, product_roll_pressure)}
         {''.join(sections)}
       </div>
     </div>

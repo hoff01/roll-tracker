@@ -18,6 +18,44 @@ from pace_of_roll.analytics import (
 )
 from pace_of_roll.demo import generate_demo_data
 
+
+def test_reports_capture_exact_front_three_contracts_on_one_as_of_date(
+    demo_bundle,
+):
+    _contracts, _observations, _warnings, reports = demo_bundle
+    for report in reports:
+        snapshots = report.front_three_contracts
+        assert len(snapshots) == 3
+        assert [snapshot.rank for snapshot in snapshots] == [1, 2, 3]
+        assert snapshots[0].security == report.front_security
+        assert snapshots[1].security == report.deferred_security
+        assert snapshots[0].open_interest == report.latest["front_oi"]
+        assert snapshots[1].open_interest == report.latest["deferred_oi"]
+        assert all(snapshot.open_interest is not None for snapshot in snapshots)
+        assert [snapshot.expiry for snapshot in snapshots] == sorted(
+            snapshot.expiry for snapshot in snapshots
+        )
+
+
+def test_missing_third_contract_observation_is_explicit_not_backfilled(settings):
+    contracts, observations, _warnings = generate_demo_data(settings, date(2026, 8, 3))
+    baseline = build_roll_reports(contracts, observations, settings)
+    target = baseline[0]
+    third = target.front_three_contracts[2]
+    filtered = observations.loc[
+        ~(
+            (observations["product"] == target.product.key)
+            & (observations["security"] == third.security)
+            & (observations["trade_date"].dt.date == target.as_of)
+        )
+    ].copy()
+
+    rebuilt = build_roll_reports(contracts, filtered, settings)
+    rebuilt_target = next(row for row in rebuilt if row.product.key == target.product.key)
+
+    assert rebuilt_target.front_three_contracts[2].security == third.security
+    assert rebuilt_target.front_three_contracts[2].open_interest is None
+
 def _synthetic_episode(
     *,
     front_root: str,

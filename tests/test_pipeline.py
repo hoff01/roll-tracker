@@ -38,47 +38,36 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     )
     product_count = len(settings.products)
     expected_page_count = (
-        4
+        1
         + product_count
         + (manifest["public_roll"]["build"]["configured_funds"] + 1) // 2
     )
     assert len(reader.pages) == expected_page_count
     assert all(float(page.mediabox.height) > float(page.mediabox.width) for page in reader.pages)
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
-    assert "Complete Roll Pull" in (reader.pages[0].extract_text() or "")
-    assert "TODAY + NEXT 5 TRADING DAYS" in (reader.pages[0].extract_text() or "")
-    assert "ROLL DATES IN THE NEXT 31 DAYS" in (reader.pages[0].extract_text() or "")
-    assert "Top 15 Crude-Exposed Commodity Funds" in (reader.pages[1].extract_text() or "")
-    assert "Front-Two Open Interest and Month-End Roll Pressure" in (
-        reader.pages[2].extract_text() or ""
-    )
-    assert "Daily Product Roll Lots" in (reader.pages[3].extract_text() or "")
-    assert "U BY EXPIRY" in (reader.pages[3].extract_text() or "")
-    assert "ALL-IN NEED" in (reader.pages[3].extract_text() or "")
+    first_page_text = reader.pages[0].extract_text() or ""
+    assert "Front Three Contracts and Known Roll Need" in first_page_text
+    assert "KNOWN 30-DAY NEED" in first_page_text
+    assert "TOTAL KNOWN 30-DAY NEED" in first_page_text
     assert "Fund Holdings and Roll Detail" in text
+    for retired_heading in (
+        "Top 15 Crude-Exposed Commodity Funds",
+        "Front-Two Open Interest and Month-End Roll Pressure",
+        "Daily Product Roll Lots",
+        "PERCENT COMPLETE",
+    ):
+        assert retired_heading not in text
     compact_text = "".join(text.split())
     for product in settings.products:
         assert "".join(product.common_name.split()) in compact_text
     for report in json.loads(result["manifest_path"].read_text(encoding="utf-8"))["products"]:
-        front = _contract_label(report["front_security"])
-        deferred = _contract_label(report["deferred_security"])
-        assert text.count(f"Share of combined {front} + {deferred} open interest") == 2
-        assert text.count(f"Contracts aligned to {front} expiration date") == 2
-        assert f"PERCENT COMPLETE ({deferred})" in text
-        assert f"{front}% + {deferred}% = 100%" in text
+        assert len(report["front_three_contracts"]) == 3
+        assert [row["rank"] for row in report["front_three_contracts"]] == [1, 2, 3]
+        assert all(row["security"] for row in report["front_three_contracts"])
+        assert all(row["contract_month"] for row in report["front_three_contracts"])
+        assert all(row["expiry"] for row in report["front_three_contracts"])
         product = next(product for product in settings.products if product.key == report["product"])
         expected_history_count = product.effective_history_episodes(settings.report)
-        compact_report_text = " ".join(text.split())
-        compact_report_text_lower = compact_report_text.lower()
-        if product.uses_recent_roll_history:
-            assert (
-                f"prior {expected_history_count} completed monthly front/second-month rolls"
-            ) in compact_report_text
-            assert "due to thinness in historical swap oi data" in compact_report_text_lower
-        else:
-            assert (
-                f"completed {report['history_month_pair']} rolls only"
-            ) in compact_report_text
         assert report["completed_episode_count"] == expected_history_count
         assert sum(
             record["status"] == "used" for record in report["history_episode_audit"]
@@ -99,7 +88,7 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     wrapped_text = f"\n{text}\n"
     assert "\n0 %\n" not in wrapped_text
     assert "\n100 %\n" not in wrapped_text
-    assert manifest["schema_version"] == 9
+    assert manifest["schema_version"] == 10
     assert (
         manifest["public_roll"]["summary"]["generated_at"]
         == standalone_roll_report["generated_at"]
@@ -114,6 +103,11 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     assert manifest["freshness"]["common_data_through"] == manifest["common_data_through"]
     assert manifest["asset_validation"]["passed"] is True
     assert manifest["asset_validation"]["pdf_pages"] == expected_page_count
+    page_types = [
+        page["type"] for page in manifest["asset_validation"]["pdf_page_checks"]
+    ]
+    assert page_types[0] == "front_three_roll_summary"
+    assert page_types[1 : 1 + product_count] == ["commodity_roll_detail"] * product_count
     assert len(manifest["public_roll"]["summary"]["funds"]) == manifest["public_roll"]["build"]["configured_funds"]
     assert len(manifest["public_roll"]["summary"]["next_trading_days"]) == 5
     assert len(manifest["public_roll"]["summary"]["projection_dates"]) == 6
@@ -123,8 +117,18 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     assert "daily_product_roll_totals" in manifest["public_roll"]["summary"]
     assert "top_crude_funds" in manifest["public_roll"]["summary"]
     assert "product_roll_pressure" in manifest["public_roll"]
-    assert manifest["public_roll"]["product_roll_pressure"]["schema_version"] == 2
+    assert manifest["public_roll"]["product_roll_pressure"]["schema_version"] == 3
     assert manifest["public_roll"]["product_roll_pressure"]["evidence_classes"]["U"]
+    pressure_products = manifest["public_roll"]["product_roll_pressure"]["products"]
+    assert all(len(product["front_three_contracts"]) == 3 for product in pressure_products)
+    assert all(
+        product["total_needed_lots_next_30_days"]
+        == pytest.approx(
+            product["scheduled_lots_next_30_days"]
+            + product["observed_unscheduled_lots_next_30_days"]
+        )
+        for product in pressure_products
+    )
     assert manifest["public_roll"]["bloomberg_reference_enrichment"]["status"] == "demo_skipped"
     assert "data/bloomberg_roll_reference_snapshot.json" in manifest["files"]
     assert "data/product_roll_pressure.json" in manifest["files"]

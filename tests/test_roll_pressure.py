@@ -392,3 +392,41 @@ def test_ranked_active_funds_without_projection_rows_remain_visible_as_gaps(
     assert wti.not_applicable_fund_count == wti_without.not_applicable_fund_count + 1
     assert brent.unknown_fund_count == brent_without.unknown_fund_count + 1
     assert brent.not_applicable_fund_count == brent_without.not_applicable_fund_count + 1
+    assert (
+        wti.unknown_fund_count_next_30_days
+        == wti_without.unknown_fund_count_next_30_days + 1
+    )
+    assert (
+        wti.not_applicable_fund_count_next_30_days
+        == wti_without.not_applicable_fund_count_next_30_days + 1
+    )
+    assert (
+        brent.unknown_fund_count_next_30_days
+        == brent_without.unknown_fund_count_next_30_days + 1
+    )
+    assert (
+        brent.not_applicable_fund_count_next_30_days
+        == brent_without.not_applicable_fund_count_next_30_days + 1
+    )
+
+
+def test_product_pressure_carries_three_contract_need_breakdowns(
+    offline_roll_report,
+    demo_bundle,
+):
+    _contracts, _observations, _warnings, demo_reports = demo_bundle
+    rows = build_product_roll_pressure(demo_reports, offline_roll_report)
+
+    assert len(rows) == len(demo_reports)
+    for row, report in zip(rows, demo_reports, strict=True):
+        assert len(row.front_three_contracts) == 3
+        assert [contract.rank for contract in row.front_three_contracts] == [1, 2, 3]
+        assert [contract.contract_month for contract in row.front_three_contracts] == [
+            snapshot.contract_month for snapshot in report.front_three_contracts
+        ]
+        for contract in row.front_three_contracts:
+            assert contract.total_known_roll_need_next_30_days == pytest.approx(
+                contract.announced_outflow_next_30_days
+                + contract.methodology_outflow_next_30_days
+                + contract.observed_unscheduled_outflow_next_30_days
+            )

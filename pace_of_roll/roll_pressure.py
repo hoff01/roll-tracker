@@ -50,6 +50,21 @@ class ObservedUnscheduledRollNeed:
 
 
 @dataclass(frozen=True)
+class ContractRollPosition:
+    rank: int
+    contract: str
+    contract_month: str
+    contract_expiry: str
+    open_interest: int | None
+    tracked_gross_lots: float
+    tracked_signed_lots: float
+    announced_outflow_next_30_days: float
+    methodology_outflow_next_30_days: float
+    observed_unscheduled_outflow_next_30_days: float
+    total_known_roll_need_next_30_days: float
+
+
+@dataclass(frozen=True)
 class ProductRollPressure:
     product: str
     roll_product: str
@@ -85,8 +100,11 @@ class ProductRollPressure:
     observed_unscheduled_fund_count_next_30_days: int
     observed_unscheduled_positions_next_30_days: tuple[ObservedUnscheduledRollNeed, ...]
     total_needed_lots_next_30_days: float
+    front_three_contracts: tuple[ContractRollPosition, ...]
     unknown_fund_count: int
     not_applicable_fund_count: int
+    unknown_fund_count_next_30_days: int
+    not_applicable_fund_count_next_30_days: int
     ranking_scope_fund_count: int
 
     def as_dict(self) -> dict[str, Any]:
@@ -94,7 +112,8 @@ class ProductRollPressure:
 
 
 def _contract_code(security: str) -> str:
-    return str(security or "").strip().split()[0]
+    parts = str(security or "").strip().split()
+    return parts[0] if parts else ""
 
 
 def _contract_month(security: str, *, reference_year: int) -> str:
@@ -148,12 +167,13 @@ def _unquantified_counts(
     *,
     product: str,
     through: date,
+    projections: tuple[Any, ...],
 ) -> tuple[int, int]:
     ranked_tickers = {fund.ticker for fund in roll_report.top_crude_funds}
     unknown: set[str] = set()
     not_applicable: set[str] = set()
     projected_funds: set[str] = set()
-    for projection in roll_report.month_end_lot_projections:
+    for projection in projections:
         if projection.fund_ticker not in ranked_tickers or projection.product != product:
             continue
         active_dates = [
@@ -175,7 +195,7 @@ def _unquantified_counts(
     # visible in the evidence gaps instead of letting an absent projection row
     # make the fund disappear from the product total. Direct books with dated
     # contracts remain neither unknown nor N/A; they are handled by U when an
-    # exact front-two contract expires inside the horizon.
+    # exact front-three contract expires inside the horizon.
     for fund in roll_report.funds:
         if fund.ticker not in ranked_tickers or fund.ticker in projected_funds:
             continue
@@ -253,24 +273,16 @@ def _observed_unscheduled_roll_needs(
         product = ROLL_PRODUCT_BY_REPORT_KEY.get(report.product.key, "")
         if not product:
             continue
-        front_month = report.front_contract_month or _contract_month(
-            report.front_security,
-            reference_year=as_of.year,
-        )
-        deferred_month = report.deferred_contract_month or _contract_month(
-            report.deferred_security,
-            reference_year=as_of.year,
-        )
-        if front_month:
-            expiries[(product, front_month)] = (
-                _contract_code(report.front_security),
-                report.front_expiry,
+        for contract in report.front_three_contracts:
+            contract_month = contract.contract_month or _contract_month(
+                contract.security,
+                reference_year=as_of.year,
             )
-        if deferred_month:
-            expiries[(product, deferred_month)] = (
-                _contract_code(report.deferred_security),
-                report.deferred_expiry,
-            )
+            if contract_month:
+                expiries[(product, contract_month)] = (
+                    _contract_code(contract.security),
+                    contract.expiry,
+                )
 
     ranked_tickers = {fund.ticker for fund in roll_report.top_crude_funds}
     needs: dict[str, list[ObservedUnscheduledRollNeed]] = {}
@@ -357,6 +369,47 @@ def _observed_unscheduled_roll_needs(
     }
 
 
+def _scheduled_contract_outflow(
+    roll_report: RollIntelligenceReport,
+    *,
+    product: str,
+    contract: str,
+    contract_month: str,
+    through: date,
+) -> tuple[float, float]:
+    """Return top-15 dated A/M outflow assigned to one outgoing contract."""
+
+    if not product or not contract_month:
+        return 0.0, 0.0
+    as_of = date.fromisoformat(roll_report.as_of)
+    ranked_tickers = {fund.ticker for fund in roll_report.top_crude_funds}
+    observed_code = _contract_code(contract)
+    announced = 0.0
+    methodology = 0.0
+    for projection in roll_report.thirty_day_lot_projections:
+        if projection.fund_ticker not in ranked_tickers or projection.product != product:
+            continue
+        projected_code = _contract_code(projection.from_contract)
+        if not projected_code:
+            continue
+        projected_month = _contract_month(
+            projection.from_contract,
+            reference_year=as_of.year,
+        )
+        if projected_code != observed_code and projected_month != contract_month:
+            continue
+        lots = sum(
+            abs(float(raw_lots))
+            for day_text, raw_lots in projection.lots_by_date.items()
+            if raw_lots is not None and as_of <= date.fromisoformat(day_text) <= through
+        )
+        if projection.status.startswith("provider_announced"):
+            announced += lots
+        else:
+            methodology += lots
+    return round(announced, 6), round(methodology, 6)
+
+
 def build_product_roll_pressure(
     reports: list[ProductRollReport],
     roll_report: RollIntelligenceReport,
@@ -421,6 +474,13 @@ def build_product_roll_pressure(
             roll_report,
             product=roll_product,
             through=month_end,
+            projections=roll_report.month_end_lot_projections,
+        )
+        thirty_day_unknown_count, thirty_day_not_applicable_count = _unquantified_counts(
+            roll_report,
+            product=roll_product,
+            through=next_30_end,
+            projections=roll_report.thirty_day_lot_projections,
         )
         front_oi = int(report.latest["front_oi"])
         deferred_oi = int(report.latest["deferred_oi"])
@@ -434,6 +494,52 @@ def build_product_roll_pressure(
         thirty_day_scheduled = round(thirty_day_announced + thirty_day_methodology, 6)
         thirty_day_unscheduled = round(sum(row.residual_lots for row in next_30_needs), 6)
         thirty_day_total_needed = round(thirty_day_scheduled + thirty_day_unscheduled, 6)
+        front_three_positions: list[ContractRollPosition] = []
+        for contract in report.front_three_contracts:
+            contract_code = _contract_code(contract.security)
+            contract_month = contract.contract_month or _contract_month(
+                contract.security,
+                reference_year=as_of.year,
+            )
+            tracked_gross, tracked_signed = _tracked_contract_lots(
+                roll_report,
+                product=roll_product,
+                contract_month=contract_month,
+            )
+            contract_announced, contract_methodology = _scheduled_contract_outflow(
+                roll_report,
+                product=roll_product,
+                contract=contract_code,
+                contract_month=contract_month,
+                through=next_30_end,
+            )
+            contract_unscheduled = round(
+                sum(
+                    row.residual_lots
+                    for row in next_30_needs
+                    if row.contract_month == contract_month
+                    or _contract_code(row.contract) == contract_code
+                ),
+                6,
+            )
+            front_three_positions.append(
+                ContractRollPosition(
+                    rank=contract.rank,
+                    contract=contract_code,
+                    contract_month=contract_month,
+                    contract_expiry=contract.expiry.isoformat(),
+                    open_interest=contract.open_interest,
+                    tracked_gross_lots=tracked_gross,
+                    tracked_signed_lots=tracked_signed,
+                    announced_outflow_next_30_days=contract_announced,
+                    methodology_outflow_next_30_days=contract_methodology,
+                    observed_unscheduled_outflow_next_30_days=contract_unscheduled,
+                    total_known_roll_need_next_30_days=round(
+                        contract_announced + contract_methodology + contract_unscheduled,
+                        6,
+                    ),
+                )
+            )
         result.append(
             ProductRollPressure(
                 product=report.product.key,
@@ -478,8 +584,11 @@ def build_product_roll_pressure(
                 ),
                 observed_unscheduled_positions_next_30_days=next_30_needs,
                 total_needed_lots_next_30_days=thirty_day_total_needed,
+                front_three_contracts=tuple(front_three_positions),
                 unknown_fund_count=unknown_count,
                 not_applicable_fund_count=not_applicable_count,
+                unknown_fund_count_next_30_days=thirty_day_unknown_count,
+                not_applicable_fund_count_next_30_days=thirty_day_not_applicable_count,
                 ranking_scope_fund_count=len(roll_report.top_crude_funds),
             )
         )

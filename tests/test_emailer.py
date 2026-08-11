@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from pace_of_roll import emailer
+from pace_of_roll.roll_pressure import build_product_roll_pressure
 from roll_tracking.pipeline import build as build_roll_tracking
 from roll_tracking.reporting import build_roll_intelligence
 
@@ -150,12 +151,10 @@ def test_email_html_preserves_product_order(demo_bundle):
     assert "width:100%" in body
     assert "Bloomberg" not in body
     assert "PDF is attached" not in body
-    lower_body = body.lower()
-    assert lower_body.count("due to thinness in historical swap oi data") == 2
-    assert lower_body.count("6 most recent completed monthly front/second-month rolls") == 2
+    assert body.count("roll inventory page") == len(reports)
 
 
-def test_email_places_upcoming_roll_summary_before_product_charts(tmp_path, demo_bundle):
+def test_email_places_front_three_summary_before_product_pages(tmp_path, demo_bundle):
     _contracts, _observations, _warnings, reports = demo_bundle
     roll_output = tmp_path / "roll_data"
     build_roll_tracking(
@@ -165,20 +164,23 @@ def test_email_places_upcoming_roll_summary_before_product_charts(tmp_path, demo
         output_dir=roll_output,
     )
     roll_report = build_roll_intelligence(roll_output, as_of=date(2026, 8, 3))
+    pressure = build_product_roll_pressure(reports, roll_report)
     sources = {report.product.key: f"cid:{report.product.key}" for report in reports}
-    body = emailer.build_html(reports, sources, title="Test", roll_report=roll_report)
-    five_day_position = body.index("Projected Outgoing Lots — Today + Next 5 Trading Days")
-    summary_position = body.index("Roll Dates in the Next 31 Days")
-    first_chart_position = body.index(reports[0].product.display_name)
-    assert five_day_position < summary_position
-    assert summary_position < first_chart_position
-    assert "GSG benchmark" in body
-    assert "BCI" in body
-    assert "RBOB" in body
-    assert "TBD" in body
-    assert "N/A" in body
-    assert "Projected methodology" in body
-    assert "Current Book / Day" in body
+    body = emailer.build_html(
+        reports,
+        sources,
+        title="Test",
+        roll_report=roll_report,
+        product_roll_pressure=pressure,
+    )
+    summary_position = body.index("Front Three Contracts and Known Roll Need")
+    first_page_position = body.index(f"{reports[0].product.common_name} Roll Inventory")
+    assert summary_position < first_page_position
+    assert "Front" in body
+    assert "Second" in body
+    assert "Third" in body
+    assert "TOTAL KNOWN 30-DAY NEED" in body
+    assert "top-15" in body
 
 
 def test_display_mode_never_sends(monkeypatch, tmp_path, demo_bundle):

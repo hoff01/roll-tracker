@@ -137,8 +137,8 @@ def validate_report_assets(
         reader = PdfReader(pdf_path)
     except Exception as exc:
         raise ReportAssetError(f"PDF could not be opened: {pdf_path}") from exc
-    overview_page_count = 4
-    expected_pdf_pages = overview_page_count + len(reports) + holdings_appendix_page_count(roll_report)
+    summary_page_count = 1
+    expected_pdf_pages = summary_page_count + len(reports) + holdings_appendix_page_count(roll_report)
     if len(reader.pages) != expected_pdf_pages:
         raise ReportAssetError(
             f"PDF page count mismatch: expected {expected_pdf_pages}, found {len(reader.pages)}"
@@ -146,48 +146,62 @@ def validate_report_assets(
     page_checks: list[dict[str, Any]] = []
     summary_text = reader.pages[0].extract_text() or ""
     if (
-        "Complete Roll Pull" not in summary_text
-        or "TODAY + NEXT 5 TRADING DAYS" not in summary_text
-        or "ROLL DATES IN THE NEXT 31 DAYS" not in summary_text
+        "Front Three Contracts and Known Roll Need" not in summary_text
+        or "TOTAL KNOWN 30-DAY NEED" not in summary_text
+        or "KNOWN 30-DAY NEED" not in summary_text
     ):
-        raise ReportAssetError("PDF first page does not contain the required upcoming-roll summary")
+        raise ReportAssetError("PDF first page does not contain the required front-three roll summary")
     page_checks.append(
         {
             "page": 1,
-            "type": "upcoming_roll_summary",
+            "type": "front_three_roll_summary",
             "width_points": round(float(reader.pages[0].mediabox.width), 2),
             "height_points": round(float(reader.pages[0].mediabox.height), 2),
         }
     )
-    overview_checks = (
-        (1, "Top 15 Crude-Exposed Commodity Funds", "top_crude_funds"),
-        (2, "Front-Two Open Interest and Month-End Roll Pressure", "front_two_roll_pressure"),
-        (3, "Daily Product Roll Lots", "thirty_day_product_totals"),
-    )
-    for page_index, required_text, page_type in overview_checks:
-        page = reader.pages[page_index]
-        page_text = page.extract_text() or ""
-        if required_text not in page_text:
-            raise ReportAssetError(
-                f"PDF page {page_index + 1} is missing required heading {required_text!r}"
-            )
-        page_checks.append(
-            {
-                "page": page_index + 1,
-                "type": page_type,
-                "width_points": round(float(page.mediabox.width), 2),
-                "height_points": round(float(page.mediabox.height), 2),
-            }
-        )
     pressure_products = {row.product for row in product_roll_pressure}
     if pressure_products != set(expected_keys):
         raise ReportAssetError(
             f"Product roll-pressure coverage mismatch: expected {expected_keys}, got {sorted(pressure_products)}"
         )
-    product_pages = reader.pages[overview_page_count : overview_page_count + len(reports)]
+    pressure_by_product = {row.product: row for row in product_roll_pressure}
+    for report in reports:
+        pressure_row = pressure_by_product[report.product.key]
+        if len(report.front_three_contracts) != 3 or len(pressure_row.front_three_contracts) != 3:
+            raise ReportAssetError(
+                f"{report.product.display_name}: exactly three live contract identities are required"
+            )
+        for contract in pressure_row.front_three_contracts:
+            expected_total = (
+                contract.announced_outflow_next_30_days
+                + contract.methodology_outflow_next_30_days
+                + contract.observed_unscheduled_outflow_next_30_days
+            )
+            if abs(contract.total_known_roll_need_next_30_days - expected_total) > 1e-5:
+                raise ReportAssetError(
+                    f"{report.product.display_name}: contract roll-need total is inconsistent"
+                )
+        dated_total = sum(
+            row.total_lots
+            for row in roll_report.daily_product_roll_totals
+            if row.product == pressure_row.roll_product
+        )
+        if abs(dated_total - pressure_row.scheduled_lots_next_30_days) > 1e-5:
+            raise ReportAssetError(
+                f"{report.product.display_name}: daily dated total does not match the 30-day A/M total"
+            )
+        if abs(
+            pressure_row.total_needed_lots_next_30_days
+            - pressure_row.scheduled_lots_next_30_days
+            - pressure_row.observed_unscheduled_lots_next_30_days
+        ) > 1e-5:
+            raise ReportAssetError(
+                f"{report.product.display_name}: 30-day all-in total does not equal A + M + U"
+            )
+    product_pages = reader.pages[summary_page_count : summary_page_count + len(reports)]
     for page_number, (page, report) in enumerate(
         zip(product_pages, reports, strict=True),
-        start=overview_page_count + 1,
+        start=summary_page_count + 1,
     ):
         width = float(page.mediabox.width)
         height = float(page.mediabox.height)
@@ -203,16 +217,26 @@ def validate_report_assets(
             raise ReportAssetError(
                 f"PDF page {page_number} does not contain the expected {report.product.common_name} heading"
             )
+        for required_text in (
+            "FRONT THREE CONTRACTS",
+            "KNOWN DAILY OUTFLOW",
+            "TOTAL KNOWN OUTFLOW",
+            "ROLL METHODOLOGIES",
+        ):
+            if required_text not in page_text:
+                raise ReportAssetError(
+                    f"PDF page {page_number} is missing required heading {required_text!r}"
+                )
         page_checks.append(
             {
                 "page": page_number,
-                "type": "pace_of_roll_product",
+                "type": "commodity_roll_detail",
                 "product": report.product.key,
                 "width_points": round(width, 2),
                 "height_points": round(height, 2),
             }
         )
-    appendix_pages = reader.pages[overview_page_count + len(reports) :]
+    appendix_pages = reader.pages[summary_page_count + len(reports) :]
     appendix_text = "\n".join(page.extract_text() or "" for page in appendix_pages)
     if "Fund Holdings and Roll Detail" not in appendix_text:
         raise ReportAssetError("PDF appendix heading is missing")
@@ -221,7 +245,7 @@ def validate_report_assets(
         raise ReportAssetError(f"PDF appendix is missing fund ticker(s): {', '.join(missing_funds)}")
     for offset, page in enumerate(
         appendix_pages,
-        start=overview_page_count + 1 + len(reports),
+        start=summary_page_count + 1 + len(reports),
     ):
         page_checks.append(
             {
@@ -411,7 +435,7 @@ def run_pipeline(
     roll_report = build_roll_intelligence(roll_output_dir, as_of=as_of, horizon_days=31)
     product_roll_pressure = build_product_roll_pressure(reports, roll_report)
     pressure_payload = {
-        "schema_version": 2,
+        "schema_version": 3,
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "as_of": as_of.isoformat(),
         "ranking_scope": "top_15_crude_exposed_commodity_funds_by_dated_official_usd_aum",
@@ -434,11 +458,16 @@ def run_pipeline(
         for key in (
             "observed_unscheduled_positions_to_month_end",
             "observed_unscheduled_positions_next_30_days",
+            "front_three_contracts",
         ):
             payload[key] = json.dumps(payload[key], separators=(",", ":"))
         pressure_rows.append(payload)
     with pressure_csv_path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(pressure_rows[0]) if pressure_rows else [])
+        writer = csv.DictWriter(
+            stream,
+            fieldnames=list(pressure_rows[0]) if pressure_rows else [],
+            lineterminator="\n",
+        )
         if pressure_rows:
             writer.writeheader()
             writer.writerows(pressure_rows)
@@ -488,7 +517,7 @@ def run_pipeline(
         *roll_files,
     ]
     manifest = {
-        "schema_version": 9,
+        "schema_version": 10,
         "built_at": datetime.now().astimezone().isoformat(),
         "requested_as_of": as_of.isoformat(),
         "common_data_through": common_data_through.isoformat(),
@@ -516,6 +545,15 @@ def run_pipeline(
                 "All-in needed lots equal dated provider-announced A plus published-methodology M "
                 "plus residual observed-unscheduled U. U is de-duplicated against A/M by fund, "
                 "product, and delivery month and remains on an expiry deadline rather than a guessed day."
+            ),
+            "front_three_contract_inventory": (
+                "Each configured product carries the first three unexpired dated contracts, exact expiry, "
+                "as-of open interest when returned, tracked top-15 fund lots, and contract-assigned A/M/U need."
+            ),
+            "report_structure": (
+                "Page 1 is the all-product front-three summary; one commodity page follows per configured "
+                "product with every ranked methodology path and a date-by-date A/M total line; fund holdings "
+                "remain in the final appendix."
             ),
         },
         "freshness": freshness,

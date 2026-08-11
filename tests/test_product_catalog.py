@@ -127,7 +127,7 @@ def test_catalog_addition_and_order_drive_pdf_email_and_manifest(tmp_path, setti
 
     manifest = json.loads(result["manifest_path"].read_text(encoding="utf-8"))
     expected_pages = (
-        4
+        1
         + len(products)
         + (manifest["public_roll"]["build"]["configured_funds"] + 1) // 2
     )
@@ -146,18 +146,16 @@ def test_catalog_addition_and_order_drive_pdf_email_and_manifest(tmp_path, setti
     ]
     preview = result["preview_path"].read_text(encoding="utf-8")
     positions = [
-        preview.index(f'alt="{name} pace-of-roll charts"')
+        preview.index(f'alt="{name} roll inventory page"')
         for name in ("West Texas Intermediate", "Natural Gas", "Heating Oil")
     ]
     assert positions == sorted(positions)
     assert "PDF is attached" not in preview
-    assert "Projected Outgoing Lots — Today + Next 5 Trading Days" in preview
-    assert "Top 15 Crude-Exposed Commodity Funds by Official AUM" in preview
-    assert "Front-Two OI and Month-End Roll Pressure" in preview
-    assert "Daily Product Roll Lots — Next 30 Calendar Days" in preview
-    assert "U BY EXPIRY" in preview
-    assert "ALL-IN NEED" in preview
-    assert "Roll Dates in the Next 31 Days" in preview
+    assert "Front Three Contracts and Known Roll Need" in preview
+    assert "TOTAL KNOWN 30-DAY NEED" in preview
+    assert "West Texas Intermediate Roll Inventory" in preview
+    assert "Front-Two OI and Month-End Roll Pressure" not in preview
+    assert "Projected Outgoing Lots — Today + Next 5 Trading Days" not in preview
 
 
 @pytest.mark.parametrize(

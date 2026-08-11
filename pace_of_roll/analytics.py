@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from .config import Settings
-from .models import METRICS, ProductRollReport
+from .models import ContractOpenInterestSnapshot, METRICS, ProductRollReport
 
 
 class RollAnalyticsError(RuntimeError):
@@ -745,6 +745,35 @@ def build_roll_reports(
             return int(round(value)) if field.endswith("_oi") else round(value, 4)
 
         report_as_of = pd.Timestamp(latest_row["trade_date"]).date()
+        front_three_contracts: list[ContractOpenInterestSnapshot] = []
+        for rank, contract_index in enumerate(
+            range(current_index, min(current_index + 3, len(product_contracts))),
+            start=1,
+        ):
+            contract = product_contracts.iloc[contract_index]
+            security = str(contract["security"])
+            current_observation = product_observations.loc[
+                (product_observations["security"] == security)
+                & (product_observations["trade_date"].dt.date == report_as_of),
+                "open_interest",
+            ]
+            open_interest = (
+                int(round(float(current_observation.iloc[-1])))
+                if not current_observation.empty
+                else None
+            )
+            front_three_contracts.append(
+                ContractOpenInterestSnapshot(
+                    rank=rank,
+                    security=security,
+                    contract_month=_delivery_month(
+                        contract,
+                        reference_year=selection_as_of.year,
+                    ),
+                    expiry=pd.Timestamp(contract["expiry"]).date(),
+                    open_interest=open_interest,
+                )
+            )
         latest = {
             "trade_date": report_as_of.isoformat(),
             "previous_trade_date": (
@@ -787,6 +816,7 @@ def build_roll_reports(
                 history_candidate_count=history_candidate_count,
                 history_episode_audit=history_episode_audit,
                 latest=latest,
+                front_three_contracts=tuple(front_three_contracts),
             )
         )
     return reports
