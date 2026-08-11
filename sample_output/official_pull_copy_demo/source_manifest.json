@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-08-11T11:23:37-04:00",
+  "config": [
+    {
+      "file": "config/funds.json",
+      "sha256": "bf3eaa2f08c98948365df95673961b5c70409de6c7cfa14ad7cc69b58d18ed63"
+    },
+    {
+      "file": "config/index_methodologies.json",
+      "sha256": "8ba41aef83f12df9e0ebbc207765830efb9c56a0850c79cea0bbd0523279d990"
+    },
+    {
+      "file": "config/index_weights.json",
+      "sha256": "e86309987db288dc30c257a6a1b5704b005688b52a813f4a0cfdf2a3c8ecb042"
+    }
+  ],
+  "imports": [
+    {
+      "source_file": "AIGE__2026-07-27__official_wisdomtree_factsheet_pdf.csv",
+      "source_sha256": "c0413ee2de33cb8d6bdb13d3cf726663be00094903949a9f2f69ed654632d576",
+      "imported_rows": 6,
+      "skipped_rows": 0,
+      "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-energy",
+      "provider_as_of": "2026-07-27"
+    },
+    {
+      "source_file": "AIGO__2026-07-15__official_wisdomtree_factsheet_pdf.csv",
+      "source_sha256": "f0df71120c2ddf2f37a6cdfa6a051e58348c4c565f6fe007c6211228a76690d5",
+      "imported_rows": 5,
+      "skipped_rows": 0,
+      "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-petroleum",
+      "provider_as_of": "2026-07-15"
+    },
+    {
+      "source_file": "BCD__2026-08-11__official_public_json_api_abrdn.csv",
+      "source_sha256": "4f6a4a556c2fa075743e385a1d4b45bc4950e6a1618d93a403682acaac2b6d9d",
+      "imported_rows": 7,
+      "skipped_rows": 0,
+      "source_url": "https://www.aberdeeninvestments.com/en-us/investor/funds/view-all-funds/abrdn-bloomberg-all-commodity-longer-dated-strategy-k-1-free-etf-us0032612030?tab=holdingsTab",
+      "provider_as_of": "2026-08-11"
+    },
+    {
+      "source_file": "BCI__2026-08-11__official_public_json_api_abrdn.csv",
+      "source_sha256": "4ceb26a7a111f511f1f4c3046809061df3cbf0c40a8fc802930c8698dc66c434",
+      "imported_rows": 11,
+      "skipped_rows": 0,
+      "source_url": "https://www.aberdeeninvestments.com/en-us/investor/funds/view-all-funds/abrdn-bloomberg-all-commodity-strategy-k-1-free-etf-us0032611040?tab=holdingsTab",
+      "provider_as_of": "2026-08-11"
+    },
+    {
+      "source_file": "BNO__2026-08-10__public_api.csv",
+      "source_sha256": "3a3aa68c6e9a1eda620f49dc884b2efa76da0c3f8818f46cbd63909c1ced255d",
+      "imported_rows": 1,
+      "skipped_rows": 0,
+      "source_url": "https://www.uscfinvestments.com/holdings/bno",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "BRNT__2026-06-30__official_wisdomtree_factsheet_pdf.csv",
+      "source_sha256": "1ae5a81e22f541b8a338c9c0e0105d50cf79d017b0c59e3d83fd48bf99d4c646",
+      "imported_rows": 1,
+      "skipped_rows": 0,
+      "source_url": "https://www.wisdomtree.com/nl/products/commodities/wisdomtree-brent-crude-oil",
+      "provider_as_of": "2026-06-30"
+    },
+    {
+      "source_file": "CMDY__2026-08-10__official_public_csv.csv",
+      "source_sha256": "1e6c12e1ec3d0901e47f55b5f51a539180a3db1969dda677a6c4eac7bc128ef6",
+      "imported_rows": 1,
+      "skipped_rows": 0,
+      "source_url": "https://www.ishares.com/us/products/292741/ishares-bloomberg-roll-select-commodity-strategy-etf-f_4",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "CMOD__2026-06-30__official_invesco_ucits_factsheet_pdf.csv",
+      "source_sha256": "da7d43dea300a4b38664fff68e412bfa256b4cf17c35ec286d17a622a3989b6c",
+      "imported_rows": 4,
+      "skipped_rows": 0,
+      "source_url": "https://www.invesco.com/ch/en/financial-products/etfs/invesco-bloomberg-commodity-ucits-etf.html",
+      "provider_as_of": "2026-06-30"
+    },
+    {
+      "source_file": "COMT__2026-08-10__official_public_csv.csv",
+      "source_sha256": "20c025f68fec312b4c12a0ddf1533dbb597d98ab21d7952db01117d1cab889bb",
+      "imported_rows": 8,
+      "skipped_rows": 0,
+      "source_url": "https://www.ishares.com/us/products/270319/ishares-commodity-etf",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "COM__2026-08-11__official_public_csv_direxion.csv",
+      "source_sha256": "154bea300a9d895e9714c91810413ac0252374c50d9ac586ce06d7b5373935d5",
+      "imported_rows": 3,
+      "skipped_rows": 0,
+      "source_url": "https://www.direxion.com/product/auspice-broad-commodity-strategy-etf",
+      "provider_as_of": "2026-08-11"
+    },
+    {
+      "source_file": "CRUD__2026-07-27__official_wisdomtree_factsheet_pdf.csv",
+      "source_sha256": "98dc371cccec9455cf8c3b570018e00edb032861a780e1058298ad54f92661ad",
+      "imported_rows": 3,
+      "skipped_rows": 0,
+      "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-wti-crude-oil",
+      "provider_as_of": "2026-07-27"
+    },
+    {
+      "source_file": "DBC__2026-08-10__official_public_json_api.csv",
+      "source_sha256": "1a278cc93eea28444fc4d62f912f4d99ca8c5bb3c42749ac537ebbed5b3c7d2f",
+      "imported_rows": 8,
+      "skipped_rows": 0,
+      "source_url": "https://www.invesco.com/us/en/financial-products/etfs/invesco-db-commodity-index-tracking-fund.html",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "DBE__2026-08-10__official_public_json_api.csv",
+      "source_sha256": "136653724cc358884c485335c21bb28bfda5fb4deb3d1c3ea3a1e2e76e6181a1",
+      "imported_rows": 8,
+      "skipped_rows": 0,
+      "source_url": "https://www.invesco.com/us/en/financial-products/etfs/invesco-db-energy-fund.html",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "DBO__2026-08-10__official_public_json_api.csv",
+      "source_sha256": "37d0c1cd0a6f2c9c4aa3397eb27d2d853f0b356fb554c911f10e07e1fea460fb",
+      "imported_rows": 2,
+      "skipped_rows": 0,
+      "source_url": "https://www.invesco.com/us/en/financial-products/etfs/invesco-db-oil-fund.html",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "FTGC__2026-08-10__official_public_html_first_trust.csv",
+      "source_sha256": "17843e84cf49d7fca747d6cda1257544f7b271e7eed85bc509dc6bfd4f3cf4f6",
+      "imported_rows": 7,
+      "skipped_rows": 0,
+      "source_url": "https://www.ftportfolios.com/Retail/Etf/EtfHoldings.aspx?Ticker=FTGC",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "GSG__2026-08-10__official_public_csv.csv",
+      "source_sha256": "4253cddf880b99f506f0fd42ae584240b6bef5bb1a98d5d82232db9ddfd646fb",
+      "imported_rows": 1,
+      "skipped_rows": 0,
+      "source_url": "https://www.ishares.com/us/products/239757/ishares-sp-gsci-commodityindexed-trust-fund",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "HEAT__2026-07-24__official_wisdomtree_factsheet_pdf.csv",
+      "source_sha256": "e0ad85bd02b94b94dde43159d525f53ca02fbe66c22d486e774bcaa0db82aad4",
+      "imported_rows": 1,
+      "skipped_rows": 0,
+      "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-heating-oil",
+      "provider_as_of": "2026-07-24"
+    },
+    {
+      "source_file": "KMLM__2026-08-10__official_public_csv_kraneshares.csv",
+      "source_sha256": "c81acbf31a2bbd3da82a0944f10bbc80fa857c865fdf0984f1eb6add29aebe76",
+      "imported_rows": 4,
+      "skipped_rows": 0,
+      "source_url": "https://kraneshares.com/etf/kmlm/",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "PDBC__2026-08-07__official_public_json_api.csv",
+      "source_sha256": "149184e2d72fd032f3e1e7991143d82ae4e9c3397e47d24c348e701699ce47fa",
+      "imported_rows": 8,
+      "skipped_rows": 0,
+      "source_url": "https://www.invesco.com/us/en/financial-products/etfs/invesco-optimum-yield-diversified-commodity-strategy-no-k-1-etf.html",
+      "provider_as_of": "2026-08-07"
+    },
+    {
+      "source_file": "SCO__2026-08-10__public_html.csv",
+      "source_sha256": "b9dd508e08815c9f71e1bc0e4511a4636d2e7f58c7090c707f8e7fea3fcc0961",
+      "imported_rows": 3,
+      "skipped_rows": 0,
+      "source_url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/SCO",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "SDCI__2026-08-10__public_api.csv",
+      "source_sha256": "a75824be044d39047760c51df1b1c0e62b132ab24a5f2ac2e809672c606fcaf8",
+      "imported_rows": 5,
+      "skipped_rows": 0,
+      "source_url": "https://www.uscfinvestments.com/holdings/sdci",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "UCO__2026-08-10__public_html.csv",
+      "source_sha256": "f2c6badfbdb068f086c16e83db1a5967ed141d2504d9baee60f8520d258dcf46",
+      "imported_rows": 7,
+      "skipped_rows": 0,
+      "source_url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/UCO",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "UGAS__2026-07-24__official_wisdomtree_factsheet_pdf.csv",
+      "source_sha256": "7498b73252f8775267060fecd53bbb4bb9e813f909b9a8cd1e71ec98510f0477",
+      "imported_rows": 1,
+      "skipped_rows": 0,
+      "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-gasoline",
+      "provider_as_of": "2026-07-24"
+    },
+    {
+      "source_file": "UGA__2026-08-10__public_api.csv",
+      "source_sha256": "cd356aae9a96dc75986f08d8e63d8707bbed0a27163e691ab26066d6d3501de8",
+      "imported_rows": 1,
+      "skipped_rows": 0,
+      "source_url": "https://www.uscfinvestments.com/holdings/uga",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "UNG__2026-08-10__public_api.csv",
+      "source_sha256": "322112c8dbe9a9d00233551013ca3c34252c32b06b762c4b5fd1fd06671d2343",
+      "imported_rows": 1,
+      "skipped_rows": 0,
+      "source_url": "https://www.uscfinvestments.com/holdings/ung",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "UNL__2026-08-10__public_api.csv",
+      "source_sha256": "9d727ee1eb3208d4ab6f5ee9a8922a8f2e423edc1a1866b2df8fb52c2d6a869d",
+      "imported_rows": 12,
+      "skipped_rows": 0,
+      "source_url": "https://www.uscfinvestments.com/holdings/unl",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "USCI__2026-08-10__public_api.csv",
+      "source_sha256": "0d6d83eab01329f2fdc03327d95616b616ded2c1498d69290d4df8223d8ecb25",
+      "imported_rows": 5,
+      "skipped_rows": 0,
+      "source_url": "https://www.uscfinvestments.com/holdings/usci",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "USL__2026-08-10__public_api.csv",
+      "source_sha256": "7208e0d56ff6a3de5455cdfb0316e4c629737b2fc5374610cd25eeacd7b9a438",
+      "imported_rows": 12,
+      "skipped_rows": 0,
+      "source_url": "https://www.uscfinvestments.com/holdings/usl",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "USO__2026-08-10__public_api.csv",
+      "source_sha256": "5aba7668ad5fefe7bb0fdbb617a35ad12221e57e41eb2ac5af2b288b856717f7",
+      "imported_rows": 1,
+      "skipped_rows": 0,
+      "source_url": "https://www.uscfinvestments.com/holdings/uso",
+      "provider_as_of": "2026-08-10"
+    },
+    {
+      "source_file": "USCF__2026-01-01__public_roll_schedule.csv",
+      "source_sha256": "0e922c516a7164f2081eae147eb445bf9403d1cba4962718bf6d05f22f3d492a",
+      "imported_rows": 144,
+      "skipped_rows": 0,
+      "source_url": "https://secure.alpsinc.com/MarketingAPI/api/v1/Content/uscfinvestments/uscf-rolldates-commodities-2026.csv",
+      "provider_as_of": "2026-01-01"
+    }
+  ]
+}

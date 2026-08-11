@@ -176,20 +176,20 @@ def test_current_uco_and_sco_books_project_september_monthly_and_december_sleeve
         ("SCO", "CLZ26"),
     }
     assert active[("UCO", "CLX26")].lots_by_date == {
-        "2026-09-02": pytest.approx(477.5),
-        "2026-09-03": pytest.approx(477.5),
+        "2026-09-02": 478,
+        "2026-09-03": 477,
     }
     assert active[("UCO", "CLZ26")].lots_by_date == {
-        "2026-09-02": pytest.approx(514.5),
-        "2026-09-03": pytest.approx(514.5),
+        "2026-09-02": 515,
+        "2026-09-03": 514,
     }
     assert active[("SCO", "CLX26")].lots_by_date == {
-        "2026-09-02": pytest.approx(2902.0),
-        "2026-09-03": pytest.approx(2902.0),
+        "2026-09-02": 2902,
+        "2026-09-03": 2902,
     }
     assert active[("SCO", "CLZ26")].lots_by_date == {
-        "2026-09-02": pytest.approx(3127.0),
-        "2026-09-03": pytest.approx(3127.0),
+        "2026-09-02": 3127,
+        "2026-09-03": 3127,
     }
     assert sum(
         value or 0.0

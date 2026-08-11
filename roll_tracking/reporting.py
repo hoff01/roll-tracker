@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .calendars import projected_business_days
+from .lots import allocate_nearest_lots, nearest_lot
 
 
 PRODUCT_LABELS = {
@@ -241,7 +242,7 @@ class RollIntelligenceReport:
 
     def as_dict(self) -> dict[str, Any]:
         return {
-            "schema_version": 6,
+            "schema_version": 7,
             "generated_at": self.generated_at,
             "as_of": self.as_of,
             "horizon_end": self.horizon_end,
@@ -550,7 +551,7 @@ def _attach_lot_estimates(
         if lots is None:
             result.append(mapped_window)
             continue
-        lots = abs(lots)
+        lots = abs(nearest_lot(lots))
         try:
             holdings_as_of = date.fromisoformat(str(holding.get("as_of") or ""))
             roll_start = date.fromisoformat(window.roll_start)
@@ -565,7 +566,7 @@ def _attach_lot_estimates(
             after=holdings_as_of if in_progress else None,
             fund_business_days=window.status.startswith("provider_announced"),
         )
-        per_day = lots / sessions if sessions > 0 else None
+        per_day = nearest_lot(lots / sessions) if sessions > 0 else None
         result.append(
             replace(
                 mapped_window,
@@ -775,7 +776,7 @@ def _lot_projections_for_dates(
                     lot_basis = "not_applicable_synthetic_replication"
                     note = "Synthetic exposure; direct fund and counterparty hedge lots are not disclosed."
             elif no_contract_change:
-                lots_by_date = {day.isoformat(): 0.0 for day in table_active_dates}
+                lots_by_date = {day.isoformat(): 0 for day in table_active_dates}
                 lot_basis = "zero_no_effective_contract_change"
                 note = "The published calculation window has no effective contract change."
             else:
@@ -809,7 +810,7 @@ def _lot_projections_for_dates(
                         "contract may remain unchanged."
                     )
                 elif holding is not None and _float(holding.get("contracts")) is not None:
-                    lots = abs(float(holding["contracts"]))
+                    lots = abs(nearest_lot(holding["contracts"]))
                     try:
                         holdings_as_of = date.fromisoformat(str(holding.get("as_of") or ""))
                     except ValueError:
@@ -822,18 +823,23 @@ def _lot_projections_for_dates(
                     if eligible_dates:
                         if increments:
                             remaining_step = sum(increments.get(day, 0.0) for day in eligible_dates)
-                            allocations = {
-                                day: (lots * increments.get(day, 0.0) / remaining_step)
-                                for day in eligible_dates
-                                if remaining_step > 0
-                            }
+                            allocations = allocate_nearest_lots(
+                                lots,
+                                [
+                                    (day, increments.get(day, 0.0))
+                                    for day in eligible_dates
+                                ],
+                            ) if remaining_step > 0 else {}
                             lot_basis = (
                                 "reported_remaining_book_by_remaining_published_steps"
                                 if holdings_as_of >= roll_start
                                 else "reported_outgoing_book_by_published_step"
                             )
                         else:
-                            allocations = {day: lots / len(eligible_dates) for day in eligible_dates}
+                            allocations = allocate_nearest_lots(
+                                lots,
+                                [(day, 1) for day in eligible_dates],
+                            )
                             lot_basis = "reported_remaining_book_equal_remaining_sessions"
                         lots_by_date = {
                             day.isoformat(): allocations.get(day)
@@ -1055,7 +1061,7 @@ def aggregate_daily_product_roll_totals(
         for roll_date, raw_lots in projection.lots_by_date.items():
             if raw_lots is None:
                 continue
-            lots = abs(float(raw_lots))
+            lots = abs(nearest_lot(raw_lots))
             if lots <= 0:
                 continue
             key = (roll_date, projection.product)
@@ -1075,8 +1081,8 @@ def aggregate_daily_product_roll_totals(
     rows: list[DailyProductRollTotal] = []
     product_order = {product: index for index, product in enumerate(ROLL_FOCUS_PRODUCTS)}
     for (roll_date, product), bucket in grouped.items():
-        announced_lots = round(float(bucket["announced_lots"]), 6)
-        methodology_lots = round(float(bucket["methodology_lots"]), 6)
+        announced_lots = nearest_lot(bucket["announced_lots"])
+        methodology_lots = nearest_lot(bucket["methodology_lots"])
         rows.append(
             DailyProductRollTotal(
                 roll_date=roll_date,
@@ -1087,7 +1093,7 @@ def aggregate_daily_product_roll_totals(
                 ),
                 announced_lots=announced_lots,
                 methodology_lots=methodology_lots,
-                total_lots=round(announced_lots + methodology_lots, 6),
+                total_lots=announced_lots + methodology_lots,
                 contributing_funds=tuple(sorted(bucket["funds"])),
             )
         )
@@ -1213,11 +1219,12 @@ def _fund_assets_label(value: float | None, currency: str, as_of: str) -> str:
 def _quantity_label(value: float | None, *, description: str, status: str) -> str:
     if value is None:
         return "Quantity not reported"
+    rounded_value = nearest_lot(value)
     if "SWAP" in description.upper():
-        return f"{value:,.0f} swap units"
-    if status == "observed_lookthrough_holding" or abs(value - round(value)) > 0.000001:
-        return f"{value:,.3f} contract equivalents"
-    return f"{value:,.0f} lots"
+        return f"{rounded_value:,} swap units"
+    if status == "observed_lookthrough_holding":
+        return f"{rounded_value:,} contract equivalents"
+    return f"{rounded_value:,} lots"
 
 
 def _fund_windows(
@@ -1298,7 +1305,8 @@ def _fund_detail(
             book_value = _float(row.get("exposure_value"))
             if book_value is None:
                 book_value = _float(row.get("market_value"))
-            contracts = _float(row.get("contracts"))
+            contracts_raw = _float(row.get("contracts"))
+            contracts = nearest_lot(contracts_raw) if contracts_raw is not None else None
             value_qualifier = (
                 "reported notional"
                 if holding_status in {
@@ -1688,6 +1696,7 @@ def build_roll_intelligence(
         "Daily fund holdings are shown only when a dated official file is available.",
         "Methodology dates are projected schedules, not proof of fund execution.",
         "Roll lots are indicative calculations from the latest reported outgoing-contract quantity, not provider order instructions.",
+        "All reported lot quantities are rounded to the nearest whole contract; daily allocations use largest-remainder reconciliation so their sum equals the rounded outgoing book.",
         "Thirty-day product totals are gross outgoing lots; long and inverse books are not netted.",
         "Dynamic-selection windows receive no daily lot projection until an outgoing and destination contract change is confirmed.",
         "Bloomberg's WTI multi-tenor methodology Table 1 and worked example use business days 5-9, while nearby prose says sixth-through-tenth; this report follows the explicit table and example.",

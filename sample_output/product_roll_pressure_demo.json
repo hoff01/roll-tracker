@@ -1,6 +1,6 @@
 {
-  "schema_version": 4,
-  "generated_at": "2026-08-11T11:01:33-04:00",
+  "schema_version": 5,
+  "generated_at": "2026-08-11T11:23:37-04:00",
   "as_of": "2026-08-11",
   "ranking_scope": "top_15_crude_exposed_commodity_funds_by_dated_official_usd_aum",
   "evidence_classes": {
@@ -18,20 +18,20 @@
       "front_contract_month": "2026-09",
       "front_expiry": "2026-08-20",
       "front_oi": 91121,
-      "tracked_front_gross_lots": 2793.937544,
-      "tracked_front_signed_lots": 2793.937544,
+      "tracked_front_gross_lots": 2794,
+      "tracked_front_signed_lots": 2794,
       "deferred_contract": "CLV26",
       "deferred_contract_month": "2026-10",
       "deferred_expiry": "2026-09-22",
       "deferred_oi": 321083,
-      "tracked_deferred_gross_lots": 25846.0,
-      "tracked_deferred_signed_lots": 25846.0,
+      "tracked_deferred_gross_lots": 25846,
+      "tracked_deferred_signed_lots": 25846,
       "nearby_oi": 412204,
       "front_oi_share_pct": 22.1058,
-      "announced_lots_to_month_end": 0.0,
-      "methodology_lots_to_month_end": 1884.999999,
-      "scheduled_lots_to_month_end": 1884.999999,
-      "observed_unscheduled_lots_to_month_end": 908.937544,
+      "announced_lots_to_month_end": 0,
+      "methodology_lots_to_month_end": 1885,
+      "scheduled_lots_to_month_end": 1885,
+      "observed_unscheduled_lots_to_month_end": 909,
       "observed_unscheduled_fund_count_to_month_end": 2,
       "observed_unscheduled_positions_to_month_end": [
         {
@@ -40,9 +40,9 @@
           "contract": "CLU26",
           "contract_month": "2026-09",
           "contract_expiry": "2026-08-20",
-          "observed_gross_lots": 618.0,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 618.0,
+          "observed_gross_lots": 618,
+          "scheduled_gross_lots": 0,
+          "residual_lots": 618,
           "fund_roll_status": "projected_methodology",
           "evidence_class": "observed_unscheduled_expiry_need",
           "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
@@ -53,21 +53,21 @@
           "contract": "CLU26",
           "contract_month": "2026-09",
           "contract_expiry": "2026-08-20",
-          "observed_gross_lots": 290.937544,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 290.937544,
+          "observed_gross_lots": 291,
+          "scheduled_gross_lots": 0,
+          "residual_lots": 291,
           "fund_roll_status": "observed_from_holdings",
           "evidence_class": "observed_unscheduled_expiry_need",
           "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
         }
       ],
-      "total_needed_lots_to_month_end": 2793.937543,
-      "total_lots_to_month_end": 2793.937543,
-      "total_lots_pct_front_oi": 3.0661840223439167,
-      "announced_lots_next_30_days": 23264.0,
-      "methodology_lots_next_30_days": 15352.599999,
-      "scheduled_lots_next_30_days": 38616.599999,
-      "observed_unscheduled_lots_next_30_days": 908.937544,
+      "total_needed_lots_to_month_end": 2794,
+      "total_lots_to_month_end": 2794,
+      "total_lots_pct_front_oi": 3.066252565270355,
+      "announced_lots_next_30_days": 23264,
+      "methodology_lots_next_30_days": 15353,
+      "scheduled_lots_next_30_days": 38617,
+      "observed_unscheduled_lots_next_30_days": 909,
       "observed_unscheduled_fund_count_next_30_days": 2,
       "observed_unscheduled_positions_next_30_days": [
         {
@@ -76,9 +76,9 @@
           "contract": "CLU26",
           "contract_month": "2026-09",
           "contract_expiry": "2026-08-20",
-          "observed_gross_lots": 618.0,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 618.0,
+          "observed_gross_lots": 618,
+          "scheduled_gross_lots": 0,
+          "residual_lots": 618,
           "fund_roll_status": "projected_methodology",
           "evidence_class": "observed_unscheduled_expiry_need",
           "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
@@ -89,15 +89,15 @@
           "contract": "CLU26",
           "contract_month": "2026-09",
           "contract_expiry": "2026-08-20",
-          "observed_gross_lots": 290.937544,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 290.937544,
+          "observed_gross_lots": 291,
+          "scheduled_gross_lots": 0,
+          "residual_lots": 291,
           "fund_roll_status": "observed_from_holdings",
           "evidence_class": "observed_unscheduled_expiry_need",
           "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
         }
       ],
-      "total_needed_lots_next_30_days": 39525.537543,
+      "total_needed_lots_next_30_days": 39526,
       "front_three_contracts": [
         {
           "rank": 1,
@@ -105,12 +105,12 @@
           "contract_month": "2026-09",
           "contract_expiry": "2026-08-20",
           "open_interest": 91121,
-          "tracked_gross_lots": 2793.937544,
-          "tracked_signed_lots": 2793.937544,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 1885.0,
-          "observed_unscheduled_outflow_next_30_days": 908.937544,
-          "total_known_roll_need_next_30_days": 2793.937544
+          "tracked_gross_lots": 2794,
+          "tracked_signed_lots": 2794,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 1885,
+          "observed_unscheduled_outflow_next_30_days": 909,
+          "total_known_roll_need_next_30_days": 2794
         },
         {
           "rank": 2,
@@ -118,12 +118,12 @@
           "contract_month": "2026-10",
           "contract_expiry": "2026-09-22",
           "open_interest": 321083,
-          "tracked_gross_lots": 25846.0,
-          "tracked_signed_lots": 25846.0,
-          "announced_outflow_next_30_days": 23264.0,
-          "methodology_outflow_next_30_days": 0.0,
+          "tracked_gross_lots": 25846,
+          "tracked_signed_lots": 25846,
+          "announced_outflow_next_30_days": 23264,
+          "methodology_outflow_next_30_days": 0,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 23264.0
+          "total_known_roll_need_next_30_days": 23264
         },
         {
           "rank": 3,
@@ -131,12 +131,12 @@
           "contract_month": "2026-11",
           "contract_expiry": "2026-10-20",
           "open_interest": 274715,
-          "tracked_gross_lots": 10699.881094,
-          "tracked_signed_lots": 109.88109400000008,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 6442.0,
+          "tracked_gross_lots": 10700,
+          "tracked_signed_lots": 110,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 6442,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 6442.0
+          "total_known_roll_need_next_30_days": 6442
         }
       ],
       "fund_roll_details": [
@@ -148,17 +148,17 @@
           "holdings_status": "observed_lookthrough_holding",
           "roll_status": "observed_from_holdings",
           "holding_lines": [
-            "CLU26: 290.938 contract equivalents (0.91%)",
-            "CLX26: 452.881 contract equivalents (1.37%)"
+            "CLU26: 291 contract equivalents (0.91%)",
+            "CLX26: 453 contract equivalents (1.37%)"
           ],
           "roll_lines": [
             "By 2026-08-20 | CLU26 | 291 lots; day not published",
             "Dynamic roll; timing and destination observed from successive official holdings"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
-          "observed_unscheduled_lots_next_30_days": 290.937544,
-          "total_known_lots_next_30_days": 290.937544,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
+          "observed_unscheduled_lots_next_30_days": 291,
+          "total_known_lots_next_30_days": 291,
           "known_lots_label": "291\nby expiry 291"
         },
         {
@@ -174,10 +174,10 @@
           "roll_lines": [
             "No unrestricted automatic schedule"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "N/A\ndirect lots"
         },
         {
@@ -195,10 +195,10 @@
             "Aug 11-14, 2026 | CLU26 > CLX26 | methodology 1,885 lots",
             "Sep 9, 2026 | CLX26 > CLX26 | no contract change"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 1885.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 1885,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 1885.0,
+          "total_known_lots_next_30_days": 1885,
           "known_lots_label": "1,885\nmethod 1,885"
         },
         {
@@ -214,10 +214,10 @@
           "roll_lines": [
             "Dynamic roll; timing and destination observed from successive official holdings"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -233,10 +233,10 @@
           "roll_lines": [
             "Sep 1-8, 2026 | CLV26 > CLX26 | announced 23,264 lots"
           ],
-          "announced_lots_next_30_days": 23264.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 23264,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 23264.0,
+          "total_known_lots_next_30_days": 23264,
           "known_lots_label": "23,264\nannounced 23,264"
         },
         {
@@ -254,10 +254,10 @@
             "Sep 2-9, 2026 | CLX26 > destination TBD | lots not quantified",
             "By 2026-08-20 | CLU26 | 618 lots; day not published"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
-          "observed_unscheduled_lots_next_30_days": 618.0,
-          "total_known_lots_next_30_days": 618.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
+          "observed_unscheduled_lots_next_30_days": 618,
+          "total_known_lots_next_30_days": 618,
           "known_lots_label": "618\nby expiry 618"
         },
         {
@@ -275,10 +275,10 @@
             "Aug 11-13, 2026 | CLU27 > destination TBD | lots not quantified",
             "Sep 8-9, 2026 | CLU27 > destination TBD | lots not quantified"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -295,10 +295,10 @@
             "Aug 11-13, 2026 | CLU26 > CLV26 | direct lots N/A",
             "Sep 8-9, 2026 | CLV26 > CLX26 | direct lots N/A"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "N/A\ndirect lots"
         },
         {
@@ -318,10 +318,10 @@
             "Sep 2-3, 2026 | CLX26 > CLZ26 | methodology 5,295 lots",
             "Sep 2-3, 2026 | CLZ26 > CLZ27 | methodology 5,706 lots"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 11001.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 11001,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 11001.0,
+          "total_known_lots_next_30_days": 11001,
           "known_lots_label": "11,001\nmethod 11,001"
         },
         {
@@ -337,10 +337,10 @@
           "roll_lines": [
             "No unrestricted automatic schedule"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -361,10 +361,10 @@
             "Sep 2-3, 2026 | CLX26 > CLZ26 | methodology 1,147 lots",
             "Sep 2-3, 2026 | CLZ26 > CLZ27 | methodology 1,236 lots"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 2383.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 2383,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 2383.0,
+          "total_known_lots_next_30_days": 2383,
           "known_lots_label": "2,383\nmethod 2,383"
         },
         {
@@ -380,10 +380,10 @@
           "roll_lines": [
             "No unrestricted automatic schedule"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -400,10 +400,10 @@
             "Aug 11-14, 2026 | CLF27 > CLF27 | no contract change",
             "Sep 9, 2026 | CLF27 > CLH27 | methodology 84 lots"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 83.6,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 84,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 83.6,
+          "total_known_lots_next_30_days": 84,
           "known_lots_label": "84\nmethod 84"
         }
       ],
@@ -422,20 +422,20 @@
       "front_contract_month": "2026-10",
       "front_expiry": "2026-08-31",
       "front_oi": 152039,
-      "tracked_front_gross_lots": 8176.112241,
-      "tracked_front_signed_lots": 8176.112241,
+      "tracked_front_gross_lots": 8176,
+      "tracked_front_signed_lots": 8176,
       "deferred_contract": "COX26",
       "deferred_contract_month": "2026-11",
       "deferred_expiry": "2026-09-30",
       "deferred_oi": 298286,
-      "tracked_deferred_gross_lots": 10324.983122,
-      "tracked_deferred_signed_lots": 10324.983122,
+      "tracked_deferred_gross_lots": 10325,
+      "tracked_deferred_signed_lots": 10325,
       "nearby_oi": 450325,
       "front_oi_share_pct": 33.7621,
-      "announced_lots_to_month_end": 7231.0,
-      "methodology_lots_to_month_end": 294.999999,
-      "scheduled_lots_to_month_end": 7525.999999,
-      "observed_unscheduled_lots_to_month_end": 945.112241,
+      "announced_lots_to_month_end": 7231,
+      "methodology_lots_to_month_end": 295,
+      "scheduled_lots_to_month_end": 7526,
+      "observed_unscheduled_lots_to_month_end": 945,
       "observed_unscheduled_fund_count_to_month_end": 2,
       "observed_unscheduled_positions_to_month_end": [
         {
@@ -444,9 +444,9 @@
           "contract": "COV26",
           "contract_month": "2026-10",
           "contract_expiry": "2026-08-28",
-          "observed_gross_lots": 671.0,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 671.0,
+          "observed_gross_lots": 671,
+          "scheduled_gross_lots": 0,
+          "residual_lots": 671,
           "fund_roll_status": "projected_methodology",
           "evidence_class": "observed_unscheduled_expiry_need",
           "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
@@ -457,21 +457,21 @@
           "contract": "COV26",
           "contract_month": "2026-10",
           "contract_expiry": "2026-08-28",
-          "observed_gross_lots": 274.112241,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 274.112241,
+          "observed_gross_lots": 274,
+          "scheduled_gross_lots": 0,
+          "residual_lots": 274,
           "fund_roll_status": "observed_from_holdings",
           "evidence_class": "observed_unscheduled_expiry_need",
           "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
         }
       ],
-      "total_needed_lots_to_month_end": 8471.11224,
-      "total_lots_to_month_end": 8471.11224,
-      "total_lots_pct_front_oi": 5.571670584521077,
-      "announced_lots_next_30_days": 7231.0,
-      "methodology_lots_next_30_days": 1032.799999,
-      "scheduled_lots_next_30_days": 8263.799999,
-      "observed_unscheduled_lots_next_30_days": 945.112241,
+      "total_needed_lots_to_month_end": 8471,
+      "total_lots_to_month_end": 8471,
+      "total_lots_pct_front_oi": 5.571596761357283,
+      "announced_lots_next_30_days": 7231,
+      "methodology_lots_next_30_days": 1033,
+      "scheduled_lots_next_30_days": 8264,
+      "observed_unscheduled_lots_next_30_days": 945,
       "observed_unscheduled_fund_count_next_30_days": 2,
       "observed_unscheduled_positions_next_30_days": [
         {
@@ -480,9 +480,9 @@
           "contract": "COV26",
           "contract_month": "2026-10",
           "contract_expiry": "2026-08-28",
-          "observed_gross_lots": 671.0,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 671.0,
+          "observed_gross_lots": 671,
+          "scheduled_gross_lots": 0,
+          "residual_lots": 671,
           "fund_roll_status": "projected_methodology",
           "evidence_class": "observed_unscheduled_expiry_need",
           "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
@@ -493,15 +493,15 @@
           "contract": "COV26",
           "contract_month": "2026-10",
           "contract_expiry": "2026-08-28",
-          "observed_gross_lots": 274.112241,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 274.112241,
+          "observed_gross_lots": 274,
+          "scheduled_gross_lots": 0,
+          "residual_lots": 274,
           "fund_roll_status": "observed_from_holdings",
           "evidence_class": "observed_unscheduled_expiry_need",
           "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
         }
       ],
-      "total_needed_lots_next_30_days": 9208.91224,
+      "total_needed_lots_next_30_days": 9209,
       "front_three_contracts": [
         {
           "rank": 1,
@@ -509,12 +509,12 @@
           "contract_month": "2026-10",
           "contract_expiry": "2026-08-31",
           "open_interest": 152039,
-          "tracked_gross_lots": 8176.112241,
-          "tracked_signed_lots": 8176.112241,
-          "announced_outflow_next_30_days": 7231.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 945.112241,
-          "total_known_roll_need_next_30_days": 8176.112241
+          "tracked_gross_lots": 8176,
+          "tracked_signed_lots": 8176,
+          "announced_outflow_next_30_days": 7231,
+          "methodology_outflow_next_30_days": 0,
+          "observed_unscheduled_outflow_next_30_days": 945,
+          "total_known_roll_need_next_30_days": 8176
         },
         {
           "rank": 2,
@@ -522,12 +522,12 @@
           "contract_month": "2026-11",
           "contract_expiry": "2026-09-30",
           "open_interest": 298286,
-          "tracked_gross_lots": 10324.983122,
-          "tracked_signed_lots": 10324.983122,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 737.8,
+          "tracked_gross_lots": 10325,
+          "tracked_signed_lots": 10325,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 738,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 737.8
+          "total_known_roll_need_next_30_days": 738
         },
         {
           "rank": 3,
@@ -535,12 +535,12 @@
           "contract_month": "2026-12",
           "contract_expiry": "2026-10-30",
           "open_interest": 200453,
-          "tracked_gross_lots": 0.0,
-          "tracked_signed_lots": 0.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
+          "tracked_gross_lots": 0,
+          "tracked_signed_lots": 0,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 0,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
+          "total_known_roll_need_next_30_days": 0
         }
       ],
       "fund_roll_details": [
@@ -552,17 +552,17 @@
           "holdings_status": "observed_lookthrough_holding",
           "roll_status": "observed_from_holdings",
           "holding_lines": [
-            "COV26: 274.112 contract equivalents (0.91%)",
-            "COX26: 420.983 contract equivalents (1.37%)"
+            "COV26: 274 contract equivalents (0.91%)",
+            "COX26: 421 contract equivalents (1.37%)"
           ],
           "roll_lines": [
             "By 2026-08-28 | COV26 | 274 lots; day not published",
             "Dynamic roll; timing and destination observed from successive official holdings"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
-          "observed_unscheduled_lots_next_30_days": 274.112241,
-          "total_known_lots_next_30_days": 274.112241,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
+          "observed_unscheduled_lots_next_30_days": 274,
+          "total_known_lots_next_30_days": 274,
           "known_lots_label": "274\nby expiry 274"
         },
         {
@@ -578,10 +578,10 @@
           "roll_lines": [
             "No unrestricted automatic schedule"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "N/A\ndirect lots"
         },
         {
@@ -598,10 +598,10 @@
             "Sep 9, 2026 | LCOX26 > LCOF27 | methodology 738 lots",
             "Aug 11-14, 2026 | LCOX26 > LCOX26 | no contract change"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 737.8,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 738,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 737.8,
+          "total_known_lots_next_30_days": 738,
           "known_lots_label": "738\nmethod 738"
         },
         {
@@ -617,10 +617,10 @@
           "roll_lines": [
             "Dynamic roll; timing and destination observed from successive official holdings"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -638,10 +638,10 @@
             "Sep 2-9, 2026 | COX26 > destination TBD | lots not quantified",
             "By 2026-08-28 | COV26 | 671 lots; day not published"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
-          "observed_unscheduled_lots_next_30_days": 671.0,
-          "total_known_lots_next_30_days": 671.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
+          "observed_unscheduled_lots_next_30_days": 671,
+          "total_known_lots_next_30_days": 671,
           "known_lots_label": "671\nby expiry 671"
         },
         {
@@ -659,10 +659,10 @@
             "Aug 11-13, 2026 | CON27 > destination TBD | lots not quantified",
             "Sep 8-9, 2026 | CON27 > destination TBD | lots not quantified"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -679,10 +679,10 @@
             "Aug 11-13, 2026 | LCOV26 > LCOX26 | direct lots N/A",
             "Sep 8-9, 2026 | LCOX26 > LCOZ26 | direct lots N/A"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "N/A\ndirect lots"
         },
         {
@@ -698,10 +698,10 @@
           "roll_lines": [
             "Aug 14-19, 2026 | COV26 > COX26 | announced 7,231 lots"
           ],
-          "announced_lots_next_30_days": 7231.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 7231,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 7231.0,
+          "total_known_lots_next_30_days": 7231,
           "known_lots_label": "7,231\nannounced 7,231"
         },
         {
@@ -717,10 +717,10 @@
           "roll_lines": [
             "No unrestricted automatic schedule"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -736,10 +736,10 @@
           "roll_lines": [
             "No unrestricted automatic schedule"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -757,10 +757,10 @@
             "Aug 11-14, 2026 | LCOF27 > LCOH27 | methodology 295 lots",
             "Sep 9, 2026 | LCOH27 > LCOH27 | no contract change"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 295.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 295,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 295.0,
+          "total_known_lots_next_30_days": 295,
           "known_lots_label": "295\nmethod 295"
         }
       ],
@@ -779,32 +779,32 @@
       "front_contract_month": "2026-09",
       "front_expiry": "2026-08-31",
       "front_oi": 45621,
-      "tracked_front_gross_lots": 404.0,
-      "tracked_front_signed_lots": 404.0,
+      "tracked_front_gross_lots": 404,
+      "tracked_front_signed_lots": 404,
       "deferred_contract": "HOV26",
       "deferred_contract_month": "2026-10",
       "deferred_expiry": "2026-09-30",
       "deferred_oi": 95195,
-      "tracked_deferred_gross_lots": 799.0,
-      "tracked_deferred_signed_lots": 799.0,
+      "tracked_deferred_gross_lots": 799,
+      "tracked_deferred_signed_lots": 799,
       "nearby_oi": 140816,
       "front_oi_share_pct": 32.3976,
-      "announced_lots_to_month_end": 0.0,
-      "methodology_lots_to_month_end": 404.000001,
-      "scheduled_lots_to_month_end": 404.000001,
+      "announced_lots_to_month_end": 0,
+      "methodology_lots_to_month_end": 404,
+      "scheduled_lots_to_month_end": 404,
       "observed_unscheduled_lots_to_month_end": 0,
       "observed_unscheduled_fund_count_to_month_end": 0,
       "observed_unscheduled_positions_to_month_end": [],
-      "total_needed_lots_to_month_end": 404.000001,
-      "total_lots_to_month_end": 404.000001,
-      "total_lots_pct_front_oi": 0.8855570921286249,
-      "announced_lots_next_30_days": 0.0,
-      "methodology_lots_next_30_days": 422.000001,
-      "scheduled_lots_next_30_days": 422.000001,
+      "total_needed_lots_to_month_end": 404,
+      "total_lots_to_month_end": 404,
+      "total_lots_pct_front_oi": 0.8855570899366519,
+      "announced_lots_next_30_days": 0,
+      "methodology_lots_next_30_days": 422,
+      "scheduled_lots_next_30_days": 422,
       "observed_unscheduled_lots_next_30_days": 0,
       "observed_unscheduled_fund_count_next_30_days": 0,
       "observed_unscheduled_positions_next_30_days": [],
-      "total_needed_lots_next_30_days": 422.000001,
+      "total_needed_lots_next_30_days": 422,
       "front_three_contracts": [
         {
           "rank": 1,
@@ -812,12 +812,12 @@
           "contract_month": "2026-09",
           "contract_expiry": "2026-08-31",
           "open_interest": 45621,
-          "tracked_gross_lots": 404.0,
-          "tracked_signed_lots": 404.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 404.0,
+          "tracked_gross_lots": 404,
+          "tracked_signed_lots": 404,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 404,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 404.0
+          "total_known_roll_need_next_30_days": 404
         },
         {
           "rank": 2,
@@ -825,12 +825,12 @@
           "contract_month": "2026-10",
           "contract_expiry": "2026-09-30",
           "open_interest": 95195,
-          "tracked_gross_lots": 799.0,
-          "tracked_signed_lots": 799.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
+          "tracked_gross_lots": 799,
+          "tracked_signed_lots": 799,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 0,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
+          "total_known_roll_need_next_30_days": 0
         },
         {
           "rank": 3,
@@ -838,12 +838,12 @@
           "contract_month": "2026-11",
           "contract_expiry": "2026-10-30",
           "open_interest": 72744,
-          "tracked_gross_lots": 269.0,
-          "tracked_signed_lots": 269.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
+          "tracked_gross_lots": 269,
+          "tracked_signed_lots": 269,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 0,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
+          "total_known_roll_need_next_30_days": 0
         }
       ],
       "fund_roll_details": [
@@ -855,15 +855,15 @@
           "holdings_status": "observed_lookthrough_holding",
           "roll_status": "observed_from_holdings",
           "holding_lines": [
-            "HOM27: 170.707 contract equivalents (0.88%)"
+            "HOM27: 171 contract equivalents (0.88%)"
           ],
           "roll_lines": [
             "Dynamic roll; timing and destination observed from successive official holdings"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -881,10 +881,10 @@
             "Aug 11-14, 2026 | HOU26 > HOX26 | methodology 404 lots",
             "Sep 9, 2026 | HOX26 > HOX26 | no contract change"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 404.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 404,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 404.0,
+          "total_known_lots_next_30_days": 404,
           "known_lots_label": "404\nmethod 404"
         },
         {
@@ -900,10 +900,10 @@
           "roll_lines": [
             "Dynamic roll; timing and destination observed from successive official holdings"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -919,10 +919,10 @@
           "roll_lines": [
             "Sep 2-9, 2026 | HOM27 > destination TBD | lots not quantified"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -939,10 +939,10 @@
             "Aug 11-13, 2026 | HOZ26 > destination TBD | lots not quantified",
             "Sep 8-9, 2026 | HOZ26 > destination TBD | lots not quantified"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -959,10 +959,10 @@
             "Aug 11-13, 2026 | HOU26 > HOV26 | direct lots N/A",
             "Sep 8-9, 2026 | HOV26 > HOX26 | direct lots N/A"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "N/A\ndirect lots"
         },
         {
@@ -978,10 +978,10 @@
           "roll_lines": [
             "No unrestricted automatic schedule"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -998,10 +998,10 @@
             "Aug 11-14, 2026 | HOF27 > HOF27 | no contract change",
             "Sep 9, 2026 | HOF27 > HOH27 | methodology 18 lots"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 18.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 18,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 18.0,
+          "total_known_lots_next_30_days": 18,
           "known_lots_label": "18\nmethod 18"
         }
       ],
@@ -1020,32 +1020,32 @@
       "front_contract_month": "2026-08",
       "front_expiry": "2026-08-12",
       "front_oi": 2929,
-      "tracked_front_gross_lots": 0.0,
-      "tracked_front_signed_lots": 0.0,
+      "tracked_front_gross_lots": 0,
+      "tracked_front_signed_lots": 0,
       "deferred_contract": "QSU26",
       "deferred_contract_month": "2026-09",
       "deferred_expiry": "2026-09-10",
       "deferred_oi": 68425,
-      "tracked_deferred_gross_lots": 1905.0,
-      "tracked_deferred_signed_lots": 1905.0,
+      "tracked_deferred_gross_lots": 1905,
+      "tracked_deferred_signed_lots": 1905,
       "nearby_oi": 71354,
       "front_oi_share_pct": 4.1049,
-      "announced_lots_to_month_end": 0.0,
-      "methodology_lots_to_month_end": 767.000001,
-      "scheduled_lots_to_month_end": 767.000001,
+      "announced_lots_to_month_end": 0,
+      "methodology_lots_to_month_end": 767,
+      "scheduled_lots_to_month_end": 767,
       "observed_unscheduled_lots_to_month_end": 0,
       "observed_unscheduled_fund_count_to_month_end": 0,
       "observed_unscheduled_positions_to_month_end": [],
-      "total_needed_lots_to_month_end": 767.000001,
-      "total_lots_to_month_end": 767.000001,
-      "total_lots_pct_front_oi": 26.186411778764086,
-      "announced_lots_next_30_days": 0.0,
-      "methodology_lots_next_30_days": 801.000001,
-      "scheduled_lots_next_30_days": 801.000001,
+      "total_needed_lots_to_month_end": 767,
+      "total_lots_to_month_end": 767,
+      "total_lots_pct_front_oi": 26.18641174462274,
+      "announced_lots_next_30_days": 0,
+      "methodology_lots_next_30_days": 801,
+      "scheduled_lots_next_30_days": 801,
       "observed_unscheduled_lots_next_30_days": 0,
       "observed_unscheduled_fund_count_next_30_days": 0,
       "observed_unscheduled_positions_next_30_days": [],
-      "total_needed_lots_next_30_days": 801.000001,
+      "total_needed_lots_next_30_days": 801,
       "front_three_contracts": [
         {
           "rank": 1,
@@ -1053,12 +1053,12 @@
           "contract_month": "2026-08",
           "contract_expiry": "2026-08-12",
           "open_interest": 2929,
-          "tracked_gross_lots": 0.0,
-          "tracked_signed_lots": 0.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
+          "tracked_gross_lots": 0,
+          "tracked_signed_lots": 0,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 0,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
+          "total_known_roll_need_next_30_days": 0
         },
         {
           "rank": 2,
@@ -1066,12 +1066,12 @@
           "contract_month": "2026-09",
           "contract_expiry": "2026-09-10",
           "open_interest": 68425,
-          "tracked_gross_lots": 1905.0,
-          "tracked_signed_lots": 1905.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 767.0,
+          "tracked_gross_lots": 1905,
+          "tracked_signed_lots": 1905,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 767,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 767.0
+          "total_known_roll_need_next_30_days": 767
         },
         {
           "rank": 3,
@@ -1079,12 +1079,12 @@
           "contract_month": "2026-10",
           "contract_expiry": "2026-10-12",
           "open_interest": 78202,
-          "tracked_gross_lots": 0.0,
-          "tracked_signed_lots": 0.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
+          "tracked_gross_lots": 0,
+          "tracked_signed_lots": 0,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 0,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
+          "total_known_roll_need_next_30_days": 0
         }
       ],
       "fund_roll_details": [
@@ -1096,15 +1096,15 @@
           "holdings_status": "observed_lookthrough_holding",
           "roll_status": "observed_from_holdings",
           "holding_lines": [
-            "QSZ26: 377.167 contract equivalents (1.51%)"
+            "QSZ26: 377 contract equivalents (1.51%)"
           ],
           "roll_lines": [
             "Dynamic roll; timing and destination observed from successive official holdings"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1122,10 +1122,10 @@
             "Aug 11-14, 2026 | LGOU26 > LGOX26 | methodology 767 lots",
             "Sep 9, 2026 | LGOX26 > LGOX26 | no contract change"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 767.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 767,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 767.0,
+          "total_known_lots_next_30_days": 767,
           "known_lots_label": "767\nmethod 767"
         },
         {
@@ -1141,10 +1141,10 @@
           "roll_lines": [
             "Dynamic roll; timing and destination observed from successive official holdings"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1160,10 +1160,10 @@
           "roll_lines": [
             "Sep 2-9, 2026 | QSZ26 > destination TBD | lots not quantified"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1180,10 +1180,10 @@
             "Aug 11-13, 2026 | QSZ26 > destination TBD | lots not quantified",
             "Sep 8-9, 2026 | QSZ26 > destination TBD | lots not quantified"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1200,10 +1200,10 @@
             "Aug 11-13, 2026 | LGOU26 > LGOV26 | direct lots N/A",
             "Sep 8-9, 2026 | LGOV26 > LGOX26 | direct lots N/A"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "N/A\ndirect lots"
         },
         {
@@ -1219,10 +1219,10 @@
           "roll_lines": [
             "No unrestricted automatic schedule"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1239,10 +1239,10 @@
             "Aug 11-14, 2026 | LGOF27 > LGOF27 | no contract change",
             "Sep 9, 2026 | LGOF27 > LGOH27 | methodology 34 lots"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 34.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 34,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 34.0,
+          "total_known_lots_next_30_days": 34,
           "known_lots_label": "34\nmethod 34"
         }
       ],
@@ -1261,32 +1261,32 @@
       "front_contract_month": "2026-09",
       "front_expiry": "2026-08-31",
       "front_oi": 50106,
-      "tracked_front_gross_lots": 474.0,
-      "tracked_front_signed_lots": 474.0,
+      "tracked_front_gross_lots": 474,
+      "tracked_front_signed_lots": 474,
       "deferred_contract": "XBV26",
       "deferred_contract_month": "2026-10",
       "deferred_expiry": "2026-09-30",
       "deferred_oi": 104124,
-      "tracked_deferred_gross_lots": 2196.0,
-      "tracked_deferred_signed_lots": 2196.0,
+      "tracked_deferred_gross_lots": 2196,
+      "tracked_deferred_signed_lots": 2196,
       "nearby_oi": 154230,
       "front_oi_share_pct": 32.4878,
-      "announced_lots_to_month_end": 0.0,
-      "methodology_lots_to_month_end": 474.0,
-      "scheduled_lots_to_month_end": 474.0,
+      "announced_lots_to_month_end": 0,
+      "methodology_lots_to_month_end": 474,
+      "scheduled_lots_to_month_end": 474,
       "observed_unscheduled_lots_to_month_end": 0,
       "observed_unscheduled_fund_count_to_month_end": 0,
       "observed_unscheduled_positions_to_month_end": [],
-      "total_needed_lots_to_month_end": 474.0,
-      "total_lots_to_month_end": 474.0,
+      "total_needed_lots_to_month_end": 474,
+      "total_lots_to_month_end": 474,
       "total_lots_pct_front_oi": 0.9459944916776434,
-      "announced_lots_next_30_days": 0.0,
-      "methodology_lots_next_30_days": 495.0,
-      "scheduled_lots_next_30_days": 495.0,
+      "announced_lots_next_30_days": 0,
+      "methodology_lots_next_30_days": 495,
+      "scheduled_lots_next_30_days": 495,
       "observed_unscheduled_lots_next_30_days": 0,
       "observed_unscheduled_fund_count_next_30_days": 0,
       "observed_unscheduled_positions_next_30_days": [],
-      "total_needed_lots_next_30_days": 495.0,
+      "total_needed_lots_next_30_days": 495,
       "front_three_contracts": [
         {
           "rank": 1,
@@ -1294,12 +1294,12 @@
           "contract_month": "2026-09",
           "contract_expiry": "2026-08-31",
           "open_interest": 50106,
-          "tracked_gross_lots": 474.0,
-          "tracked_signed_lots": 474.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 474.0,
+          "tracked_gross_lots": 474,
+          "tracked_signed_lots": 474,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 474,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 474.0
+          "total_known_roll_need_next_30_days": 474
         },
         {
           "rank": 2,
@@ -1307,12 +1307,12 @@
           "contract_month": "2026-10",
           "contract_expiry": "2026-09-30",
           "open_interest": 104124,
-          "tracked_gross_lots": 2196.0,
-          "tracked_signed_lots": 2196.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
+          "tracked_gross_lots": 2196,
+          "tracked_signed_lots": 2196,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 0,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
+          "total_known_roll_need_next_30_days": 0
         },
         {
           "rank": 3,
@@ -1320,12 +1320,12 @@
           "contract_month": "2026-11",
           "contract_expiry": "2026-10-30",
           "open_interest": 71119,
-          "tracked_gross_lots": 316.0,
-          "tracked_signed_lots": 316.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
+          "tracked_gross_lots": 316,
+          "tracked_signed_lots": 316,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 0,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
+          "total_known_roll_need_next_30_days": 0
         }
       ],
       "fund_roll_details": [
@@ -1337,15 +1337,15 @@
           "holdings_status": "observed_lookthrough_holding",
           "roll_status": "observed_from_holdings",
           "holding_lines": [
-            "XBZ26: 187.883 contract equivalents (0.78%)"
+            "XBZ26: 188 contract equivalents (0.78%)"
           ],
           "roll_lines": [
             "Dynamic roll; timing and destination observed from successive official holdings"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1363,10 +1363,10 @@
             "Aug 11-14, 2026 | RBU26 > RBX26 | methodology 474 lots",
             "Sep 9, 2026 | RBX26 > RBX26 | no contract change"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 474.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 474,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 474.0,
+          "total_known_lots_next_30_days": 474,
           "known_lots_label": "474\nmethod 474"
         },
         {
@@ -1382,10 +1382,10 @@
           "roll_lines": [
             "Dynamic roll; timing and destination observed from successive official holdings"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1401,10 +1401,10 @@
           "roll_lines": [
             "Sep 2-9, 2026 | XBZ26 > destination TBD | lots not quantified"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1421,10 +1421,10 @@
             "Aug 11-13, 2026 | XBV26 > destination TBD | lots not quantified",
             "Sep 8-9, 2026 | XBV26 > destination TBD | lots not quantified"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1441,10 +1441,10 @@
             "Aug 11-13, 2026 | RBU26 > RBV26 | direct lots N/A",
             "Sep 8-9, 2026 | RBV26 > RBX26 | direct lots N/A"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "N/A\ndirect lots"
         },
         {
@@ -1460,10 +1460,10 @@
           "roll_lines": [
             "No unrestricted automatic schedule"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1480,10 +1480,10 @@
             "Aug 11-14, 2026 | RBF27 > RBF27 | no contract change",
             "Sep 9, 2026 | RBF27 > RBH27 | methodology 21 lots"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 21.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 21,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 21.0,
+          "total_known_lots_next_30_days": 21,
           "known_lots_label": "21\nmethod 21"
         }
       ],
@@ -1502,32 +1502,32 @@
       "front_contract_month": "2026-09",
       "front_expiry": "2026-08-31",
       "front_oi": 77239,
-      "tracked_front_gross_lots": 3922.0,
-      "tracked_front_signed_lots": 3922.0,
+      "tracked_front_gross_lots": 3922,
+      "tracked_front_signed_lots": 3922,
       "deferred_contract": "NGV26",
       "deferred_contract_month": "2026-10",
       "deferred_expiry": "2026-09-30",
       "deferred_oi": 140646,
-      "tracked_deferred_gross_lots": 3575.0,
-      "tracked_deferred_signed_lots": 3575.0,
+      "tracked_deferred_gross_lots": 3575,
+      "tracked_deferred_signed_lots": 3575,
       "nearby_oi": 217885,
       "front_oi_share_pct": 35.4494,
-      "announced_lots_to_month_end": 0.0,
-      "methodology_lots_to_month_end": 3921.999999,
-      "scheduled_lots_to_month_end": 3921.999999,
+      "announced_lots_to_month_end": 0,
+      "methodology_lots_to_month_end": 3922,
+      "scheduled_lots_to_month_end": 3922,
       "observed_unscheduled_lots_to_month_end": 0,
       "observed_unscheduled_fund_count_to_month_end": 0,
       "observed_unscheduled_positions_to_month_end": [],
-      "total_needed_lots_to_month_end": 3921.999999,
-      "total_lots_to_month_end": 3921.999999,
-      "total_lots_pct_front_oi": 5.07774569712192,
-      "announced_lots_next_30_days": 0.0,
-      "methodology_lots_next_30_days": 4095.999999,
-      "scheduled_lots_next_30_days": 4095.999999,
+      "total_needed_lots_to_month_end": 3922,
+      "total_lots_to_month_end": 3922,
+      "total_lots_pct_front_oi": 5.077745698416603,
+      "announced_lots_next_30_days": 0,
+      "methodology_lots_next_30_days": 4096,
+      "scheduled_lots_next_30_days": 4096,
       "observed_unscheduled_lots_next_30_days": 0,
       "observed_unscheduled_fund_count_next_30_days": 0,
       "observed_unscheduled_positions_next_30_days": [],
-      "total_needed_lots_next_30_days": 4095.999999,
+      "total_needed_lots_next_30_days": 4096,
       "front_three_contracts": [
         {
           "rank": 1,
@@ -1535,12 +1535,12 @@
           "contract_month": "2026-09",
           "contract_expiry": "2026-08-31",
           "open_interest": 77239,
-          "tracked_gross_lots": 3922.0,
-          "tracked_signed_lots": 3922.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 3922.0,
+          "tracked_gross_lots": 3922,
+          "tracked_signed_lots": 3922,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 3922,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 3922.0
+          "total_known_roll_need_next_30_days": 3922
         },
         {
           "rank": 2,
@@ -1548,12 +1548,12 @@
           "contract_month": "2026-10",
           "contract_expiry": "2026-09-30",
           "open_interest": 140646,
-          "tracked_gross_lots": 3575.0,
-          "tracked_signed_lots": 3575.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
+          "tracked_gross_lots": 3575,
+          "tracked_signed_lots": 3575,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 0,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
+          "total_known_roll_need_next_30_days": 0
         },
         {
           "rank": 3,
@@ -1561,12 +1561,12 @@
           "contract_month": "2026-11",
           "contract_expiry": "2026-10-30",
           "open_interest": 100284,
-          "tracked_gross_lots": 2615.0,
-          "tracked_signed_lots": 2615.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
+          "tracked_gross_lots": 2615,
+          "tracked_signed_lots": 2615,
+          "announced_outflow_next_30_days": 0,
+          "methodology_outflow_next_30_days": 0,
           "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
+          "total_known_roll_need_next_30_days": 0
         }
       ],
       "fund_roll_details": [
@@ -1578,15 +1578,15 @@
           "holdings_status": "observed_lookthrough_holding",
           "roll_status": "observed_from_holdings",
           "holding_lines": [
-            "NGJ27: 390.838 contract equivalents (0.44%)"
+            "NGJ27: 391 contract equivalents (0.44%)"
           ],
           "roll_lines": [
             "Dynamic roll; timing and destination observed from successive official holdings"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1604,10 +1604,10 @@
             "Aug 11-14, 2026 | NGU26 > NGX26 | methodology 3,922 lots",
             "Sep 9, 2026 | NGX26 > NGX26 | no contract change"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 3922.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 3922,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 3922.0,
+          "total_known_lots_next_30_days": 3922,
           "known_lots_label": "3,922\nmethod 3,922"
         },
         {
@@ -1624,10 +1624,10 @@
           "roll_lines": [
             "Dynamic roll; timing and destination observed from successive official holdings"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1643,10 +1643,10 @@
           "roll_lines": [
             "Sep 2-9, 2026 | NGJ27 > destination TBD | lots not quantified"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1663,10 +1663,10 @@
             "Aug 11-13, 2026 | NGH27 > destination TBD | lots not quantified",
             "Sep 8-9, 2026 | NGH27 > destination TBD | lots not quantified"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "Not quantified"
         },
         {
@@ -1683,10 +1683,10 @@
             "Aug 11-13, 2026 | NGU26 > NGV26 | direct lots N/A",
             "Sep 8-9, 2026 | NGV26 > NGX26 | direct lots N/A"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 0.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 0,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 0.0,
+          "total_known_lots_next_30_days": 0,
           "known_lots_label": "N/A\ndirect lots"
         },
         {
@@ -1703,10 +1703,10 @@
             "Aug 11-14, 2026 | NGF27 > NGF27 | no contract change",
             "Sep 9, 2026 | NGF27 > NGH27 | methodology 174 lots"
           ],
-          "announced_lots_next_30_days": 0.0,
-          "methodology_lots_next_30_days": 174.0,
+          "announced_lots_next_30_days": 0,
+          "methodology_lots_next_30_days": 174,
           "observed_unscheduled_lots_next_30_days": 0,
-          "total_known_lots_next_30_days": 174.0,
+          "total_known_lots_next_30_days": 174,
           "known_lots_label": "174\nmethod 174"
         }
       ],

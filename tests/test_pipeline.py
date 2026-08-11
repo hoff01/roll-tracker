@@ -50,6 +50,7 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     assert "FUNDS, HOLDINGS, AND ROLL TIMING" in first_page_text
     assert "TOTAL KNOWN ROLL LOTS" in first_page_text
     assert "Fund Holdings and Roll Detail" in text
+    assert "Official Pull Copy" in text
     for retired_heading in (
         "Top 15 Crude-Exposed Commodity Funds",
         "Front-Two Open Interest and Month-End Roll Pressure",
@@ -88,7 +89,7 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     wrapped_text = f"\n{text}\n"
     assert "\n0 %\n" not in wrapped_text
     assert "\n100 %\n" not in wrapped_text
-    assert manifest["schema_version"] == 11
+    assert manifest["schema_version"] == 12
     assert (
         manifest["public_roll"]["summary"]["generated_at"]
         == standalone_roll_report["generated_at"]
@@ -101,6 +102,7 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     assert manifest["freshness"]["passed"] is True
     assert manifest["freshness"]["common_data_through"] == manifest["common_data_through"]
     assert manifest["asset_validation"]["passed"] is True
+    assert manifest["asset_validation"]["whole_lot_values_checked"] > 0
     assert manifest["asset_validation"]["pdf_pages"] == expected_page_count
     page_types = [
         page["type"] for page in manifest["asset_validation"]["pdf_page_checks"]
@@ -115,7 +117,7 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     assert "daily_product_roll_totals" in manifest["public_roll"]["summary"]
     assert "top_crude_funds" in manifest["public_roll"]["summary"]
     assert "product_roll_pressure" in manifest["public_roll"]
-    assert manifest["public_roll"]["product_roll_pressure"]["schema_version"] == 4
+    assert manifest["public_roll"]["product_roll_pressure"]["schema_version"] == 5
     assert manifest["public_roll"]["product_roll_pressure"]["evidence_classes"]["U"]
     pressure_products = manifest["public_roll"]["product_roll_pressure"]["products"]
     assert all(len(product["front_three_contracts"]) == 3 for product in pressure_products)
@@ -137,6 +139,34 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     assert "data/bloomberg_roll_reference_snapshot.json" in manifest["files"]
     assert "data/product_roll_pressure.json" in manifest["files"]
     assert "data/product_roll_pressure.csv" in manifest["files"]
+    official_copy = manifest["public_roll"]["official_pull_copy"]
+    assert official_copy["label"] == "Official Pull Copy - Roll and Holdings"
+    assert (
+        official_copy["holdings"]["rows"]
+        == manifest["public_roll"]["build"]["latest_holding_rows"]
+    )
+    assert official_copy["roll_schedule"]["rows"] > 0
+    assert official_copy["manifest_path"] == "official_pull_copy/manifest.json"
+    for name in (
+        "official_holdings.csv",
+        "official_roll_schedule.csv",
+        "coverage_certification.csv",
+        "source_manifest.json",
+        "public_source_status.json",
+        "manifest.json",
+    ):
+        assert (result["official_pull_copy_dir"] / name).exists()
+        assert f"official_pull_copy/{name}" in manifest["files"]
+    assert all(
+        value is None or isinstance(value, int)
+        for projection in manifest["public_roll"]["summary"]["thirty_day_lot_projections"]
+        for value in projection["lots_by_date"].values()
+    )
+    assert all(
+        isinstance(row[field], int)
+        for row in manifest["public_roll"]["summary"]["daily_product_roll_totals"]
+        for field in ("announced_lots", "methodology_lots", "total_lots")
+    )
     assert manifest["public_roll"]["summary"]["summary_windows"]
     assert all(
         document["status"] == "demo_network_skipped"

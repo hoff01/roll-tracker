@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-08-11T11:23:37-04:00",
+  "as_of": "2026-08-11",
+  "label": "Official Pull Copy - Roll and Holdings",
+  "description": "Stable copies of the normalized dated official holdings, official/provider roll schedule evidence, coverage certification, and source-refresh audit used by this run.",
+  "lot_policy": "Official source fields are preserved in official_holdings.csv. Reported and calculated lot fields elsewhere in the report are rounded to the nearest whole contract, with daily allocations reconciled to the rounded outgoing book.",
+  "holdings": {
+    "file": "official_holdings.csv",
+    "rows": 137,
+    "funds": 29,
+    "source_urls": 29,
+    "as_of_dates": [
+      "2026-06-30",
+      "2026-07-15",
+      "2026-07-24",
+      "2026-07-27",
+      "2026-08-07",
+      "2026-08-10",
+      "2026-08-11"
+    ]
+  },
+  "roll_schedule": {
+    "file": "official_roll_schedule.csv",
+    "rows": 1896,
+    "provider_announced_rows": 144,
+    "published_methodology_rows": 1752,
+    "source_urls": 8
+  },
+  "files": {
+    "official_holdings.csv": {
+      "bytes": 53677,
+      "sha256": "2a6dc9aa634be34790db61b49202b7d21ce05da2e5eb493e1f54b255077768d9"
+    },
+    "official_roll_schedule.csv": {
+      "bytes": 580703,
+      "sha256": "217df0e85b51088e2321bc62fff99ee5bbdeb53a2fa3b86b47749b809264fec4"
+    },
+    "coverage_certification.csv": {
+      "bytes": 12932,
+      "sha256": "713b7935ca5da5e94a3d2c5682f01e7d42fda903e60d9104403e2be0059a5206"
+    },
+    "source_manifest.json": {
+      "bytes": 11291,
+      "sha256": "df26b194ec4c8bfe38e3fe019ba703d2c4d01704fb2a4f1240cac742dadcfe78"
+    },
+    "public_source_status.json": {
+      "bytes": 38082,
+      "sha256": "5e7ea44699ba67e54f5ba10ea6e119cbcebd9d794dd8b4ea3af1ac6d475a3602"
+    }
+  }
+}

@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from datetime import date, timedelta
 from typing import Any
 
+from roll_tracking.lots import nearest_lot
 from roll_tracking.reporting import RollIntelligenceReport, aggregate_product_roll_horizon
 
 from .models import ProductRollReport
@@ -177,7 +178,7 @@ def _tracked_contract_lots(
             value = float(line.contracts)
             gross += abs(value)
             signed += value
-    return gross, signed
+    return nearest_lot(gross), nearest_lot(signed)
 
 
 def _unquantified_counts(
@@ -269,7 +270,7 @@ def _scheduled_lots_for_observed_contract(
             day = date.fromisoformat(day_text)
             if raw_lots is not None and as_of <= day <= through:
                 scheduled += abs(float(raw_lots))
-    return round(scheduled, 6)
+    return nearest_lot(scheduled)
 
 
 def _observed_unscheduled_roll_needs(
@@ -353,7 +354,7 @@ def _observed_unscheduled_roll_needs(
             contract_month = str(book["contract_month"])
             market_contract = str(book["market_contract"])
             expiry = book["expiry"]
-            observed = round(float(book["observed"]), 6)
+            observed = nearest_lot(book["observed"])
             scheduled = _scheduled_lots_for_observed_contract(
                 projections,
                 fund_ticker=fund.ticker,
@@ -363,7 +364,7 @@ def _observed_unscheduled_roll_needs(
                 as_of=as_of,
                 through=min(through, expiry),
             )
-            residual = round(max(observed - scheduled, 0.0), 6)
+            residual = max(observed - scheduled, 0)
             if residual <= 0:
                 continue
             needs.setdefault(product, []).append(
@@ -373,7 +374,7 @@ def _observed_unscheduled_roll_needs(
                     contract=market_contract,
                     contract_month=contract_month,
                     contract_expiry=expiry.isoformat(),
-                    observed_gross_lots=round(observed, 6),
+                    observed_gross_lots=observed,
                     scheduled_gross_lots=scheduled,
                     residual_lots=residual,
                     fund_roll_status=fund.roll_status,
@@ -425,7 +426,7 @@ def _scheduled_contract_outflow(
             announced += lots
         else:
             methodology += lots
-    return round(announced, 6), round(methodology, 6)
+    return nearest_lot(announced), nearest_lot(methodology)
 
 
 def _roll_date_label(day_texts: list[str]) -> str:
@@ -486,7 +487,7 @@ def _projection_roll_line(projection: Any) -> tuple[str, float, float, str]:
         for value in projection.lots_by_date.values()
         if value is not None
     ]
-    positive_lots = round(sum(value for value in values if value > 0), 6)
+    positive_lots = nearest_lot(sum(value for value in values if value > 0))
     date_label = _roll_date_label(list(projection.lots_by_date))
     if projection.to_contract:
         path = f"{projection.from_contract or 'Current'} > {projection.to_contract}"
@@ -551,7 +552,7 @@ def _fund_roll_details(
             announced += projection_announced
             methodology += projection_methodology
             evidence_states.add(evidence_state)
-        unscheduled = round(sum(need.residual_lots for need in fund_needs), 6)
+        unscheduled = nearest_lot(sum(need.residual_lots for need in fund_needs))
         for need in fund_needs:
             roll_lines.append(
                 f"By {need.contract_expiry} | {need.contract} | {need.residual_lots:,.0f} lots; day not published"
@@ -563,7 +564,9 @@ def _fund_roll_details(
                 if line.next_roll
             )
         roll_lines = list(dict.fromkeys(roll_lines)) or ["Roll timing not published"]
-        total = round(announced + methodology + unscheduled, 6)
+        announced = nearest_lot(announced)
+        methodology = nearest_lot(methodology)
+        total = announced + methodology + unscheduled
         if total > 0:
             pieces = []
             if announced:
@@ -592,8 +595,8 @@ def _fund_roll_details(
                 roll_status=fund.roll_status,
                 holding_lines=_holding_summary_lines(fund, product=product),
                 roll_lines=tuple(roll_lines),
-                announced_lots_next_30_days=round(announced, 6),
-                methodology_lots_next_30_days=round(methodology, 6),
+                announced_lots_next_30_days=announced,
+                methodology_lots_next_30_days=methodology,
                 observed_unscheduled_lots_next_30_days=unscheduled,
                 total_known_lots_next_30_days=total,
                 known_lots_label=known_lots_label,
@@ -676,16 +679,16 @@ def build_product_roll_pressure(
         )
         front_oi = int(report.latest["front_oi"])
         deferred_oi = int(report.latest["deferred_oi"])
-        announced_lots = round(float(totals["announced_lots"]), 6)
-        methodology_lots = round(float(totals["methodology_lots"]), 6)
-        scheduled_lots = round(announced_lots + methodology_lots, 6)
-        unscheduled_lots = round(sum(row.residual_lots for row in month_end_needs), 6)
-        total_needed_lots = round(scheduled_lots + unscheduled_lots, 6)
-        thirty_day_announced = round(float(thirty_day_totals["announced_lots"]), 6)
-        thirty_day_methodology = round(float(thirty_day_totals["methodology_lots"]), 6)
-        thirty_day_scheduled = round(thirty_day_announced + thirty_day_methodology, 6)
-        thirty_day_unscheduled = round(sum(row.residual_lots for row in next_30_needs), 6)
-        thirty_day_total_needed = round(thirty_day_scheduled + thirty_day_unscheduled, 6)
+        announced_lots = nearest_lot(totals["announced_lots"])
+        methodology_lots = nearest_lot(totals["methodology_lots"])
+        scheduled_lots = announced_lots + methodology_lots
+        unscheduled_lots = nearest_lot(sum(row.residual_lots for row in month_end_needs))
+        total_needed_lots = scheduled_lots + unscheduled_lots
+        thirty_day_announced = nearest_lot(thirty_day_totals["announced_lots"])
+        thirty_day_methodology = nearest_lot(thirty_day_totals["methodology_lots"])
+        thirty_day_scheduled = thirty_day_announced + thirty_day_methodology
+        thirty_day_unscheduled = nearest_lot(sum(row.residual_lots for row in next_30_needs))
+        thirty_day_total_needed = thirty_day_scheduled + thirty_day_unscheduled
         front_three_positions: list[ContractRollPosition] = []
         for contract in report.front_three_contracts:
             contract_code = _contract_code(contract.security)
@@ -705,14 +708,13 @@ def build_product_roll_pressure(
                 contract_month=contract_month,
                 through=next_30_end,
             )
-            contract_unscheduled = round(
+            contract_unscheduled = nearest_lot(
                 sum(
                     row.residual_lots
                     for row in next_30_needs
                     if row.contract_month == contract_month
                     or _contract_code(row.contract) == contract_code
                 ),
-                6,
             )
             front_three_positions.append(
                 ContractRollPosition(
@@ -726,9 +728,8 @@ def build_product_roll_pressure(
                     announced_outflow_next_30_days=contract_announced,
                     methodology_outflow_next_30_days=contract_methodology,
                     observed_unscheduled_outflow_next_30_days=contract_unscheduled,
-                    total_known_roll_need_next_30_days=round(
-                        contract_announced + contract_methodology + contract_unscheduled,
-                        6,
+                    total_known_roll_need_next_30_days=(
+                        contract_announced + contract_methodology + contract_unscheduled
                     ),
                 )
             )

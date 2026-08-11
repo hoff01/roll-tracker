@@ -12,6 +12,7 @@ from roll_tracking.calendars import (
     projected_business_days,
 )
 from roll_tracking.contracts import parse_contract
+from roll_tracking.lots import allocate_nearest_lots, nearest_lot
 from roll_tracking.pipeline import build, load_catalog, load_index_weights
 from roll_tracking.public_sources import (
     _recent_official_holdings_cache,
@@ -917,11 +918,11 @@ def test_uscf_labor_day_is_excluded_from_roll_lot_allocation(tmp_path):
         if row.owner == "USO" and row.product == "wti"
     )
     assert uso.lots_by_date == {
-        "2026-09-01": 4652.8,
-        "2026-09-02": 4652.8,
-        "2026-09-03": 4652.8,
-        "2026-09-04": 4652.8,
-        "2026-09-08": 4652.8,
+        "2026-09-01": 4653,
+        "2026-09-02": 4653,
+        "2026-09-03": 4653,
+        "2026-09-04": 4653,
+        "2026-09-08": 4652,
     }
     assert "2026-09-07" not in uso.lots_by_date
     assert all(
@@ -933,7 +934,20 @@ def test_uscf_labor_day_is_excluded_from_roll_lot_allocation(tmp_path):
         for window in report.summary_windows
         if window.fund_ticker == "USO" and window.roll_start == "2026-09-01"
     )
-    assert uso_window.estimated_lots_per_day == 4652.8
+    assert uso_window.estimated_lots_per_day == 4653
+
+
+def test_nearest_lot_allocations_are_integral_and_reconcile_to_the_book():
+    assert nearest_lot(10.49) == 10
+    assert nearest_lot(10.5) == 11
+    assert nearest_lot(-10.5) == -11
+    allocations = allocate_nearest_lots(
+        10,
+        [("day-1", 25), ("day-2", 25), ("day-3", 25), ("day-4", 25)],
+    )
+    assert allocations == {"day-1": 3, "day-2": 3, "day-3": 2, "day-4": 2}
+    assert sum(allocations.values()) == 10
+    assert all(isinstance(value, int) for value in allocations.values())
 
 
 def test_unl_announced_ladder_roll_moves_only_the_lead_contract_twelve_months(tmp_path):

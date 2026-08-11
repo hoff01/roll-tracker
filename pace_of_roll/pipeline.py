@@ -4,6 +4,7 @@ import hashlib
 import csv
 import json
 import logging
+import shutil
 import time
 from datetime import date, datetime
 from pathlib import Path
@@ -48,6 +49,96 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _validate_whole_lot_outputs(
+    roll_report: RollIntelligenceReport,
+    product_roll_pressure: list[ProductRollPressure],
+) -> int:
+    """Block delivery if any report/export lot field is fractional."""
+
+    checked = 0
+
+    def require_whole(value: int | float | None, label: str) -> None:
+        nonlocal checked
+        if value is None:
+            return
+        checked += 1
+        if not float(value).is_integer():
+            raise ReportAssetError(f"Fractional lot value is not allowed: {label}={value}")
+
+    for window in roll_report.summary_windows:
+        require_whole(window.outgoing_lots, f"summary_windows.{window.owner}.outgoing_lots")
+        require_whole(
+            window.estimated_lots_per_day,
+            f"summary_windows.{window.owner}.estimated_lots_per_day",
+        )
+    for fund in roll_report.funds:
+        for line in fund.mix:
+            require_whole(line.contracts, f"funds.{fund.ticker}.{line.contract}.contracts")
+    for projection_group_name, projections in (
+        ("five_day", roll_report.five_day_lot_projections),
+        ("thirty_day", roll_report.thirty_day_lot_projections),
+        ("month_end", roll_report.month_end_lot_projections),
+    ):
+        for projection in projections:
+            for day, value in projection.lots_by_date.items():
+                require_whole(
+                    value,
+                    f"{projection_group_name}.{projection.fund_ticker}.{projection.product}.{day}",
+                )
+    for total_group_name, totals in (
+        ("daily", roll_report.daily_product_roll_totals),
+        ("month_end_daily", roll_report.month_end_daily_product_roll_totals),
+    ):
+        for total in totals:
+            require_whole(total.announced_lots, f"{total_group_name}.{total.product}.announced_lots")
+            require_whole(total.methodology_lots, f"{total_group_name}.{total.product}.methodology_lots")
+            require_whole(total.total_lots, f"{total_group_name}.{total.product}.total_lots")
+    for pressure in product_roll_pressure:
+        for field_name in (
+            "tracked_front_gross_lots",
+            "tracked_front_signed_lots",
+            "tracked_deferred_gross_lots",
+            "tracked_deferred_signed_lots",
+            "announced_lots_to_month_end",
+            "methodology_lots_to_month_end",
+            "scheduled_lots_to_month_end",
+            "observed_unscheduled_lots_to_month_end",
+            "total_needed_lots_to_month_end",
+            "total_lots_to_month_end",
+            "announced_lots_next_30_days",
+            "methodology_lots_next_30_days",
+            "scheduled_lots_next_30_days",
+            "observed_unscheduled_lots_next_30_days",
+            "total_needed_lots_next_30_days",
+        ):
+            require_whole(getattr(pressure, field_name), f"pressure.{pressure.product}.{field_name}")
+        for contract in pressure.front_three_contracts:
+            for field_name in (
+                "tracked_gross_lots",
+                "tracked_signed_lots",
+                "announced_outflow_next_30_days",
+                "methodology_outflow_next_30_days",
+                "observed_unscheduled_outflow_next_30_days",
+                "total_known_roll_need_next_30_days",
+            ):
+                require_whole(
+                    getattr(contract, field_name),
+                    f"pressure.{pressure.product}.{contract.contract}.{field_name}",
+                )
+        for detail in pressure.fund_roll_details:
+            for field_name in (
+                "announced_lots_next_30_days",
+                "methodology_lots_next_30_days",
+                "observed_unscheduled_lots_next_30_days",
+                "total_known_lots_next_30_days",
+            ):
+                require_whole(
+                    getattr(detail, field_name),
+                    f"pressure.{pressure.product}.{detail.fund_ticker}.{field_name}",
+                )
+    return checked
 
 
 def _run_directory(output_dir: Path | None, runtime_root: Path) -> Path:
@@ -123,6 +214,10 @@ def validate_report_assets(
     image_paths: dict[str, Path],
     run_dir: Path,
 ) -> dict[str, Any]:
+    whole_lot_values_checked = _validate_whole_lot_outputs(
+        roll_report,
+        product_roll_pressure,
+    )
     expected_keys = [report.product.key for report in reports]
     if list(image_paths) != expected_keys:
         raise ReportAssetError(
@@ -290,6 +385,7 @@ def validate_report_assets(
         )
     return {
         "passed": True,
+        "whole_lot_values_checked": whole_lot_values_checked,
         "single_pdf": pdf_path.relative_to(run_dir).as_posix(),
         "pdf_pages": len(reader.pages),
         "pdf_page_checks": page_checks,
@@ -299,6 +395,92 @@ def validate_report_assets(
 
 def _write_manifest(path: Path, manifest: dict[str, Any]) -> None:
     path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+
+def _write_official_pull_copy(
+    run_dir: Path,
+    roll_output_dir: Path,
+    *,
+    as_of: date,
+) -> tuple[dict[str, Any], list[Path]]:
+    """Keep a stable, auditable copy of the official roll and holdings pull."""
+
+    copy_dir = run_dir / "official_pull_copy"
+    copy_dir.mkdir(parents=True, exist_ok=True)
+    copy_specs = (
+        (roll_output_dir / "holdings_latest.csv", copy_dir / "official_holdings.csv"),
+        (roll_output_dir / "roll_schedule.csv", copy_dir / "official_roll_schedule.csv"),
+        (
+            roll_output_dir / "coverage_certification.csv",
+            copy_dir / "coverage_certification.csv",
+        ),
+        (roll_output_dir / "source_manifest.json", copy_dir / "source_manifest.json"),
+        (
+            roll_output_dir / "public_sources" / "public_source_status.json",
+            copy_dir / "public_source_status.json",
+        ),
+    )
+    copied_paths: list[Path] = []
+    for source, destination in copy_specs:
+        if not source.exists():
+            raise ReportAssetError(f"Official pull source is missing: {source}")
+        shutil.copy2(source, destination)
+        copied_paths.append(destination)
+
+    with (copy_dir / "official_holdings.csv").open(
+        encoding="utf-8-sig",
+        newline="",
+    ) as stream:
+        holding_rows = list(csv.DictReader(stream))
+    with (copy_dir / "official_roll_schedule.csv").open(
+        encoding="utf-8-sig",
+        newline="",
+    ) as stream:
+        roll_rows = list(csv.DictReader(stream))
+
+    payload = {
+        "schema_version": 1,
+        "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "as_of": as_of.isoformat(),
+        "label": "Official Pull Copy - Roll and Holdings",
+        "description": (
+            "Stable copies of the normalized dated official holdings, official/provider roll "
+            "schedule evidence, coverage certification, and source-refresh audit used by this run."
+        ),
+        "lot_policy": (
+            "Official source fields are preserved in official_holdings.csv. Reported and calculated "
+            "lot fields elsewhere in the report are rounded to the nearest whole contract, with "
+            "daily allocations reconciled to the rounded outgoing book."
+        ),
+        "holdings": {
+            "file": "official_holdings.csv",
+            "rows": len(holding_rows),
+            "funds": len({row.get("fund_ticker", "") for row in holding_rows if row.get("fund_ticker")}),
+            "source_urls": len({row.get("source_url", "") for row in holding_rows if row.get("source_url")}),
+            "as_of_dates": sorted({row.get("as_of", "") for row in holding_rows if row.get("as_of")}),
+        },
+        "roll_schedule": {
+            "file": "official_roll_schedule.csv",
+            "rows": len(roll_rows),
+            "provider_announced_rows": sum(
+                str(row.get("status") or "").startswith("provider_announced")
+                for row in roll_rows
+            ),
+            "published_methodology_rows": sum(
+                not str(row.get("status") or "").startswith("provider_announced")
+                for row in roll_rows
+            ),
+            "source_urls": len({row.get("source_url", "") for row in roll_rows if row.get("source_url")}),
+        },
+        "files": {
+            path.name: {"bytes": path.stat().st_size, "sha256": _sha256(path)}
+            for path in copied_paths
+        },
+    }
+    manifest_path = copy_dir / "manifest.json"
+    _write_manifest(manifest_path, payload)
+    copied_paths.append(manifest_path)
+    return payload, copied_paths
 
 
 def _pull_with_retry(
@@ -439,9 +621,14 @@ def run_pipeline(
     )
     warnings.extend(public_source_refresh["warnings"])
     roll_report = build_roll_intelligence(roll_output_dir, as_of=as_of, horizon_days=31)
+    official_pull_copy, official_pull_paths = _write_official_pull_copy(
+        run_dir,
+        roll_output_dir,
+        as_of=as_of,
+    )
     product_roll_pressure = build_product_roll_pressure(reports, roll_report)
     pressure_payload = {
-        "schema_version": 4,
+        "schema_version": 5,
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "as_of": as_of.isoformat(),
         "ranking_scope": "top_15_crude_exposed_commodity_funds_by_dated_official_usd_aum",
@@ -521,6 +708,7 @@ def run_pipeline(
         pressure_json_path,
         pressure_csv_path,
         *image_paths.values(),
+        *official_pull_paths,
         *roll_files,
     ]
     historical_reference = (
@@ -536,7 +724,7 @@ def run_pipeline(
             "Type-7 quantiles are used."
         )
     manifest = {
-        "schema_version": 11,
+        "schema_version": 12,
         "built_at": datetime.now().astimezone().isoformat(),
         "requested_as_of": as_of.isoformat(),
         "common_data_through": common_data_through.isoformat(),
@@ -562,7 +750,9 @@ def run_pipeline(
             "roll_volume_evidence": (
                 "All-in needed lots equal dated provider-announced A plus published-methodology M "
                 "plus residual observed-unscheduled U. U is de-duplicated against A/M by fund, "
-                "product, and delivery month and remains on an expiry deadline rather than a guessed day."
+                "product, and delivery month and remains on an expiry deadline rather than a guessed day. "
+                "Every reported lot quantity is rounded to the nearest whole contract; daily rows use "
+                "largest-remainder allocation so they reconcile to the rounded outgoing book."
             ),
             "front_three_contract_inventory": (
                 "Each configured product carries the first three unexpired dated contracts, exact expiry, "
@@ -579,6 +769,11 @@ def run_pipeline(
         "asset_validation": asset_validation,
         "warnings": warnings,
         "public_roll": {
+            "official_pull_copy": {
+                **official_pull_copy,
+                "directory": "official_pull_copy",
+                "manifest_path": "official_pull_copy/manifest.json",
+            },
             "bloomberg_reference_enrichment": bloomberg_reference,
             "build": {
                 "as_of": roll_build["as_of"],
@@ -651,5 +846,6 @@ def run_pipeline(
         "manifest_path": manifest_path,
         "image_paths": image_paths,
         "roll_output_dir": roll_output_dir,
+        "official_pull_copy_dir": run_dir / "official_pull_copy",
         "email_status": email_status,
     }

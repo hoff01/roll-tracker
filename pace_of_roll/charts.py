@@ -1449,11 +1449,11 @@ def build_holdings_appendix_figures(
     chunks = _holdings_appendix_chunks(roll_report)
     for page_offset, chunk in enumerate(chunks):
         figure = plt.figure(figsize=(8.5, 11), dpi=180, facecolor="white")
-        figure.text(0.07, 0.957, "Fund Holdings and Roll Detail", fontsize=18, color=NAVY, fontweight="bold", ha="left", va="top")
+        figure.text(0.07, 0.957, "Official Pull Copy - Fund Holdings and Roll Detail", fontsize=17, color=NAVY, fontweight="bold", ha="left", va="top")
         figure.text(
             0.07,
             0.925,
-            "Observed fund holdings where available; otherwise official index targets or explicit coverage gaps.",
+            "Dated official holdings and source-backed roll evidence used by this run; exact normalized source copies are saved in official_pull_copy/.",
             fontsize=8.0,
             color=MUTED,
             ha="left",
@@ -1775,6 +1775,16 @@ def build_commodity_roll_figure(
             ha="right",
             va="top",
         )
+    figure.text(
+        0.945,
+        0.943,
+        "OFFICIAL HOLDINGS + ROLL COPY",
+        fontsize=5.8,
+        color=BLUE,
+        fontweight="bold",
+        ha="right",
+        va="top",
+    )
 
     figure.text(0.055, 0.884, "MARKET OPEN INTEREST - FRONT THREE", fontsize=8.0, color=NAVY, fontweight="bold")
     contract_width = 0.285
@@ -1905,8 +1915,8 @@ def build_commodity_roll_figure(
         0.055,
         0.047,
         (
-            "Holdings are the latest official observations available for each fund. Announced and published-methodology "
-            "schedules are estimates, not orders. Active funds without a published execution day remain on the contract-expiry deadline."
+            "Latest official holdings by fund; announced and methodology schedules are estimates, not orders. "
+            "Lots are whole contracts and daily rows reconcile to the rounded book. Source copies: official_pull_copy/."
         ),
         fontsize=5.4,
         color=MUTED,

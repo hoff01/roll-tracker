@@ -1,0 +1,2 @@
+# Official provider snapshots are retained byte-for-byte, including CRLF endings.
+sample_output/official_pull_copy_demo/*.csv whitespace=cr-at-eol
