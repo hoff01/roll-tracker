@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "complete-roll-pull"
-version = "2.3.0"
+version = "2.5.0"
 description = "Public roll-calendar and holdings context with Bloomberg-powered energy open-interest reporting"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
@@ -16,6 +16,7 @@ dependencies = [
   "pandas_market_calendars==5.4.0",
   "Pillow==12.3.0",
   "pypdf==6.14.2",
+  "pip-system-certs==5.3; sys_platform == 'win32'",
   "blpapi==3.26.6.1; sys_platform == 'win32'",
   "pywin32==312; sys_platform == 'win32'",
 ]

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import calendar
 import csv
 import json
 import re
@@ -115,6 +116,9 @@ class HoldingMixLine:
     component: str
     product: str
     contract: str
+    contract_month: str
+    contracts: float | None
+    holding_status: str
     weight_pct: float | None
     weight_label: str
     basis: str
@@ -122,6 +126,7 @@ class HoldingMixLine:
     book_value_label: str
     quantity_label: str
     roll_lots_label: str
+    contract_expiry: str = ""
 
 
 @dataclass(frozen=True)
@@ -164,6 +169,7 @@ class FundHoldingDetail:
     ticker: str
     name: str
     provider: str
+    management_style: str
     benchmark_or_strategy: str
     holdings_status: str
     holdings_as_of: str
@@ -171,32 +177,91 @@ class FundHoldingDetail:
     certification_code: str
     certification_label: str
     evidence_note: str
+    fund_assets: float | None
+    fund_assets_currency: str
+    fund_assets_as_of: str
+    fund_assets_source_url: str
     fund_assets_label: str
+    roll_policy: str
     source_url: str
     mix: tuple[HoldingMixLine, ...]
 
 
 @dataclass(frozen=True)
+class TopCrudeFundSummary:
+    rank: int
+    ticker: str
+    name: str
+    provider: str
+    management_style: str
+    fund_assets: float
+    fund_assets_currency: str
+    fund_assets_as_of: str
+    fund_assets_source_url: str
+    crude_products: tuple[str, ...]
+    certification_code: str
+    holdings_status: str
+    roll_status: str
+    roll_policy: str
+    source_url: str
+
+
+@dataclass(frozen=True)
+class DailyProductRollTotal:
+    roll_date: str
+    product: str
+    product_label: str
+    announced_lots: float
+    methodology_lots: float
+    total_lots: float
+    contributing_funds: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class RollIntelligenceReport:
+    generated_at: str
     as_of: str
     horizon_end: str
     next_trading_days: tuple[str, ...]
     projection_dates: tuple[str, ...]
     five_day_lot_projections: tuple[FiveDayLotProjection, ...]
+    thirty_day_projection_dates: tuple[str, ...]
+    thirty_day_lot_projections: tuple[FiveDayLotProjection, ...]
+    daily_product_roll_totals: tuple[DailyProductRollTotal, ...]
+    month_end_projection_dates: tuple[str, ...]
+    month_end_lot_projections: tuple[FiveDayLotProjection, ...]
+    month_end_daily_product_roll_totals: tuple[DailyProductRollTotal, ...]
     summary_windows: tuple[RollWindowSummary, ...]
     funds: tuple[FundHoldingDetail, ...]
+    top_crude_funds: tuple[TopCrudeFundSummary, ...]
+    top_crude_fund_target: int
+    top_crude_fund_coverage: int
     evidence_boundary: str
     warnings: tuple[str, ...]
 
     def as_dict(self) -> dict[str, Any]:
         return {
-            "schema_version": 3,
-            "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "schema_version": 6,
+            "generated_at": self.generated_at,
             "as_of": self.as_of,
             "horizon_end": self.horizon_end,
             "next_trading_days": list(self.next_trading_days),
             "projection_dates": list(self.projection_dates),
             "five_day_lot_projections": [asdict(row) for row in self.five_day_lot_projections],
+            "thirty_day_projection_dates": list(self.thirty_day_projection_dates),
+            "thirty_day_lot_projections": [
+                asdict(row) for row in self.thirty_day_lot_projections
+            ],
+            "daily_product_roll_totals": [
+                asdict(row) for row in self.daily_product_roll_totals
+            ],
+            "month_end_projection_dates": list(self.month_end_projection_dates),
+            "month_end_lot_projections": [
+                asdict(row) for row in self.month_end_lot_projections
+            ],
+            "month_end_daily_product_roll_totals": [
+                asdict(row) for row in self.month_end_daily_product_roll_totals
+            ],
             "summary_windows": [asdict(row) for row in self.summary_windows],
             "funds": [
                 {
@@ -205,6 +270,9 @@ class RollIntelligenceReport:
                 }
                 for fund in self.funds
             ],
+            "top_crude_funds": [asdict(row) for row in self.top_crude_funds],
+            "top_crude_fund_target": self.top_crude_fund_target,
+            "top_crude_fund_coverage": self.top_crude_fund_coverage,
             "evidence_boundary": self.evidence_boundary,
             "warnings": list(self.warnings),
         }
@@ -522,13 +590,14 @@ def _business_dates(start: date, end: date) -> list[date]:
     return dates
 
 
-def _five_day_lot_projections(
+def _lot_projections_for_dates(
     schedule_rows: list[dict[str, Any]],
     funds: list[dict[str, Any]],
     *,
     as_of: date,
+    projection_days: tuple[date, ...],
 ) -> tuple[tuple[str, ...], list[FiveDayLotProjection]]:
-    session_days = today_and_next_projected_trading_days(as_of)
+    session_days = projection_days
     session_set = set(session_days)
     grouped: dict[tuple[str, ...], list[dict[str, Any]]] = {}
     for row in schedule_rows:
@@ -623,6 +692,12 @@ def _five_day_lot_projections(
                 holdings_status == "benchmark_component_weight_synthetic_replication"
                 or str(fund.get("position_structure") or "") == "synthetic_replication"
             )
+            is_swap_equivalent = (
+                holdings_status == "overlay_or_swap_equivalent"
+                or str(fund.get("position_structure") or "") == "index_swap_overlay"
+                or str(fund.get("quantity_disclosure") or "")
+                == "overlay_or_swap_equivalent"
+            )
             if is_overlay and associated_ticker == "GSG":
                 owner = "S&P GSCI / GSG look-through"
             lots_by_date: dict[str, float | None] = {
@@ -635,7 +710,13 @@ def _five_day_lot_projections(
             no_contract_change = status == "projected_no_contract_change" or (
                 from_contract and to_contract and from_contract == to_contract
             )
-            if is_overlay:
+            if is_swap_equivalent:
+                lot_basis = "not_applicable_swap_or_index_equivalent"
+                note = (
+                    "The fund discloses swap/index-equivalent exposure; direct component "
+                    "futures lots are not attributed to the fund."
+                )
+            elif is_overlay:
                 lot_basis = "not_applicable_index_future_overlay"
                 note = (
                     "Underlying S&P GSCI calculation only; GSG holds an index future and no "
@@ -720,6 +801,12 @@ def _five_day_lot_projections(
                             "Indicative outgoing lots calculated from the latest dated official book; "
                             "not a provider order instruction."
                         )
+                    else:
+                        lot_basis = "awaiting_post_roll_holdings"
+                        note = (
+                            "The latest holding is dated on or after the final scheduled roll session; "
+                            "a later official book is required to confirm completion."
+                        )
                 elif holding is None and from_contract:
                     lot_basis = "not_projected_outgoing_contract_not_in_current_book"
                     note = "The published outgoing contract was not present in the latest official fund book."
@@ -743,6 +830,59 @@ def _five_day_lot_projections(
     return tuple(day.isoformat() for day in session_days), result
 
 
+def _five_day_lot_projections(
+    schedule_rows: list[dict[str, Any]],
+    funds: list[dict[str, Any]],
+    *,
+    as_of: date,
+) -> tuple[tuple[str, ...], list[FiveDayLotProjection]]:
+    return _lot_projections_for_dates(
+        schedule_rows,
+        funds,
+        as_of=as_of,
+        projection_days=today_and_next_projected_trading_days(as_of),
+    )
+
+
+def _thirty_day_lot_projections(
+    schedule_rows: list[dict[str, Any]],
+    funds: list[dict[str, Any]],
+    *,
+    as_of: date,
+) -> tuple[tuple[str, ...], list[FiveDayLotProjection]]:
+    """Return roll projections for the 30-calendar-day window beginning as_of."""
+
+    final_day = as_of + timedelta(days=29)
+    projection_days = tuple(_business_dates(as_of, final_day))
+    return _lot_projections_for_dates(
+        schedule_rows,
+        funds,
+        as_of=as_of,
+        projection_days=projection_days,
+    )
+
+
+def _month_end_lot_projections(
+    schedule_rows: list[dict[str, Any]],
+    funds: list[dict[str, Any]],
+    *,
+    as_of: date,
+) -> tuple[tuple[str, ...], list[FiveDayLotProjection]]:
+    """Return a separate as-of-through-calendar-month-end projection window."""
+
+    final_day = date(
+        as_of.year,
+        as_of.month,
+        calendar.monthrange(as_of.year, as_of.month)[1],
+    )
+    return _lot_projections_for_dates(
+        schedule_rows,
+        funds,
+        as_of=as_of,
+        projection_days=tuple(_business_dates(as_of, final_day)),
+    )
+
+
 def aggregate_five_day_lot_projections(
     report: RollIntelligenceReport,
 ) -> list[FiveDayFundSummary]:
@@ -760,6 +900,7 @@ def aggregate_five_day_lot_projections(
         "not_projected_dynamic_destination_unconfirmed": "Change/destination unconfirmed",
         "not_projected_outgoing_contract_not_in_current_book": "Outgoing contract not in current book",
         "not_projected_missing_outgoing_book": "No current outgoing book",
+        "awaiting_post_roll_holdings": "Awaiting post-roll official holdings",
         "reported_outgoing_book_by_published_step": "Current book x published step",
         "reported_remaining_book_by_remaining_published_steps": "Remaining book x remaining steps",
         "reported_remaining_book_equal_remaining_sessions": "Remaining book / remaining sessions",
@@ -851,6 +992,95 @@ def aggregate_five_day_lot_projections(
         return tier, summary.owner
 
     return sorted(summaries, key=priority)
+
+
+def aggregate_daily_product_roll_totals(
+    projections: list[FiveDayLotProjection] | tuple[FiveDayLotProjection, ...],
+    *,
+    allowed_funds: set[str] | None = None,
+) -> list[DailyProductRollTotal]:
+    """Aggregate gross indicative lots without netting long and inverse books.
+
+    Provider-announced schedules and published-methodology projections remain
+    separate fields. Rows without a numeric, confirmed outgoing book are not
+    converted into zero and therefore do not dilute the totals.
+    """
+
+    grouped: dict[tuple[str, str], dict[str, Any]] = {}
+    for projection in projections:
+        if allowed_funds is not None and projection.fund_ticker not in allowed_funds:
+            continue
+        for roll_date, raw_lots in projection.lots_by_date.items():
+            if raw_lots is None:
+                continue
+            lots = abs(float(raw_lots))
+            if lots <= 0:
+                continue
+            key = (roll_date, projection.product)
+            bucket = grouped.setdefault(
+                key,
+                {
+                    "announced_lots": 0.0,
+                    "methodology_lots": 0.0,
+                    "funds": set(),
+                },
+            )
+            if projection.status.startswith("provider_announced"):
+                bucket["announced_lots"] += lots
+            else:
+                bucket["methodology_lots"] += lots
+            bucket["funds"].add(projection.fund_ticker or projection.owner)
+    rows: list[DailyProductRollTotal] = []
+    product_order = {product: index for index, product in enumerate(ROLL_FOCUS_PRODUCTS)}
+    for (roll_date, product), bucket in grouped.items():
+        announced_lots = round(float(bucket["announced_lots"]), 6)
+        methodology_lots = round(float(bucket["methodology_lots"]), 6)
+        rows.append(
+            DailyProductRollTotal(
+                roll_date=roll_date,
+                product=product,
+                product_label=PRODUCT_LABELS.get(
+                    product,
+                    product.replace("_", " ").title(),
+                ),
+                announced_lots=announced_lots,
+                methodology_lots=methodology_lots,
+                total_lots=round(announced_lots + methodology_lots, 6),
+                contributing_funds=tuple(sorted(bucket["funds"])),
+            )
+        )
+    return sorted(
+        rows,
+        key=lambda row: (
+            row.roll_date,
+            product_order.get(row.product, len(product_order)),
+            row.product,
+        ),
+    )
+
+
+def aggregate_product_roll_horizon(
+    report: RollIntelligenceReport,
+    *,
+    through: date | None = None,
+    totals: list[DailyProductRollTotal] | tuple[DailyProductRollTotal, ...] | None = None,
+) -> dict[str, dict[str, float]]:
+    """Return per-product gross lots over the requested inclusive horizon."""
+
+    start = date.fromisoformat(report.as_of)
+    result: dict[str, dict[str, float]] = {}
+    for row in totals if totals is not None else report.daily_product_roll_totals:
+        roll_day = date.fromisoformat(row.roll_date)
+        if roll_day < start or (through is not None and roll_day > through):
+            continue
+        bucket = result.setdefault(
+            row.product,
+            {"announced_lots": 0.0, "methodology_lots": 0.0, "total_lots": 0.0},
+        )
+        bucket["announced_lots"] += row.announced_lots
+        bucket["methodology_lots"] += row.methodology_lots
+        bucket["total_lots"] += row.total_lots
+    return result
 
 
 def aggregate_crude_distillate_windows(
@@ -979,13 +1209,35 @@ def _fund_detail(
     observed = list(fund.get("latest_holdings") or [])
     target_weights = list(fund.get("index_target_weights") or [])
     mix: list[HoldingMixLine] = []
-    assets_value = None
-    assets_currency = ""
-    assets_as_of = ""
-    if observed:
-        assets_value = _float(observed[0].get("fund_assets"))
-        assets_currency = str(observed[0].get("fund_assets_currency") or "")
-        assets_as_of = str(observed[0].get("fund_assets_as_of") or "")
+    assets_value = _float(fund.get("last_verified_fund_assets"))
+    assets_currency = str(fund.get("last_verified_fund_assets_currency") or "")
+    assets_as_of = str(fund.get("last_verified_fund_assets_as_of") or "")
+    assets_source_url = str(fund.get("last_verified_fund_assets_source_url") or "")
+    try:
+        fallback_assets_date = date.fromisoformat(assets_as_of)
+    except ValueError:
+        fallback_assets_date = None
+    if fallback_assets_date is None or fallback_assets_date > as_of:
+        assets_value = None
+        assets_currency = ""
+        assets_as_of = ""
+        assets_source_url = ""
+    for holding in observed:
+        holding_assets = _float(holding.get("fund_assets"))
+        if holding_assets is None:
+            continue
+        holding_assets_as_of = str(holding.get("fund_assets_as_of") or "")
+        try:
+            parsed_holding_assets_as_of = date.fromisoformat(holding_assets_as_of)
+        except ValueError:
+            continue
+        if parsed_holding_assets_as_of > as_of:
+            continue
+        assets_value = holding_assets
+        assets_currency = str(holding.get("fund_assets_currency") or "")
+        assets_as_of = holding_assets_as_of
+        assets_source_url = str(holding.get("source_url") or assets_source_url)
+        break
     if observed:
         for row in observed:
             product = str(row.get("product") or "unknown")
@@ -1073,6 +1325,9 @@ def _fund_detail(
                     component=component,
                     product=product,
                     contract=contract,
+                    contract_month=str(row.get("contract_month") or ""),
+                    contracts=contracts,
+                    holding_status=holding_status,
                     weight_pct=weight,
                     weight_label=f"{weight:.2f}%" if weight is not None else "Weight not reported",
                     basis={
@@ -1103,6 +1358,7 @@ def _fund_detail(
                         )
                         else ""
                     ),
+                    contract_expiry=str(row.get("contract_expiry") or ""),
                 )
             )
         if any(str(row.get("status") or "") == "observed_index_future_overlay" for row in observed):
@@ -1115,6 +1371,9 @@ def _fund_detail(
                         component=str(row.get("component_name") or PRODUCT_LABELS.get(product, product)),
                         product=product,
                         contract=(window.from_contract if window and window.from_contract else "See index calendar"),
+                        contract_month="",
+                        contracts=None,
+                        holding_status="official_index_target_weight",
                         weight_pct=weight,
                         weight_label=f"{weight:.4f}%" if weight is not None else "Weight unavailable",
                         basis=f"{row.get('weight_year') or ''} official index component target".strip(),
@@ -1134,6 +1393,9 @@ def _fund_detail(
                     component=str(row.get("component_name") or PRODUCT_LABELS.get(product, product)),
                     product=product,
                     contract=(window.from_contract if window and window.from_contract else "See current index calendar"),
+                    contract_month="",
+                    contracts=None,
+                    holding_status="official_index_target_weight",
                     weight_pct=weight,
                     weight_label=f"{weight:.4f}%" if weight is not None else "Weight unavailable",
                     basis=f"{row.get('weight_year') or ''} official index target".strip(),
@@ -1150,6 +1412,9 @@ def _fund_detail(
                     component=f"WTI - {sleeve}",
                     product="wti",
                     contract="Current official holdings required",
+                    contract_month="",
+                    contracts=None,
+                    holding_status="published_index_structure",
                     weight_pct=33.333333,
                     weight_label="33.3333% index sleeve",
                     basis="Public benchmark construction",
@@ -1160,19 +1425,42 @@ def _fund_detail(
                 )
             )
     else:
+        swap_equivalent = (
+            str(evidence.get("holdings_status") or "") == "overlay_or_swap_equivalent"
+            or str(fund.get("position_structure") or "") == "index_swap_overlay"
+        )
         for product in list(fund.get("exposure") or ["unknown"]):
             product = str(product)
             mix.append(
                 HoldingMixLine(
                     component=PRODUCT_LABELS.get(product, product.replace("_", " ").title()),
                     product=product,
-                    contract="Current official holdings required",
+                    contract=(
+                        "Published benchmark swap exposure"
+                        if swap_equivalent
+                        else "Current official holdings required"
+                    ),
+                    contract_month="",
+                    contracts=None,
+                    holding_status=("overlay_or_swap_equivalent" if swap_equivalent else "unavailable"),
                     weight_pct=None,
-                    weight_label="Not available from unrestricted automatic source",
-                    basis="Fund holding not inferred",
+                    weight_label=(
+                        "Direct futures weight not applicable"
+                        if swap_equivalent
+                        else "Not available from unrestricted automatic source"
+                    ),
+                    basis=(
+                        "Official swap/index-equivalent structure; direct lots not inferred"
+                        if swap_equivalent
+                        else "Fund holding not inferred"
+                    ),
                     next_roll=_roll_label(_nearest_window(windows, product=product)),
                     book_value_label="Fund value not reported",
-                    quantity_label="Fund lots not reported",
+                    quantity_label=(
+                        "N/A - no direct fund futures lots"
+                        if swap_equivalent
+                        else "Fund lots not reported"
+                    ),
                     roll_lots_label="",
                 )
             )
@@ -1204,12 +1492,18 @@ def _fund_detail(
         "benchmark_component_weight_synthetic_replication": (
             "Official benchmark exposure; synthetic vehicle has no direct futures lots"
         ),
+        "overlay_or_swap_equivalent": (
+            "Official swap/index-equivalent exposure; direct component futures lots do not apply"
+        ),
         "manual_download_required": "No unrestricted daily holding feed; index targets or explicit gaps shown",
     }.get(status, status.replace("_", " ").title())
     return FundHoldingDetail(
         ticker=str(fund.get("ticker") or ""),
         name=str(fund.get("name") or ""),
         provider=str(fund.get("provider") or ""),
+        management_style=str(
+            fund.get("management_style") or "rules_based_or_index_tracking"
+        ),
         benchmark_or_strategy=str(fund.get("benchmark_or_strategy") or ""),
         holdings_status=status,
         holdings_as_of=str(evidence.get("holdings_as_of") or ""),
@@ -1217,10 +1511,83 @@ def _fund_detail(
         certification_code=certification_code,
         certification_label=certification_label,
         evidence_note=evidence_note,
+        fund_assets=assets_value,
+        fund_assets_currency=assets_currency,
+        fund_assets_as_of=assets_as_of,
+        fund_assets_source_url=assets_source_url,
         fund_assets_label=_fund_assets_label(assets_value, assets_currency, assets_as_of),
+        roll_policy=str(fund.get("roll_policy") or ""),
         source_url=source_url,
         mix=tuple(mix),
     )
+
+
+def _top_crude_funds(
+    feed_funds: list[dict[str, Any]],
+    fund_details: tuple[FundHoldingDetail, ...],
+    *,
+    target: int,
+) -> tuple[tuple[TopCrudeFundSummary, ...], int]:
+    details_by_ticker = {fund.ticker: fund for fund in fund_details}
+    candidates: list[tuple[FundHoldingDetail, tuple[str, ...]]] = []
+    for feed_fund in feed_funds:
+        if feed_fund.get("aum_ranking_eligible") is not True:
+            continue
+        if str(feed_fund.get("listing_country") or "").upper() != "US":
+            continue
+        if (
+            str(feed_fund.get("aum_ranking_scope") or "")
+            != "us_listed_commodity_focused_crude_exposure"
+        ):
+            continue
+        ticker = str(feed_fund.get("ticker") or "")
+        detail = details_by_ticker.get(ticker)
+        if detail is None or detail.fund_assets is None:
+            continue
+        # The ranking is intentionally USD-only. Non-US vehicles remain in
+        # the wider evidence universe and appendix without a silent FX guess.
+        if detail.fund_assets_currency.strip().upper() != "USD":
+            continue
+        crude_products = {
+            str(product)
+            for product in list(feed_fund.get("exposure") or [])
+            if str(product) in {"wti", "brent"}
+        }
+        crude_products.update(
+            str(row.get("product") or "")
+            for row in list(feed_fund.get("latest_holdings") or [])
+            if str(row.get("product") or "") in {"wti", "brent"}
+        )
+        crude_products.update(
+            str(row.get("product") or "")
+            for row in list(feed_fund.get("index_target_weights") or [])
+            if str(row.get("product") or "") in {"wti", "brent"}
+        )
+        if not crude_products:
+            continue
+        candidates.append((detail, tuple(sorted(crude_products))))
+    candidates.sort(key=lambda item: (-float(item[0].fund_assets or 0.0), item[0].ticker))
+    ranked = tuple(
+        TopCrudeFundSummary(
+            rank=rank,
+            ticker=detail.ticker,
+            name=detail.name,
+            provider=detail.provider,
+            management_style=detail.management_style,
+            fund_assets=float(detail.fund_assets or 0.0),
+            fund_assets_currency=detail.fund_assets_currency,
+            fund_assets_as_of=detail.fund_assets_as_of,
+            fund_assets_source_url=detail.fund_assets_source_url,
+            crude_products=crude_products,
+            certification_code=detail.certification_code,
+            holdings_status=detail.holdings_status,
+            roll_status=detail.roll_status,
+            roll_policy=detail.roll_policy,
+            source_url=detail.source_url,
+        )
+        for rank, (detail, crude_products) in enumerate(candidates[:target], start=1)
+    )
+    return ranked, len(ranked)
 
 
 def build_roll_intelligence(
@@ -1245,32 +1612,86 @@ def build_roll_intelligence(
         feed_funds,
         as_of=as_of,
     )
+    thirty_day_projection_dates, thirty_day_lot_projections = _thirty_day_lot_projections(
+        schedule_rows,
+        feed_funds,
+        as_of=as_of,
+    )
+    month_end_projection_dates, month_end_lot_projections = _month_end_lot_projections(
+        schedule_rows,
+        feed_funds,
+        as_of=as_of,
+    )
     next_trading_days = tuple(day.isoformat() for day in next_projected_trading_days(as_of))
     funds = tuple(
         _fund_detail(fund, schedule_rows, as_of=as_of)
         for fund in feed_funds
     )
+    top_crude_fund_target = 15
+    top_crude_funds, top_crude_fund_coverage = _top_crude_funds(
+        feed_funds,
+        funds,
+        target=top_crude_fund_target,
+    )
+    top_crude_tickers = {fund.ticker for fund in top_crude_funds}
+    daily_product_roll_totals = aggregate_daily_product_roll_totals(
+        thirty_day_lot_projections,
+        allowed_funds=top_crude_tickers,
+    )
+    month_end_daily_product_roll_totals = aggregate_daily_product_roll_totals(
+        month_end_lot_projections,
+        allowed_funds=top_crude_tickers,
+    )
+    report_warnings = [
+        "Daily fund holdings are shown only when a dated official file is available.",
+        "Methodology dates are projected schedules, not proof of fund execution.",
+        "Roll lots are indicative calculations from the latest reported outgoing-contract quantity, not provider order instructions.",
+        "Thirty-day product totals are gross outgoing lots; long and inverse books are not netted.",
+        "Dynamic-selection windows receive no daily lot projection until an outgoing and destination contract change is confirmed.",
+        "Bloomberg's WTI multi-tenor methodology Table 1 and worked example use business days 5-9, while nearby prose says sixth-through-tenth; this report follows the explicit table and example.",
+        "GSG component dates are S&P GSCI benchmark look-through; GSG's observed BBU index-future lots are never allocated across commodities.",
+        "Synthetic vehicles show benchmark exposure and dated AUM where available, but no direct futures lots.",
+        "The top-fund ranking uses dated official USD AUM only; non-US vehicles remain in the appendix without an inferred FX conversion.",
+        "Source certification is an evidence classification, not a legal, accounting, or investment certification.",
+    ]
+    if len(top_crude_funds) < top_crude_fund_target:
+        report_warnings.append(
+            f"Only {len(top_crude_funds)} of the requested {top_crude_fund_target} crude-exposed funds had comparable dated official USD AUM; missing-AUM vehicles were not ranked."
+        )
+    stale_aum = []
+    for fund in top_crude_funds:
+        try:
+            age_days = (as_of - date.fromisoformat(fund.fund_assets_as_of)).days
+        except ValueError:
+            continue
+        if age_days > 45:
+            stale_aum.append(f"{fund.ticker} ({age_days} days)")
+    if stale_aum:
+        report_warnings.append(
+            "Top-fund rank includes dated official AUM older than 45 calendar days: "
+            + ", ".join(stale_aum)
+            + ". The as-of date remains visible and the rank edge should be refreshed."
+        )
     report = RollIntelligenceReport(
+        generated_at=datetime.now().astimezone().isoformat(timespec="seconds"),
         as_of=as_of.isoformat(),
         horizon_end=horizon_end.isoformat(),
         next_trading_days=next_trading_days,
         projection_dates=projection_dates,
         five_day_lot_projections=tuple(five_day_lot_projections),
+        thirty_day_projection_dates=thirty_day_projection_dates,
+        thirty_day_lot_projections=tuple(thirty_day_lot_projections),
+        daily_product_roll_totals=tuple(daily_product_roll_totals),
+        month_end_projection_dates=month_end_projection_dates,
+        month_end_lot_projections=tuple(month_end_lot_projections),
+        month_end_daily_product_roll_totals=tuple(month_end_daily_product_roll_totals),
         summary_windows=tuple(summary_windows),
         funds=funds,
+        top_crude_funds=top_crude_funds,
+        top_crude_fund_target=top_crude_fund_target,
+        top_crude_fund_coverage=top_crude_fund_coverage,
         evidence_boundary=str(feed.get("evidence_boundary") or ""),
-        warnings=tuple(
-            [
-                "Daily fund holdings are shown only when a dated official file is available.",
-                "Methodology dates are projected schedules, not proof of fund execution.",
-                "Roll lots are indicative calculations from the latest reported outgoing-contract quantity, not provider order instructions.",
-                "Dynamic-selection windows receive no daily lot projection until an outgoing and destination contract change is confirmed.",
-                "Bloomberg's WTI multi-tenor methodology Table 1 and worked example use business days 5-9, while nearby prose says sixth-through-tenth; this report follows the explicit table and example.",
-                "GSG component dates are S&P GSCI benchmark look-through; GSG's observed BBU index-future lots are never allocated across commodities.",
-                "Synthetic vehicles show benchmark exposure and dated AUM where available, but no direct futures lots.",
-                "Source certification is an evidence classification, not a legal, accounting, or investment certification.",
-            ]
-        ),
+        warnings=tuple(report_warnings),
     )
     output_path = roll_output_dir / "roll_intelligence_report.json"
     output_path.write_text(json.dumps(report.as_dict(), indent=2) + "\n", encoding="utf-8")

@@ -47,8 +47,9 @@ def test_official_energy_weights_and_contract_calendars_reconcile():
         "USO", "BNO", "USL", "UGA", "UCO", "SCO", "DBO", "DBE", "DBC",
         "GSG", "BCI", "BCD", "USCI", "COMT", "CMDY", "CRUD", "HEAT",
         "UGAS", "AIGE", "AIGO", "BRNT", "LYTR", "UNG", "UNL", "KMLM", "COM",
+        "PDBC", "HGER", "FTGC", "SDCI", "NBCM", "GCC", "CMOD",
     }
-    assert not ({"OILK", "PDBC", "USE", "FTGC", "PIT", "WTIB", "SDCI", "UHN"} & tickers)
+    assert not ({"OILK", "USE", "PIT", "WTIB", "UHN"} & tickers)
     assert all(str(fund["holdings_acquisition"]).startswith("official_") for fund in funds)
     weights = load_index_weights(PUBLIC_ROLL_ROOT, indexes)
     gsci_weights = [row for row in weights if row.index_id == "SPGSCI"]
@@ -199,18 +200,21 @@ def test_roll_intelligence_keeps_targets_and_observed_holdings_separate(tmp_path
         output_dir=roll_output,
     )
     report = build_roll_intelligence(roll_output, as_of=date(2026, 8, 5))
-    assert result["configured_funds"] == 26
+    assert result["configured_funds"] == 33
     assert result["latest_holding_rows"] == 0
-    assert len(report.funds) == 26
+    assert len(report.funds) == 33
     assert (roll_output / "coverage_certification.csv").exists()
-    assert {fund.certification_code for fund in report.funds} == {"GAP"}
+    assert {fund.certification_code for fund in report.funds} == {"GAP", "C-SWAP"}
     assert report.summary_windows
     gsg = next(fund for fund in report.funds if fund.ticker == "GSG")
     uso = next(fund for fund in report.funds if fund.ticker == "USO")
+    hger = next(fund for fund in report.funds if fund.ticker == "HGER")
     assert len(gsg.mix) == 6
     assert all("official index target" in line.basis for line in gsg.mix)
     assert uso.mix[0].weight_pct is None
     assert "unrestricted automatic source" in uso.mix[0].weight_label
+    assert hger.certification_code == "C-SWAP"
+    assert hger.mix[0].quantity_label == "N/A - no direct fund futures lots"
     payload = json.loads((roll_output / "roll_intelligence_report.json").read_text(encoding="utf-8"))
     assert payload["evidence_boundary"]
 
@@ -259,8 +263,14 @@ def test_public_document_refresh_is_network_optional(tmp_path):
     )
     assert payload["network_enabled"] is False
     assert all(document["status"] == "demo_network_skipped" for document in payload["documents"])
-    assert len(payload["provider_holdings"]) == 26
-    assert all(row["status"] == "demo_network_skipped" for row in payload["provider_holdings"])
+    assert len(payload["provider_holdings"]) == 33
+    assert {row["status"] for row in payload["provider_holdings"]} == {
+        "demo_network_skipped",
+        "unsupported_live_connector",
+    }
+    assert next(row for row in payload["provider_holdings"] if row["ticker"] == "HGER")[
+        "status"
+    ] == "unsupported_live_connector"
     assert payload["normalized_holdings_files"] == []
     assert payload["normalized_roll_schedule_files"] == []
 
@@ -332,8 +342,13 @@ def test_public_provider_normalizers_keep_dates_weights_and_derivative_mix():
     assert provider_as_of == "2026-08-05"
     assert uscf_rows[0]["weight"] == "35.28000000%"
     assert uscf_rows[0]["ticker"] == "CLU6"
+    assert round(uscf_rows[0]["fund_assets"], 2) == round(565_052_640 / 0.3528, 2)
+    assert uscf_rows[0]["fund_assets_currency"] == "USD"
+    assert uscf_rows[0]["fund_assets_as_of"] == "2026-08-05"
 
     html = """
+    <span id="snapshot-netAssets">$400,787,331</span>
+    <span id="price-asOfDate">as of 8/06/2026</span>
     <section id="Holdings">
       <p class="section-header-subtitle">as of 8/05/2026</p>
       <table id="holdings">
@@ -354,6 +369,15 @@ def test_public_provider_normalizers_keep_dates_weights_and_derivative_mix():
     assert proshares_as_of == "2026-08-05"
     assert [row["weight"] for row in proshares_rows] == ["20.73%", "56.64%"]
     assert "SWAP" in proshares_rows[1]["description"]
+    assert all(row["fund_assets"] == 400_787_331 for row in proshares_rows)
+    assert all(row["fund_assets_currency"] == "USD" for row in proshares_rows)
+    assert all(row["fund_assets_as_of"] == "2026-08-06" for row in proshares_rows)
+    _no_aum_as_of, no_aum_rows = parse_proshares_holdings(
+        "UCO",
+        html.replace('<span id="price-asOfDate">as of 8/06/2026</span>', ""),
+    )
+    assert all(row["fund_assets"] == "" for row in no_aum_rows)
+    assert all(row["fund_assets_as_of"] == "" for row in no_aum_rows)
 
 
 def test_kraneshares_and_direxion_normalizers_preserve_direct_signed_lots_and_notional():
@@ -625,6 +649,9 @@ def test_new_official_holding_connectors_preserve_lots_weights_and_lookthrough_n
     assert round(crude["contracts"], 6) == 836.210056
     assert crude["weight"] == "2.46169500%"
     assert crude["contract_expiry"] == "2026-08-20"
+    assert round(crude["fund_assets"]) == 2_573_820_562
+    assert crude["fund_assets_currency"] == "USD"
+    assert crude["fund_assets_as_of"] == "2026-08-04"
 
     ishares_as_of, ishares_rows = normalize_ishares_holdings(
         "COMT",
@@ -655,6 +682,78 @@ HOZ6,Heating Oil Dec 26,FUTURE,0,0,250,10,"Nov 30, 2026"
     assert first_trust_as_of == "2026-08-04"
     assert first_trust_rows[0]["ticker"] == "HOU6"
     assert first_trust_rows[0]["contracts"] == "447.0000"
+    assert round(first_trust_rows[0]["fund_assets"]) == 2_974_259_118
+    assert first_trust_rows[0]["fund_assets_currency"] == "USD"
+    assert first_trust_rows[0]["fund_assets_as_of"] == "2026-08-04"
+
+
+def test_invesco_aum_uses_published_non_futures_value_weight_pairs():
+    provider_as_of, rows = normalize_invesco_holdings(
+        "PDBC",
+        {
+            "effectiveBusinessDate": "2026-08-05",
+            "holdingsFutures": [
+                {
+                    "ticker": "CLU6",
+                    "issuerName": "NYMEX Light Sweet Crude Oil Future",
+                    "securityTypeName": "Commodity Future",
+                    "units": 100,
+                    "marketValueBase": 7_500_000,
+                    "percentageOfTotalNetAssets": None,
+                    "contractExpiryDate": "2026-08-20",
+                }
+            ],
+            "holdingsCollateral": [
+                {
+                    "issuerName": "United States Treasury Bill",
+                    "marketValueBase": 800_000_000,
+                    "percentageOfTotalNetAssets": 80.0,
+                }
+            ],
+        },
+    )
+    assert provider_as_of == "2026-08-05"
+    assert rows[0]["fund_assets"] == 1_000_000_000
+    assert rows[0]["fund_assets_as_of"] == "2026-08-05"
+
+
+def test_invesco_lookthrough_aum_uses_parent_not_subsidiary_percentage_basis():
+    _provider_as_of, rows = normalize_invesco_holdings(
+        "PDBC",
+        {
+            "effectiveBusinessDate": "2026-08-05",
+            "holdings": [
+                {
+                    "ticker": "PARENT-COLLATERAL",
+                    "securityTypeName": "Money Market Fund, Taxable",
+                    "assetClass": "EQUITY",
+                    "marketValueBase": 5_000_000_000,
+                    "percentageOfTotalNetAssets": 80.0,
+                },
+                {
+                    "ticker": "SUBSIDIARY-CASH",
+                    "securityTypeName": "Currency Collateral",
+                    "assetClass": "CASH",
+                    "marketValueBase": 200_000_000,
+                    "percentageOfTotalNetAssets": 10.0,
+                },
+            ],
+            "holdingsFutures": [
+                {
+                    "ticker": "CLU6",
+                    "issuerName": "NYMEX Light Sweet Crude Oil Future",
+                    "securityTypeName": "Commodity Future",
+                    "assetClass": "DERIVATIVE",
+                    "units": 100,
+                    "marketValueBase": 50_000_000,
+                    "percentageOfTotalNetAssets": 2.5,
+                    "contractExpiryDate": "2026-08-20",
+                }
+            ],
+        },
+    )
+
+    assert rows[0]["fund_assets"] == 6_250_000_000
 
 
 def test_dynamic_and_modified_optimum_yield_windows_use_current_public_rules():

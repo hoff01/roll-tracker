@@ -6,7 +6,7 @@ All product names, contract identifiers, enablement, report order, and open-inte
 config\products.toml
 ```
 
-No Python, chart, PDF, or email file needs to be edited when a product is added or reordered. The first `report_order` list is the source of truth for page order, inline image order, filenames, freshness checks, and manifest order.
+No Python, chart, PDF, or email file needs to be edited when a product is added or reordered. The first `report_order` list is the source of truth for product-page order, inline image order, filenames, freshness checks, product roll-pressure coverage, and manifest order. The four overview pages always precede these product pages.
 
 ## Change the PDF and email order
 
@@ -20,13 +20,14 @@ report_order = [
   "gulf_coast_up_down",
   "gulf_coast_jet_up_down",
   "rbob",
+  "natural_gas",
   "wti",
 ]
 ```
 
-The first key becomes PDF page 1 and the first chart embedded in Outlook. The second key becomes page 2, and so on. Removing a key from this list disables that product without deleting its definition. Adding it back re-enables it.
+The first key becomes PDF page 5 and the first product chart embedded in Outlook; pages 1-4 are the overview section. The second key becomes product page 6, and so on. Removing a key from this list disables that product without deleting its definition. Adding it back re-enables it. Every enabled key must also appear in the generated `product_roll_pressure` artifact, even when it has no ETF/fund mapping.
 
-## Add a standard contract
+## Standard contract example
 
 Add the unique key to `report_order`, then add one matching block:
 
@@ -37,7 +38,7 @@ generic_tickers = ["NG1 Comdty"]
 contract_roots = ["NG"]
 ```
 
-On the next run, the pipeline automatically discovers dated contracts, pulls open-interest history, selects the active front and next contract using their exact last-trade dates, adds a PDF page and email image, and includes the product in all freshness and asset checks.
+Natural gas is enabled in the default catalog. On the next run, the pipeline automatically discovers its dated contracts, pulls open-interest history, selects the active front and next contract using their exact last-trade dates, adds the PDF page and email image, includes the product in all freshness and asset checks, and writes its exact front-two OI and matched fund-roll fields to `data\product_roll_pressure.json` and `.csv`.
 
 ## Add an explicit front/deferred pair
 
@@ -125,4 +126,4 @@ The run stops before any data or Outlook work begins when:
 - a product minimum history count exceeds its target; or
 - optional demo values are invalid.
 
-After editing the catalog, double-click `Check_Complete_Roll_Pull.bat`. It validates the file and prints the exact enabled order, both configured generics, contract roots, and the OI profile without contacting the data service or Outlook. Then use `Demo_Complete_Roll_Pull.bat` to create a synthetic draft with the same page and image order.
+After editing the catalog, double-click `Check_Complete_Roll_Pull.bat`. It validates the file and prints the exact enabled order, both configured generics, contract roots, and the OI profile without contacting the data service or Outlook. Then use `Demo_Complete_Roll_Pull.bat` to create a synthetic draft with the same four overview pages and product/image order.

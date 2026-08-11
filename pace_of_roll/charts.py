@@ -3,7 +3,8 @@ from __future__ import annotations
 import math
 import re
 import textwrap
-from datetime import date
+from collections.abc import Iterator
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -20,7 +21,11 @@ from matplotlib.ticker import FuncFormatter, MaxNLocator
 
 from .config import ReportSettings
 from .models import ProductRollReport
+from .roll_pressure import ProductRollPressure
 from roll_tracking.reporting import (
+    PRODUCT_LABELS,
+    ROLL_FOCUS_PRODUCTS,
+    ROLL_FOCUS_SHORT_LABELS,
     FundHoldingDetail,
     RollFocusSummary,
     RollIntelligenceReport,
@@ -973,6 +978,343 @@ def build_roll_summary_figure(
     return fig
 
 
+def _compact_aum(value: float, currency: str) -> str:
+    prefix = "$" if currency.upper() == "USD" else f"{currency.upper()} "
+    if abs(value) >= 1_000_000_000:
+        return f"{prefix}{value / 1_000_000_000:.2f}bn"
+    return f"{prefix}{value / 1_000_000:.1f}m"
+
+
+def build_top_crude_funds_figure(
+    roll_report: RollIntelligenceReport,
+    *,
+    demo: bool,
+    page_number: int,
+    page_count: int,
+) -> plt.Figure:
+    fig = plt.figure(figsize=(8.5, 11), dpi=180, facecolor="white")
+    fig.text(0.07, 0.957, "Top 15 Crude-Exposed Commodity Funds", fontsize=18, color=NAVY, fontweight="bold", ha="left", va="top")
+    fig.text(
+        0.07,
+        0.925,
+        "Ranked by dated official USD AUM; the wider evidence universe remains in the holdings appendix.",
+        fontsize=8.0,
+        color=MUTED,
+        ha="left",
+        va="top",
+    )
+    if demo:
+        fig.text(0.93, 0.978, "SYNTHETIC OI SAMPLE", fontsize=7.5, color="#704f00", fontweight="bold", ha="right", va="center", zorder=10, bbox={"boxstyle": "round,pad=0.25", "facecolor": "#fff3cd", "edgecolor": "#e1bd64"})
+    if len(roll_report.top_crude_funds) < roll_report.top_crude_fund_target:
+        fig.text(
+            0.07,
+            0.892,
+            f"AUM COVERAGE GAP: {len(roll_report.top_crude_funds)} of {roll_report.top_crude_fund_target} requested ranks are currently supportable.",
+            fontsize=7.2,
+            color=RED,
+            fontweight="bold",
+            ha="left",
+        )
+    columns = (
+        (0.07, "RANK", 0.035),
+        (0.105, "FUND / PROVIDER", 0.18),
+        (0.285, "OFFICIAL AUM", 0.13),
+        (0.415, "CRUDE", 0.085),
+        (0.50, "EVIDENCE", 0.15),
+        (0.65, "PUBLISHED / OBSERVED ROLL LOGIC", 0.28),
+    )
+    header_y = 0.845
+    row_height = 0.046
+    fig.add_artist(Rectangle((0.07, header_y), 0.86, 0.034, transform=fig.transFigure, facecolor="#e8edf3", edgecolor=BORDER))
+    for x, label, _width in columns:
+        fig.text(x + 0.004, header_y + 0.017, label, fontsize=5.6, color="#44505f", fontweight="bold", va="center")
+    status_labels = {
+        "provider_announced": "Provider-announced schedule",
+        "projected_methodology": "Published methodology calendar",
+        "published_methodology_dynamic_destination": "Published methodology; destination dynamic",
+        "observed_from_holdings": "Dynamic; observed in holdings",
+        "observed_holdings_only": "Observed holdings only",
+        "dynamic_holdings_history_required": "Dynamic; history required",
+    }
+    for index in range(roll_report.top_crude_fund_target):
+        y = header_y - (index + 1) * row_height
+        background = "white" if index % 2 == 0 else "#f8fafc"
+        fig.add_artist(Rectangle((0.07, y), 0.86, row_height, transform=fig.transFigure, facecolor=background, edgecolor="#e0e5eb", linewidth=0.5))
+        if index >= len(roll_report.top_crude_funds):
+            fig.text(0.075, y + row_height / 2, str(index + 1), fontsize=6.0, color=MUTED, va="center")
+            fig.text(0.109, y + row_height / 2, "Official comparable AUM required", fontsize=6.0, color=RED, va="center")
+            continue
+        fund = roll_report.top_crude_funds[index]
+        crude = " + ".join(ROLL_FOCUS_SHORT_LABELS[product] for product in fund.crude_products)
+        evidence = f"{fund.certification_code} | {fund.holdings_status.replace('_', ' ')}"
+        roll_logic = status_labels.get(fund.roll_status, fund.roll_status.replace("_", " ").title())
+        values = (
+            str(fund.rank),
+            f"{fund.ticker} | {fund.provider}\n{fund.management_style.replace('_', ' ')}: {fund.name}",
+            f"{_compact_aum(fund.fund_assets, fund.fund_assets_currency)}\n{fund.fund_assets_as_of}",
+            crude,
+            evidence,
+            f"{roll_logic}\n{fund.roll_policy}",
+        )
+        wraps = (4, 31, 18, 12, 26, 48)
+        for (x, _label, _width), value, wrap_width in zip(columns, values, wraps, strict=True):
+            fig.text(
+                x + 0.004,
+                y + row_height / 2,
+                _wrapped_cell(value, width=wrap_width, max_lines=2),
+                fontsize=5.25,
+                color=TEXT,
+                va="center",
+                linespacing=1.05,
+            )
+    fig.text(
+        0.07,
+        0.091,
+        "Active funds are included in the AUM rank. A/B rows can disclose component lots; an observed active/dynamic book with no published day enters U only when its exact contract expires in the horizon. Overlay and synthetic rows never receive inferred component lots.",
+        fontsize=6.4,
+        color=MUTED,
+        ha="left",
+        va="bottom",
+        wrap=True,
+    )
+    _add_page_footer(fig, page_number, page_count)
+    return fig
+
+
+def build_product_roll_pressure_figure(
+    pressure: list[ProductRollPressure],
+    roll_report: RollIntelligenceReport,
+    *,
+    demo: bool,
+    page_number: int,
+    page_count: int,
+) -> plt.Figure:
+    fig = plt.figure(figsize=(8.5, 11), dpi=180, facecolor="white")
+    fig.text(0.07, 0.957, "Front-Two Open Interest and Month-End Roll Pressure", fontsize=18, color=NAVY, fontweight="bold", ha="left", va="top")
+    fig.text(
+        0.07,
+        0.925,
+        f"Bloomberg market OI by exact contract; tracked top-{len(roll_report.top_crude_funds)} fund lots and gross scheduled outflow through month-end.",
+        fontsize=8.0,
+        color=MUTED,
+        ha="left",
+        va="top",
+    )
+    if demo:
+        fig.text(0.93, 0.897, "SYNTHETIC OI SAMPLE", fontsize=7.5, color="#704f00", fontweight="bold", ha="right", va="center", zorder=10, bbox={"boxstyle": "round,pad=0.25", "facecolor": "#fff3cd", "edgecolor": "#e1bd64"})
+    columns = (
+        (0.07, "PRODUCT", 0.12),
+        (0.19, "FRONT / EXPIRY", 0.13),
+        (0.32, "FRONT OI", 0.08),
+        (0.40, "TOP-15 FRONT LOTS", 0.12),
+        (0.52, "SECOND / EXPIRY", 0.13),
+        (0.65, "SECOND OI", 0.08),
+        (0.73, "TOP-15 SECOND LOTS", 0.11),
+        (0.84, "MONTH-END ROLL", 0.09),
+    )
+    header_y = 0.85
+    row_height = min(0.078, 0.62 / max(1, len(pressure)))
+    fig.add_artist(Rectangle((0.07, header_y), 0.86, 0.039, transform=fig.transFigure, facecolor="#e8edf3", edgecolor=BORDER))
+    for x, label, _width in columns:
+        fig.text(x + 0.003, header_y + 0.0195, _wrapped_cell(label, width=17, max_lines=2), fontsize=5.4, color="#44505f", fontweight="bold", va="center")
+    for index, row in enumerate(pressure):
+        y = header_y - (index + 1) * row_height
+        fig.add_artist(Rectangle((0.07, y), 0.86, row_height, transform=fig.transFigure, facecolor="white" if index % 2 == 0 else "#f8fafc", edgecolor="#e0e5eb", linewidth=0.5))
+        front_funds = f"{row.tracked_front_gross_lots:,.0f} gross\n{row.tracked_front_signed_lots:+,.0f} signed" if row.roll_product else "N/A"
+        deferred_funds = f"{row.tracked_deferred_gross_lots:,.0f} gross\n{row.tracked_deferred_signed_lots:+,.0f} signed" if row.roll_product else "N/A"
+        month_roll = (
+            f"ALL {row.total_needed_lots_to_month_end:,.0f}\n"
+            f"A {row.announced_lots_to_month_end:,.0f} | M {row.methodology_lots_to_month_end:,.0f}\n"
+            f"U {row.observed_unscheduled_lots_to_month_end:,.0f} | ? {row.unknown_fund_count} / N.A. {row.not_applicable_fund_count}"
+            if row.roll_product
+            else "No ETF mapping"
+        )
+        values = (
+            f"{row.display_name}\nOI {row.oi_as_of}",
+            f"{row.front_contract} | {row.front_contract_month}\nexp {row.front_expiry}",
+            f"{row.front_oi:,.0f}\n{row.front_oi_share_pct:.1f}% nearby",
+            front_funds,
+            f"{row.deferred_contract} | {row.deferred_contract_month}\nexp {row.deferred_expiry}",
+            f"{row.deferred_oi:,.0f}\nnearby {row.nearby_oi:,.0f}",
+            deferred_funds,
+            month_roll,
+        )
+        wraps = (22, 20, 16, 18, 20, 16, 18, 19)
+        for (x, _label, _width), value, wrap_width in zip(columns, values, wraps, strict=True):
+            fig.text(x + 0.003, y + row_height / 2, _wrapped_cell(value, width=wrap_width, max_lines=3), fontsize=5.0, color=TEXT, va="center", linespacing=1.02)
+    panel_y = max(0.15, header_y - len(pressure) * row_height - 0.16)
+    linked = [row for row in pressure if row.roll_product]
+    total_month = sum(row.total_needed_lots_to_month_end for row in linked)
+    announced = sum(row.announced_lots_to_month_end for row in linked)
+    methodology = sum(row.methodology_lots_to_month_end for row in linked)
+    unscheduled = sum(row.observed_unscheduled_lots_to_month_end for row in linked)
+    cards = (
+        ("ALL-IN NEED TO MONTH-END", f"{total_month:,.0f}"),
+        ("DATED A + M", f"{announced + methodology:,.0f}"),
+        ("U: OBSERVED / UNSCHEDULED", f"{unscheduled:,.0f}"),
+        ("UNQUANTIFIED / N.A. LINKS", f"{sum(row.unknown_fund_count for row in linked)} / {sum(row.not_applicable_fund_count for row in linked)}"),
+    )
+    card_width = 0.20
+    for index, (label, value) in enumerate(cards):
+        x = 0.07 + index * 0.215
+        fig.add_artist(Rectangle((x, panel_y), card_width, 0.085, transform=fig.transFigure, facecolor=PALE_BLUE, edgecolor="#c9d6e3", linewidth=0.7))
+        fig.text(x + 0.01, panel_y + 0.058, label, fontsize=5.4, color=MUTED, fontweight="bold", va="center")
+        fig.text(x + 0.01, panel_y + 0.026, value, fontsize=12, color=NAVY, fontweight="bold", va="center")
+    fig.text(
+        0.07,
+        0.079,
+        "Market front OI is the open balance remaining before last trade - not an amount that must roll. A = provider-announced schedule estimate; M = published-methodology projection; U = dated direct fund inventory that must roll or exit by the shown contract expiry, but whose execution day is unpublished. ALL = A + M + residual U after contract-level de-duplication.",
+        fontsize=6.25,
+        color=MUTED,
+        ha="left",
+        va="bottom",
+        wrap=True,
+    )
+    _add_page_footer(fig, page_number, page_count)
+    return fig
+
+
+def build_thirty_day_roll_totals_figure(
+    roll_report: RollIntelligenceReport,
+    pressure: list[ProductRollPressure],
+    *,
+    demo: bool,
+    page_number: int,
+    page_count: int,
+) -> plt.Figure:
+    fig = plt.figure(figsize=(8.5, 11), dpi=180, facecolor="white")
+    start = date.fromisoformat(roll_report.as_of)
+    end = start + timedelta(days=29)
+    fig.text(0.07, 0.957, "Daily Product Roll Lots - Next 30 Calendar Days", fontsize=18, color=NAVY, fontweight="bold", ha="left", va="top")
+    fig.text(
+        0.07,
+        0.925,
+        f"{start.strftime('%b')} {start.day} through {end.strftime('%b')} {end.day}, {end.year} | Gross indicative outgoing lots across the ranked top-15 scope.",
+        fontsize=8.0,
+        color=MUTED,
+        ha="left",
+        va="top",
+    )
+    if demo:
+        fig.text(0.93, 0.978, "SYNTHETIC OI SAMPLE", fontsize=7.5, color="#704f00", fontweight="bold", ha="right", va="center", zorder=10, bbox={"boxstyle": "round,pad=0.25", "facecolor": "#fff3cd", "edgecolor": "#e1bd64"})
+    product_order = [product for product in ROLL_FOCUS_PRODUCTS]
+    dates = sorted({row.roll_date for row in roll_report.daily_product_roll_totals})
+    by_key = {(row.roll_date, row.product): row for row in roll_report.daily_product_roll_totals}
+    columns = [(0.07, "DATE", 0.13)]
+    for index, product in enumerate(product_order):
+        columns.append((0.20 + index * 0.105, ROLL_FOCUS_SHORT_LABELS[product], 0.105))
+    columns.append((0.83, "ALL ENERGY", 0.10))
+    header_y = 0.855
+    fig.add_artist(Rectangle((0.07, header_y), 0.86, 0.039, transform=fig.transFigure, facecolor="#e8edf3", edgecolor=BORDER))
+    for x, label, _width in columns:
+        fig.text(x + 0.004, header_y + 0.0195, label, fontsize=5.8, color="#44505f", fontweight="bold", va="center")
+    row_height = min(0.032, 0.69 / max(1, len(dates) + 3))
+    announced_totals = {product: 0.0 for product in product_order}
+    methodology_totals = {product: 0.0 for product in product_order}
+    for row_index, roll_date in enumerate(dates):
+        y = header_y - (row_index + 1) * row_height
+        fig.add_artist(Rectangle((0.07, y), 0.86, row_height, transform=fig.transFigure, facecolor="white" if row_index % 2 == 0 else "#f8fafc", edgecolor="#e0e5eb", linewidth=0.45))
+        day = date.fromisoformat(roll_date)
+        fig.text(0.075, y + row_height / 2, f"{day.strftime('%a %b')} {day.day}", fontsize=5.7, color=TEXT, va="center")
+        all_energy = 0.0
+        for product_index, product in enumerate(product_order):
+            item = by_key.get((roll_date, product))
+            value = item.total_lots if item else 0.0
+            if item:
+                announced_totals[product] += item.announced_lots
+                methodology_totals[product] += item.methodology_lots
+            all_energy += value
+            if not item:
+                label = "-"
+            else:
+                label = f"A {item.announced_lots:,.0f}\nM {item.methodology_lots:,.0f}"
+            fig.text(0.204 + product_index * 0.105, y + row_height / 2, label, fontsize=5.0, color=TEXT, va="center", linespacing=0.9)
+        fig.text(0.834, y + row_height / 2, f"{all_energy:,.0f}", fontsize=5.5, color=NAVY, fontweight="bold", va="center")
+    total_y = header_y - (len(dates) + 1) * row_height
+    fig.add_artist(Rectangle((0.07, total_y), 0.86, row_height, transform=fig.transFigure, facecolor=PALE_BLUE, edgecolor=NAVY, linewidth=0.75))
+    fig.text(0.075, total_y + row_height / 2, "DATED A / M", fontsize=5.8, color=NAVY, fontweight="bold", va="center")
+    for product_index, product in enumerate(product_order):
+        fig.text(
+            0.204 + product_index * 0.105,
+            total_y + row_height / 2,
+            f"A {announced_totals[product]:,.0f}\nM {methodology_totals[product]:,.0f}",
+            fontsize=4.9,
+            color=NAVY,
+            fontweight="bold",
+            va="center",
+            linespacing=0.9,
+        )
+    scheduled_total = sum(announced_totals.values()) + sum(methodology_totals.values())
+    fig.text(0.834, total_y + row_height / 2, f"{scheduled_total:,.0f}", fontsize=5.8, color=NAVY, fontweight="bold", va="center")
+
+    pressure_by_product = {row.roll_product: row for row in pressure if row.roll_product}
+    unscheduled_y = total_y - row_height
+    fig.add_artist(Rectangle((0.07, unscheduled_y), 0.86, row_height, transform=fig.transFigure, facecolor="#fff8e8", edgecolor="#d8b25c", linewidth=0.65))
+    fig.text(0.075, unscheduled_y + row_height / 2, "U BY EXPIRY", fontsize=5.8, color="#704f00", fontweight="bold", va="center")
+    unscheduled_total = 0.0
+    for product_index, product in enumerate(product_order):
+        value = (
+            pressure_by_product[product].observed_unscheduled_lots_next_30_days
+            if product in pressure_by_product
+            else 0.0
+        )
+        unscheduled_total += value
+        fig.text(0.204 + product_index * 0.105, unscheduled_y + row_height / 2, f"U {value:,.0f}", fontsize=5.1, color="#704f00", fontweight="bold", va="center")
+    fig.text(0.834, unscheduled_y + row_height / 2, f"{unscheduled_total:,.0f}", fontsize=5.8, color="#704f00", fontweight="bold", va="center")
+
+    all_in_y = unscheduled_y - row_height
+    fig.add_artist(Rectangle((0.07, all_in_y), 0.86, row_height, transform=fig.transFigure, facecolor=NAVY, edgecolor=NAVY, linewidth=0.75))
+    fig.text(0.075, all_in_y + row_height / 2, "ALL-IN NEED", fontsize=5.8, color="white", fontweight="bold", va="center")
+    all_in_total = 0.0
+    for product_index, product in enumerate(product_order):
+        dated = announced_totals[product] + methodology_totals[product]
+        unscheduled_value = (
+            pressure_by_product[product].observed_unscheduled_lots_next_30_days
+            if product in pressure_by_product
+            else 0.0
+        )
+        value = dated + unscheduled_value
+        all_in_total += value
+        fig.text(0.204 + product_index * 0.105, all_in_y + row_height / 2, f"{value:,.0f}", fontsize=5.2, color="white", fontweight="bold", va="center")
+    fig.text(0.834, all_in_y + row_height / 2, f"{all_in_total:,.0f}", fontsize=5.8, color="white", fontweight="bold", va="center")
+    unscheduled_positions = [
+        item
+        for row in pressure
+        for item in row.observed_unscheduled_positions_next_30_days
+    ]
+    if unscheduled_positions:
+        deadline_labels = [
+            f"{item.fund_ticker} {item.contract} {item.residual_lots:,.0f} by {item.contract_expiry}"
+            for item in unscheduled_positions[:6]
+        ]
+        if len(unscheduled_positions) > 6:
+            deadline_labels.append(f"+{len(unscheduled_positions) - 6} more in JSON/CSV")
+        fig.text(
+            0.07,
+            max(0.105, all_in_y - 0.020),
+            "U deadlines: " + "; ".join(deadline_labels),
+            fontsize=5.7,
+            color="#704f00",
+            ha="left",
+            va="top",
+            wrap=True,
+        )
+    if not dates:
+        fig.text(0.50, 0.62, "No quantified announced or methodology-based roll lots fall in this 30-day window.", fontsize=9, color=MUTED, ha="center")
+    fig.text(
+        0.07,
+        0.079,
+        "Only dates with quantified A/M lots are listed. U is not assigned to a guessed trading day: it is residual dated direct inventory that must roll or exit by contract expiry inside the 30-day window. ALL-IN NEED = dated A + M + U after matching and deducting already scheduled lots by fund, product, and delivery month. Synthetic and swap counterparty hedge lots remain N/A.",
+        fontsize=6.25,
+        color=MUTED,
+        ha="left",
+        va="bottom",
+        wrap=True,
+    )
+    _add_page_footer(fig, page_number, page_count)
+    return fig
+
+
 def _fund_status_color(fund: FundHoldingDetail) -> str:
     return (
         GREEN
@@ -1012,7 +1354,11 @@ def _fund_card(fig: plt.Figure, fund: FundHoldingDetail, *, x: float, y: float, 
     fig.text(
         x + 0.014,
         y + height - 0.078,
-        textwrap.shorten(fund.benchmark_or_strategy, width=112, placeholder="..."),
+        textwrap.shorten(
+            f"{fund.management_style.replace('_', ' ')} | {fund.benchmark_or_strategy}",
+            width=112,
+            placeholder="...",
+        ),
         fontsize=7.0,
         color=TEXT,
         va="center",
@@ -1096,8 +1442,7 @@ def build_holdings_appendix_figures(
     demo: bool,
     first_page_number: int,
     page_count: int,
-) -> list[plt.Figure]:
-    pages: list[plt.Figure] = []
+) -> Iterator[plt.Figure]:
     chunks = _holdings_appendix_chunks(roll_report)
     for page_offset, chunk in enumerate(chunks):
         figure = plt.figure(figsize=(8.5, 11), dpi=180, facecolor="white")
@@ -1112,7 +1457,7 @@ def build_holdings_appendix_figures(
             va="top",
         )
         if demo:
-            figure.text(0.93, 0.957, "SYNTHETIC OI SAMPLE", fontsize=7.5, color="#8a6100", fontweight="bold", ha="right", va="top")
+            figure.text(0.93, 0.985, "SYNTHETIC OI SAMPLE", fontsize=7.5, color="#8a6100", fontweight="bold", ha="right", va="top")
         dense_single = len(chunk) == 1 and len(chunk[0].mix) > 6
         if dense_single:
             _fund_card(figure, chunk[0], x=0.07, y=0.075, width=0.86, height=0.815)
@@ -1122,8 +1467,7 @@ def build_holdings_appendix_figures(
                 _fund_card(figure, fund, x=0.07, y=card_y, width=0.86, height=0.385)
         page_number = first_page_number + page_offset
         _add_page_footer(figure, page_number, page_count)
-        pages.append(figure)
-    return pages
+        yield figure
 
 
 def render_reports(
@@ -1134,6 +1478,7 @@ def render_reports(
     *,
     demo: bool,
     roll_report: RollIntelligenceReport,
+    product_roll_pressure: list[ProductRollPressure],
 ) -> dict[str, Path]:
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
     image_dir.mkdir(parents=True, exist_ok=True)
@@ -1144,7 +1489,8 @@ def render_reports(
         "Keywords": "open interest, futures, pace of roll, index holdings, roll calendar",
     }
     appendix_pages = holdings_appendix_page_count(roll_report)
-    page_count = 1 + len(reports) + appendix_pages
+    overview_page_count = 4
+    page_count = overview_page_count + len(reports) + appendix_pages
     with PdfPages(pdf_path, metadata=metadata) as pdf:
         summary_figure = build_roll_summary_figure(
             roll_report,
@@ -1154,8 +1500,34 @@ def render_reports(
         )
         pdf.savefig(summary_figure, facecolor="white")
         plt.close(summary_figure)
+        top_funds_figure = build_top_crude_funds_figure(
+            roll_report,
+            demo=demo,
+            page_number=2,
+            page_count=page_count,
+        )
+        pdf.savefig(top_funds_figure, facecolor="white")
+        plt.close(top_funds_figure)
+        pressure_figure = build_product_roll_pressure_figure(
+            product_roll_pressure,
+            roll_report,
+            demo=demo,
+            page_number=3,
+            page_count=page_count,
+        )
+        pdf.savefig(pressure_figure, facecolor="white")
+        plt.close(pressure_figure)
+        daily_totals_figure = build_thirty_day_roll_totals_figure(
+            roll_report,
+            product_roll_pressure,
+            demo=demo,
+            page_number=4,
+            page_count=page_count,
+        )
+        pdf.savefig(daily_totals_figure, facecolor="white")
+        plt.close(daily_totals_figure)
         for product_index, report in enumerate(reports, start=1):
-            page_number = product_index + 1
+            page_number = product_index + overview_page_count
             figure = build_product_figure(
                 report,
                 report_settings,
@@ -1171,7 +1543,7 @@ def render_reports(
         appendix_figures = build_holdings_appendix_figures(
             roll_report,
             demo=demo,
-            first_page_number=2 + len(reports),
+            first_page_number=overview_page_count + 1 + len(reports),
             page_count=page_count,
         )
         for figure in appendix_figures:

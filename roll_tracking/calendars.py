@@ -60,6 +60,16 @@ MULTI_TENOR_WTI_LEADS = {
     12: (2, 3, 4),
 }
 
+# Bloomberg Commodity Balanced WTI Table 3. The monthly tuple is the WTI
+# contract held at the start of each named calculation month. The annual
+# sleeves roll once per year and remain explicit no-change rows in every other
+# monthly calculation window.
+BCBCLI_MONTHLY_LEADS = (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2)
+BCBCLI_JUNE_ROLL_MONTH = 3
+# Table 3 shows December as the lead through September and December+1 from
+# October onward, so the effective Z -> Z+1 roll occurs in September.
+BCBCLI_DECEMBER_ROLL_MONTH = 9
+
 BCOM_SINGLE_COMPONENT_INDEXES = {
     "BCOMCO4T": ("brent", "brent_subindex"),
     "BCOMHO4T": ("ulsd", "heating_oil_subindex"),
@@ -93,6 +103,7 @@ BEMEW_ENERGY_LEADS = {
 MARKET_CALENDAR_NAMES = {
     "us_energy_projected": "CMEGlobex_EnergyAndMetals",
     "cme_group_energy_projected": "CMEGlobex_EnergyAndMetals",
+    "nymex_projected": "CMEGlobex_EnergyAndMetals",
     "nyse_projected": "NYSE",
 }
 
@@ -168,6 +179,7 @@ def projected_business_days(
     supported = {
         "us_energy_projected",
         "cme_group_energy_projected",
+        "nymex_projected",
         "nyse_projected",
         "bcom_business_days_projected",
         "bloomberg_business_days_projected",
@@ -285,6 +297,51 @@ def _bemew_contract_pair(product: str, year: int, month: int) -> tuple[str, str]
     return (
         format_contract(product, from_year, from_month),
         format_contract(product, to_year, to_month),
+    )
+
+
+def _bcbcli_contract_pairs(
+    year: int,
+    month: int,
+) -> tuple[tuple[str, str, str, bool], ...]:
+    """Return the three Table 3 WTI sleeve paths for a calculation month.
+
+    No-change annual sleeves are deliberately returned rather than omitted:
+    the methodology still runs its two-day calculation window, but there is no
+    effective futures roll for that sleeve.
+    """
+    next_year, next_month = _month_at_offset(date(year, month, 1), 1)
+    monthly_from_month = BCBCLI_MONTHLY_LEADS[month - 1]
+    monthly_to_month = BCBCLI_MONTHLY_LEADS[next_month - 1]
+    monthly_from_year = year + (1 if monthly_from_month < month else 0)
+    monthly_to_year = next_year + (1 if monthly_to_month < next_month else 0)
+
+    june_from_year = year if month <= BCBCLI_JUNE_ROLL_MONTH else year + 1
+    june_to_year = (
+        june_from_year + 1 if month == BCBCLI_JUNE_ROLL_MONTH else june_from_year
+    )
+    december_from_year = year if month <= BCBCLI_DECEMBER_ROLL_MONTH else year + 1
+    december_to_year = (
+        december_from_year + 1
+        if month == BCBCLI_DECEMBER_ROLL_MONTH
+        else december_from_year
+    )
+
+    monthly_from = format_contract("wti", monthly_from_year, monthly_from_month)
+    monthly_to = format_contract("wti", monthly_to_year, monthly_to_month)
+    june_from = format_contract("wti", june_from_year, 6)
+    june_to = format_contract("wti", june_to_year, 6)
+    december_from = format_contract("wti", december_from_year, 12)
+    december_to = format_contract("wti", december_to_year, 12)
+    return (
+        ("monthly", monthly_from, monthly_to, monthly_from != monthly_to),
+        ("june_annual", june_from, june_to, june_from != june_to),
+        (
+            "december_annual",
+            december_from,
+            december_to,
+            december_from != december_to,
+        ),
     )
 
 
@@ -552,12 +609,7 @@ def generate_methodology_events(
                         )
                     )
             elif index_id == "BCBCLI":
-                sleeves = ["monthly"]
-                if month == 6:
-                    sleeves.append("june_annual")
-                if month == 12:
-                    sleeves.append("december_annual")
-                for sleeve in sleeves:
+                for sleeve, lead, following, active in _bcbcli_contract_pairs(year, month):
                     result.extend(
                         _event_rows(
                             index=index,
@@ -566,6 +618,20 @@ def generate_methodology_events(
                             dates=dates,
                             sleeve=sleeve,
                             sleeve_weight_pct=float(index["sleeve_weight_pct"]),
+                            from_contract=lead,
+                            to_contract=following,
+                            status=(
+                                "projected_methodology"
+                                if active
+                                else "projected_no_contract_change"
+                            ),
+                            notes=(
+                                f"Projected Bloomberg Commodity Balanced WTI {sleeve.replace('_', ' ')} "
+                                "transition from the published Table 3 contract calendar."
+                                if active
+                                else f"Projected calculation window; the Bloomberg Commodity Balanced WTI "
+                                f"{sleeve.replace('_', ' ')} contract is unchanged."
+                            ),
                         )
                     )
             else:

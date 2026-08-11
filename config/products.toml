@@ -11,6 +11,7 @@ report_order = [
   "gulf_coast_up_down",
   "gulf_coast_jet_up_down",
   "rbob",
+  "natural_gas",
   "wti",
 ]
 
@@ -109,6 +110,13 @@ common_name = "RBOB Gasoline"
 generic_tickers = ["XB1 Comdty"]
 contract_roots = ["XB"]
 demo_open_interest_scale = 105000
+demo_expiry_rule = "previous_month_end"
+
+[products.natural_gas]
+common_name = "Natural Gas"
+generic_tickers = ["NG1 Comdty"]
+contract_roots = ["NG"]
+demo_open_interest_scale = 150000
 demo_expiry_rule = "previous_month_end"
 
 [products.wti]

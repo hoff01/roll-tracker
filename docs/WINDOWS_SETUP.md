@@ -23,7 +23,7 @@ Logs:               %LOCALAPPDATA%\CompleteRollPull\logs
 
 Set `COMPLETE_ROLL_PULL_RUNTIME_ROOT` before running the BAT if a different user-local output root is required. The older `PACE_OF_ROLL_RUNTIME_ROOT` name remains accepted for backward compatibility.
 
-Each timestamped run contains the combined PDF, HTML preview, seven inline product images, normalized public roll/holdings files, public-source retrieval status, and a complete manifest. No provider token or raw provider HTML is retained.
+Each timestamped run contains the combined PDF, HTML preview, eight inline product images, normalized public roll/holdings files, `roll_intelligence_report.json`, `data\product_roll_pressure.json`, `data\product_roll_pressure.csv`, public-source retrieval status, and a complete manifest. No provider token or raw provider HTML is retained.
 
 ## Bloomberg unavailable
 
@@ -39,7 +39,7 @@ Retries stop at the availability boundary. The application never automatically c
 
 ## Stale or incomplete Bloomberg data
 
-Outlook is not invoked when the latest common front/deferred OI is too old, product dates are out of sync, any configured page image fails validation, or the run directory does not contain exactly one valid combined PDF. Validation requires the opening roll summary, every ordered product page, and every fund appendix entry. The command window and log show the product/date or report asset that failed. Defaults are controlled by `max_data_age_business_days` and `max_product_date_spread_business_days` in `config\settings.toml`.
+Outlook is not invoked when the latest common front/deferred OI is too old, product dates are out of sync, any configured page image fails validation, or the run directory does not contain exactly one valid combined PDF. Validation requires all four overview pages, exact product roll-pressure coverage for every configured OI product, every ordered product page, and every fund appendix entry. The command window and log show the product/date or report asset that failed. Defaults are controlled by `max_data_age_business_days` and `max_product_date_spread_business_days` in `config\settings.toml`.
 
 ## Product catalog
 

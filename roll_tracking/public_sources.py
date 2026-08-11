@@ -6,6 +6,7 @@ import hashlib
 import html
 import io
 import json
+import math
 import re
 import statistics
 import time
@@ -25,7 +26,7 @@ from .contracts import parse_contract
 
 MAX_PUBLIC_DOCUMENT_BYTES = 30 * 1024 * 1024
 MAX_PUBLIC_DATA_BYTES = 8 * 1024 * 1024
-USER_AGENT = "CompleteRollPull/2.3 public-provider-refresh"
+USER_AGENT = "CompleteRollPull/2.4 public-provider-refresh"
 USCF_TOKEN_URL = (
     "https://www.uscfinvestments.com/site-template/assets/javascript/api_key.php"
 )
@@ -405,6 +406,17 @@ def normalize_uscf_holdings(
     if not payload:
         raise ValueError(f"USCF returned no holdings for {ticker}")
     provider_as_of = _iso_date(payload[0].get("asofdate"))
+    fund_assets = _implied_fund_assets(
+        [
+            item
+            for item in payload
+            if isinstance(item, dict)
+            and str(item.get("possessionname") or "").casefold() == "hold"
+        ],
+        weight_field="weight",
+        value_field="marketvalue",
+        weight_scale_to_percent=100.0,
+    )
     rows: list[dict[str, Any]] = []
     for item in payload:
         if str(item.get("possessionname") or "").casefold() != "hold":
@@ -423,6 +435,9 @@ def normalize_uscf_holdings(
                 "market_value": item.get("marketvalue") if item.get("marketvalue") is not None else "",
                 "contracts": item.get("shares") if item.get("shares") is not None else "",
                 "contract_expiry": "",
+                "fund_assets": "" if fund_assets is None else fund_assets,
+                "fund_assets_currency": "USD" if fund_assets is not None else "",
+                "fund_assets_as_of": provider_as_of if fund_assets is not None else "",
             }
         )
     if not rows:
@@ -441,6 +456,10 @@ class _ProSharesHoldingsParser(HTMLParser):
         self.current_row: list[str] | None = None
         self.rows: list[list[str]] = []
         self.as_of_text: list[str] = []
+        self.net_assets_tag = ""
+        self.net_assets_as_of_tag = ""
+        self.net_assets_text: list[str] = []
+        self.net_assets_as_of_text: list[str] = []
 
     @staticmethod
     def _attrs(attrs: list[tuple[str, str | None]]) -> dict[str, str]:
@@ -448,6 +467,11 @@ class _ProSharesHoldingsParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = self._attrs(attrs)
+        element_id = values.get("id", "").casefold()
+        if element_id == "snapshot-netassets":
+            self.net_assets_tag = tag
+        if element_id == "price-asofdate":
+            self.net_assets_as_of_tag = tag
         if tag == "section" and values.get("id", "").casefold() == "holdings":
             self.in_holdings_section = True
         if not self.in_holdings_section:
@@ -463,6 +487,10 @@ class _ProSharesHoldingsParser(HTMLParser):
             self.current_cell = []
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == self.net_assets_tag:
+            self.net_assets_tag = ""
+        if tag == self.net_assets_as_of_tag:
+            self.net_assets_as_of_tag = ""
         if tag == "p" and self.in_as_of:
             self.in_as_of = False
         if self.in_holdings_table and tag in {"th", "td"} and self.in_cell:
@@ -480,6 +508,10 @@ class _ProSharesHoldingsParser(HTMLParser):
             self.in_holdings_section = False
 
     def handle_data(self, data: str) -> None:
+        if self.net_assets_tag:
+            self.net_assets_text.append(data)
+        if self.net_assets_as_of_tag:
+            self.net_assets_as_of_text.append(data)
         if self.in_as_of:
             self.as_of_text.append(data)
         if self.in_cell:
@@ -504,6 +536,25 @@ def parse_proshares_holdings(
     if not as_of_match:
         raise ValueError(f"ProShares {ticker} page did not contain a holdings as-of date")
     provider_as_of = datetime.strptime(as_of_match.group(1), "%m/%d/%Y").date().isoformat()
+    net_assets_match = re.search(
+        r"\$?\s*([0-9][0-9,]*(?:\.\d+)?)",
+        " ".join(parser.net_assets_text),
+    )
+    net_assets_as_of_match = re.search(
+        r"as\s+of\s+(\d{1,2}/\d{1,2}/\d{4})",
+        " ".join(parser.net_assets_as_of_text),
+        re.IGNORECASE,
+    )
+    fund_assets = (
+        _provider_float(net_assets_match.group(1))
+        if net_assets_match and net_assets_as_of_match
+        else None
+    )
+    fund_assets_as_of = (
+        datetime.strptime(net_assets_as_of_match.group(1), "%m/%d/%Y").date().isoformat()
+        if fund_assets is not None and net_assets_as_of_match
+        else ""
+    )
     if len(parser.rows) < 2:
         raise ValueError(f"ProShares {ticker} page did not contain a holdings table")
     headers = [_header_key(value) for value in parser.rows[0]]
@@ -530,6 +581,9 @@ def parse_proshares_holdings(
                 "market_value": cell(source_row, "market_value"),
                 "contracts": cell(source_row, "shares_contracts"),
                 "contract_expiry": "",
+                "fund_assets": "" if fund_assets is None else fund_assets,
+                "fund_assets_currency": "USD" if fund_assets is not None else "",
+                "fund_assets_as_of": fund_assets_as_of,
             }
         )
     if not rows:
@@ -560,6 +614,53 @@ def normalize_invesco_holdings(
     positions = payload.get("holdingsFutures")
     if not isinstance(positions, list):
         raise ValueError(f"Invesco {ticker} response did not contain holdingsFutures")
+    combined_holdings = payload.get("holdings")
+    published_collections = (
+        [combined_holdings]
+        if isinstance(combined_holdings, list)
+        else [
+            value
+            for key, value in payload.items()
+            if str(key).casefold().startswith("holdings") and isinstance(value, list)
+        ]
+    )
+    published_value_weight_pairs = [
+        item
+        for collection in published_collections
+        for item in collection
+        if isinstance(item, dict)
+        and "marketValueBase" in item
+        and "percentageOfTotalNetAssets" in item
+    ]
+    # A subsidiary look-through response can mix percentages calculated on the
+    # parent ETF NAV with percentages calculated on a smaller Cayman book. The
+    # largest disclosed non-derivative holding belongs to the parent collateral
+    # book and therefore carries the parent-fund percentage basis. Fall back to
+    # the largest disclosed value of any type when a futures-only response is
+    # supplied (as some non-look-through Invesco endpoints do).
+    non_derivative_pairs = [
+        item
+        for item in published_value_weight_pairs
+        if "future" not in str(item.get("securityTypeName") or "").casefold()
+        and str(item.get("assetClass") or "").casefold() != "derivative"
+    ]
+    largest_parent_pair = (
+        max(
+            non_derivative_pairs,
+            key=lambda item: abs(_provider_float(item.get("marketValueBase")) or 0.0),
+        )
+        if non_derivative_pairs
+        else None
+    )
+    fund_assets = _implied_fund_assets(
+        (
+            [largest_parent_pair]
+            if largest_parent_pair is not None
+            else published_value_weight_pairs
+        ),
+        weight_field="percentageOfTotalNetAssets",
+        value_field="marketValueBase",
+    )
     aggregated: dict[tuple[str, str], dict[str, Any]] = {}
     for item in positions:
         if not isinstance(item, dict):
@@ -595,6 +696,9 @@ def normalize_invesco_holdings(
         if abs(float(row["contracts"])) < 1e-10 and abs(float(row["exposure_value"])) < 0.01:
             continue
         row["weight"] = f"{float(row['weight']):.8f}%"
+        row["fund_assets"] = "" if fund_assets is None else fund_assets
+        row["fund_assets_currency"] = "USD" if fund_assets is not None else ""
+        row["fund_assets_as_of"] = provider_as_of if fund_assets is not None else ""
         rows.append(row)
     if not rows:
         raise ValueError(f"Invesco {ticker} response contained no commodity futures")
@@ -661,19 +765,25 @@ def normalize_ishares_holdings(
 
 
 def _implied_fund_assets(
-    rows: list[dict[str, str]],
+    rows: list[dict[str, Any]],
     *,
     weight_field: str,
     value_field: str,
+    weight_scale_to_percent: float = 1.0,
 ) -> float | None:
     """Estimate net assets only from provider-published value/weight pairs."""
     estimates: list[float] = []
     for row in rows:
         weight = _provider_float(row.get(weight_field))
         value = _provider_float(row.get(value_field))
-        if weight is None or value is None or abs(weight) < 0.01 or value <= 0:
+        if weight is None or value is None:
             continue
-        estimates.append(value / (abs(weight) / 100.0))
+        weight_percent = abs(weight) * weight_scale_to_percent
+        if weight_percent < 0.01 or abs(value) < 0.01:
+            continue
+        if weight * value < 0:
+            continue
+        estimates.append(abs(value) / (weight_percent / 100.0))
     return statistics.median(estimates) if estimates else None
 
 
@@ -1072,6 +1182,253 @@ def normalize_amundi_factsheet(
     return normalize_amundi_factsheet_text(ticker, text)
 
 
+INVESCO_UCITS_ENERGY_EXPOSURES = (
+    (
+        "brent",
+        "Brent Crude",
+        r"Intercontinental\s+Exchange\s+Europe\s+Brent\s+Crude.*?Energy\s+Future\s+([0-9]+(?:\.[0-9]+)?)",
+    ),
+    (
+        "wti",
+        "WTI Crude Oil",
+        r"Light\s+Sweet\s+Crude\s+Oil\s*\(WTI\).*?Energy\s+Future\s+([0-9]+(?:\.[0-9]+)?)",
+    ),
+    (
+        "natural_gas",
+        "Henry Hub Natural Gas",
+        r"Henry\s+Hub\s+Natural\s+Gas.*?Energy\s+Future\s+([0-9]+(?:\.[0-9]+)?)",
+    ),
+    (
+        "gasoil",
+        "Low Sulphur Gasoil",
+        r"Low\s+Sulphur\s+Gasoil.*?Energy\s+Future\s+([0-9]+(?:\.[0-9]+)?)",
+    ),
+)
+
+
+def normalize_invesco_ucits_key_stats(
+    ticker: str,
+    payload: dict[str, Any],
+    *,
+    expected_isin: str,
+) -> dict[str, Any]:
+    if str(payload.get("isin") or "").upper() != expected_isin.upper():
+        raise ValueError(f"Invesco {ticker} key-stats response did not match {expected_isin}")
+    currency = str(payload.get("currency") or "").upper()
+    if currency != "USD":
+        raise ValueError(f"Invesco {ticker} key-stats response was not USD")
+    stats = payload.get("keyStats")
+    if not isinstance(stats, list):
+        raise ValueError(f"Invesco {ticker} key-stats response did not contain keyStats")
+    aum = next(
+        (
+            item
+            for item in stats
+            if isinstance(item, dict) and item.get("name") == "assetsUnderManagement"
+        ),
+        None,
+    )
+    if aum is None:
+        raise ValueError(f"Invesco {ticker} key-stats response omitted assetsUnderManagement")
+    fund_assets = _provider_float(aum.get("value"))
+    if fund_assets is None or not math.isfinite(fund_assets) or fund_assets <= 0:
+        raise ValueError(f"Invesco {ticker} key-stats AUM was not a positive finite value")
+    fund_assets_as_of = _iso_date(aum.get("asOfDate"))
+    return {
+        "fund_assets": fund_assets,
+        "fund_assets_currency": currency,
+        "fund_assets_as_of": fund_assets_as_of,
+        "aum_acquisition": "official_invesco_key_stats_api",
+    }
+
+
+def normalize_invesco_ucits_swap_counterparties(
+    ticker: str,
+    payload: dict[str, Any],
+    *,
+    expected_isin: str,
+) -> dict[str, Any]:
+    if str(payload.get("isin") or "").upper() != expected_isin.upper():
+        raise ValueError(f"Invesco {ticker} swaps response did not match {expected_isin}")
+    effective_date = _iso_date(payload.get("effectiveDate"))
+    counterparties = payload.get("swapsCounterParties")
+    if not isinstance(counterparties, list) or not counterparties:
+        raise ValueError(f"Invesco {ticker} swaps response contained no counterparties")
+    normalized: list[dict[str, Any]] = []
+    for item in counterparties:
+        if not isinstance(item, dict):
+            raise ValueError(f"Invesco {ticker} swaps response contained an invalid counterparty")
+        name = " ".join(str(item.get("name") or "").split())
+        weight = _provider_float(item.get("weight"))
+        if not name or weight is None or not math.isfinite(weight) or weight < 0:
+            raise ValueError(f"Invesco {ticker} swaps response contained an invalid counterparty")
+        normalized.append({"name": name, "weight_pct": weight})
+    weight_total = sum(float(item["weight_pct"]) for item in normalized)
+    if abs(weight_total - 100.0) > 0.02:
+        raise ValueError(
+            f"Invesco {ticker} swap counterparty weights sum to {weight_total:.6f}, not 100"
+        )
+    return {
+        "swap_effective_date": effective_date,
+        "swap_counterparties": normalized,
+        "swap_counterparty_weight_pct": weight_total,
+        "swap_quantity_basis": (
+            "Counterparty allocation only; no direct fund or counterparty hedge futures lots disclosed"
+        ),
+    }
+
+
+def normalize_invesco_ucits_factsheet_text(
+    ticker: str,
+    text: str,
+    *,
+    metrics: dict[str, Any] | None = None,
+    expected_isin: str = "IE00BD6FTQ80",
+) -> tuple[str, list[dict[str, Any]], dict[str, Any]]:
+    compact = " ".join(text.replace("ﬁ", "fi").split())
+    required_markers = (
+        expected_isin,
+        "CMOD",
+        "BCOMTR",
+        "Replication method Synthetic",
+        "Domicile Ireland",
+        "passively managed",
+    )
+    missing = [marker for marker in required_markers if marker.casefold() not in compact.casefold()]
+    if missing:
+        raise ValueError(
+            f"Invesco {ticker} factsheet omitted required marker(s): {', '.join(missing)}"
+        )
+    date_match = re.search(
+        r"\bAs\s+of\s+(\d{1,2}\s+[A-Za-z]+\s+\d{4})\b",
+        compact,
+        re.IGNORECASE,
+    )
+    if not date_match:
+        raise ValueError(f"Invesco {ticker} factsheet did not contain a report date")
+    try:
+        document_as_of = datetime.strptime(
+            date_match.group(1).title(),
+            "%d %B %Y",
+        ).date().isoformat()
+    except ValueError as exc:
+        raise ValueError(f"Invesco {ticker} factsheet contained an invalid report date") from exc
+    aum_match = re.search(
+        r"\bFund\s+size\s+([A-Z]{3})\s+([0-9.,]+)\s*([mb])\b",
+        compact,
+        re.IGNORECASE,
+    )
+    if not aum_match:
+        raise ValueError(f"Invesco {ticker} factsheet did not contain fund size")
+    factsheet_currency = aum_match.group(1).upper()
+    factsheet_number = _provider_float(aum_match.group(2))
+    if factsheet_number is None or not math.isfinite(factsheet_number) or factsheet_number <= 0:
+        raise ValueError(f"Invesco {ticker} factsheet fund size was invalid")
+    factsheet_scale = 1_000_000_000.0 if aum_match.group(3).casefold() == "b" else 1_000_000.0
+    factsheet_assets = factsheet_number * factsheet_scale
+    energy_match = re.search(
+        r"\bEnergy\s+([0-9]+(?:\.[0-9]+)?)\b",
+        compact,
+        re.IGNORECASE,
+    )
+    if not energy_match:
+        raise ValueError(f"Invesco {ticker} factsheet did not contain the energy allocation")
+    energy_weight = float(energy_match.group(1))
+    parsed_components: list[tuple[str, str, float]] = []
+    for product, component_name, pattern in INVESCO_UCITS_ENERGY_EXPOSURES:
+        match = re.search(pattern, compact, re.IGNORECASE)
+        if not match:
+            raise ValueError(
+                f"Invesco {ticker} factsheet omitted the disclosed {component_name} exposure"
+            )
+        weight = float(match.group(1))
+        if not math.isfinite(weight) or weight <= 0:
+            raise ValueError(f"Invesco {ticker} factsheet had an invalid {component_name} weight")
+        parsed_components.append((product, component_name, weight))
+    disclosed_energy_weight = sum(component[2] for component in parsed_components)
+    if disclosed_energy_weight > energy_weight + 0.02:
+        raise ValueError(
+            f"Invesco {ticker} disclosed energy exposures exceed the energy allocation"
+        )
+    supplied = dict(metrics or {})
+    fund_assets = _provider_float(supplied.get("fund_assets"))
+    fund_assets_currency = str(supplied.get("fund_assets_currency") or "").upper()
+    fund_assets_as_of = str(supplied.get("fund_assets_as_of") or "")
+    if fund_assets is None:
+        fund_assets = factsheet_assets
+        fund_assets_currency = factsheet_currency
+        fund_assets_as_of = document_as_of
+    if (
+        not math.isfinite(fund_assets)
+        or fund_assets <= 0
+        or not fund_assets_currency
+        or not fund_assets_as_of
+    ):
+        raise ValueError(f"Invesco {ticker} factsheet metrics did not contain valid AUM")
+    _iso_date(fund_assets_as_of)
+    rows = [
+        {
+            "fund_ticker": ticker,
+            "as_of": document_as_of,
+            "ticker": "",
+            "description": (
+                f"Bloomberg Commodity Index {component_name} futures benchmark exposure; "
+                "synthetic unfunded-swap ETF with no direct fund or counterparty hedge futures lots"
+            ),
+            "weight": f"{weight:.8f}%",
+            "exposure_value": "",
+            "market_value": "",
+            "contracts": "",
+            "contract_expiry": "",
+            "fund_assets": fund_assets,
+            "fund_assets_currency": fund_assets_currency,
+            "fund_assets_as_of": fund_assets_as_of,
+        }
+        for _product, component_name, weight in parsed_components
+    ]
+    return document_as_of, rows, {
+        **supplied,
+        "fund_assets": fund_assets,
+        "fund_assets_currency": fund_assets_currency,
+        "fund_assets_as_of": fund_assets_as_of,
+        "document_as_of": document_as_of,
+        "factsheet_fund_assets": factsheet_assets,
+        "factsheet_fund_assets_currency": factsheet_currency,
+        "factsheet_fund_assets_as_of": document_as_of,
+        "benchmark_ticker": "BCOMTR",
+        "replication_type": "synthetic_unfunded_swap",
+        "energy_weight_pct": energy_weight,
+        "disclosed_energy_weight_pct": disclosed_energy_weight,
+        "energy_weight_not_itemized_in_top_exposures_pct": max(
+            0.0,
+            energy_weight - disclosed_energy_weight,
+        ),
+        "direct_futures_lots": None,
+        "counterparty_hedge_futures_lots": None,
+    }
+
+
+def normalize_invesco_ucits_factsheet(
+    ticker: str,
+    data: bytes,
+    *,
+    metrics: dict[str, Any] | None = None,
+    expected_isin: str = "IE00BD6FTQ80",
+) -> tuple[str, list[dict[str, Any]], dict[str, Any]]:
+    if not data.startswith(b"%PDF-"):
+        raise ValueError(f"Invesco {ticker} factsheet response was not a PDF")
+    reader = PdfReader(io.BytesIO(data))
+    if not reader.pages:
+        raise ValueError(f"Invesco {ticker} factsheet contained no pages")
+    text = "\n".join(page.extract_text() or "" for page in reader.pages)
+    return normalize_invesco_ucits_factsheet_text(
+        ticker,
+        text,
+        metrics=metrics,
+        expected_isin=expected_isin,
+    )
+
+
 def normalize_wisdomtree_factsheet_text(
     ticker: str,
     text: str,
@@ -1259,10 +1616,17 @@ def parse_first_trust_holdings(
     if table is None:
         raise ValueError(f"First Trust {ticker} page did not contain the futures table")
     headers = [_header_key(value) for value in table[0]]
-    rows: list[dict[str, Any]] = []
+    parsed: list[dict[str, str]] = []
     for source_row in table[1:]:
         padded = source_row + [""] * max(0, len(headers) - len(source_row))
-        item = {key: padded[index].strip() for index, key in enumerate(headers) if key}
+        parsed.append({key: padded[index].strip() for index, key in enumerate(headers) if key})
+    fund_assets = _implied_fund_assets(
+        parsed,
+        weight_field="weighting",
+        value_field="notional_value",
+    )
+    rows: list[dict[str, Any]] = []
+    for item in parsed:
         rows.append(
             {
                 "fund_ticker": ticker,
@@ -1274,6 +1638,9 @@ def parse_first_trust_holdings(
                 "market_value": item.get("notional_value") or "",
                 "contracts": item.get("shares_contracts") or "",
                 "contract_expiry": "",
+                "fund_assets": "" if fund_assets is None else fund_assets,
+                "fund_assets_currency": "USD" if fund_assets is not None else "",
+                "fund_assets_as_of": provider_as_of if fund_assets is not None else "",
             }
         )
     if not rows:
@@ -1323,7 +1690,7 @@ def _refresh_invesco_holdings(
                     "User-Agent": (
                         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                         "AppleWebKit/537.36 (KHTML, like Gecko) "
-                        "Chrome/131.0.0.0 Safari/537.36 CompleteRollPull/2.3"
+                        "Chrome/131.0.0.0 Safari/537.36 CompleteRollPull/2.4"
                     ),
                 },
             )
@@ -1555,7 +1922,7 @@ def _refresh_kraneshares_holdings(
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
             "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/131.0.0.0 Safari/537.36 CompleteRollPull/2.3"
+            "Chrome/131.0.0.0 Safari/537.36 CompleteRollPull/2.4"
         ),
     }
     for fund in selected:
@@ -1828,7 +2195,7 @@ def _refresh_abrdn_holdings(
                     "User-Agent": (
                         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                         "AppleWebKit/537.36 (KHTML, like Gecko) "
-                        "Chrome/131.0.0.0 Safari/537.36 CompleteRollPull/2.3"
+                        "Chrome/131.0.0.0 Safari/537.36 CompleteRollPull/2.4"
                     ),
                 },
             )
@@ -2128,6 +2495,234 @@ def _refresh_wisdomtree_holdings(
             record["error"] = f"{type(exc).__name__}: {exc}"
             warnings.append(
                 f"Could not refresh official {ticker} factsheet; the report left that vehicle explicit as unavailable."
+            )
+        records.append(record)
+    return records, files, warnings
+
+
+def _refresh_invesco_ucits_holdings(
+    funds: list[dict[str, Any]],
+    output_dir: Path,
+    *,
+    as_of: date,
+    timeout_seconds: int,
+) -> tuple[list[dict[str, Any]], list[str], list[str]]:
+    selected = [
+        fund
+        for fund in funds
+        if str(fund.get("holdings_acquisition")) == "official_invesco_ucits_factsheet_pdf"
+    ]
+    records: list[dict[str, Any]] = []
+    files: list[str] = []
+    warnings: list[str] = []
+    for fund in selected:
+        ticker = str(fund["ticker"])
+        source_url = str(fund["holdings_source_url"])
+        data_url = str(fund.get("holdings_data_url") or "")
+        aum_url = str(fund.get("fund_assets_data_url") or "")
+        swaps_url = str(fund.get("swap_counterparties_data_url") or "")
+        expected_isin = str(fund.get("isin") or "")
+        record: dict[str, Any] = {
+            "ticker": ticker,
+            "provider": "Invesco",
+            "status": "pending",
+            "source_url": source_url,
+            "data_url": data_url,
+            "fund_assets_data_url": aum_url,
+            "swap_counterparties_data_url": swaps_url,
+            "normalized_file": None,
+            "provider_as_of": None,
+            "rows": 0,
+        }
+        try:
+            if not expected_isin:
+                raise ValueError(f"{ticker} has no configured ISIN")
+            if not data_url:
+                raise ValueError(f"{ticker} has no configured official factsheet URL")
+            data = _download_bytes_with_retry(
+                data_url,
+                timeout_seconds,
+                headers={"Accept": "application/pdf"},
+                maximum_bytes=MAX_PUBLIC_DOCUMENT_BYTES,
+            )
+            metrics: dict[str, Any] = {}
+            fallback_assets_as_of = str(fund.get("last_verified_fund_assets_as_of") or "")
+            try:
+                if fallback_assets_as_of and date.fromisoformat(fallback_assets_as_of) <= as_of:
+                    fallback_assets = _provider_float(fund.get("last_verified_fund_assets"))
+                    if fallback_assets is not None:
+                        metrics = {
+                            "fund_assets": fallback_assets,
+                            "fund_assets_currency": str(
+                                fund.get("last_verified_fund_assets_currency") or ""
+                            ),
+                            "fund_assets_as_of": fallback_assets_as_of,
+                            "aum_acquisition": "last_verified_official_invesco_key_stats_snapshot",
+                        }
+            except ValueError:
+                metrics = {}
+            raw_aum_file = ""
+            aum_sha256 = ""
+            if aum_url:
+                try:
+                    aum_data = _download_bytes_with_retry(
+                        aum_url,
+                        timeout_seconds,
+                        headers={"Accept": "application/json"},
+                    )
+                    aum_payload = json.loads(aum_data.decode("utf-8"))
+                    if not isinstance(aum_payload, dict):
+                        raise ValueError(f"Invesco {ticker} key-stats response was not an object")
+                    live_metrics = normalize_invesco_ucits_key_stats(
+                        ticker,
+                        aum_payload,
+                        expected_isin=expected_isin,
+                    )
+                    if date.fromisoformat(live_metrics["fund_assets_as_of"]) > as_of:
+                        raise ValueError(
+                            f"key-stats date {live_metrics['fund_assets_as_of']} is newer than "
+                            f"requested report date {as_of.isoformat()}"
+                        )
+                    metrics = live_metrics
+                    raw_aum_path = (
+                        output_dir
+                        / "documents"
+                        / f"{ticker}__{live_metrics['fund_assets_as_of']}__official_key_stats.json"
+                    )
+                    _atomic_json(raw_aum_path, aum_payload)
+                    raw_aum_file = raw_aum_path.relative_to(output_dir.parent).as_posix()
+                    aum_sha256 = hashlib.sha256(aum_data).hexdigest()
+                except (
+                    OSError,
+                    UnicodeDecodeError,
+                    ValueError,
+                    urllib.error.URLError,
+                ) as exc:
+                    fallback_label = (
+                        f"retained the dated official {metrics['fund_assets_as_of']} snapshot"
+                        if metrics.get("fund_assets_as_of")
+                        else "used AUM from the validated official factsheet"
+                    )
+                    warnings.append(
+                        f"Could not refresh official {ticker} key stats ({type(exc).__name__}); "
+                        f"{fallback_label}."
+                    )
+            swap_metrics: dict[str, Any] = {}
+            raw_swaps_file = ""
+            swaps_sha256 = ""
+            if swaps_url:
+                try:
+                    swaps_data = _download_bytes_with_retry(
+                        swaps_url,
+                        timeout_seconds,
+                        headers={"Accept": "application/json"},
+                    )
+                    swaps_payload = json.loads(swaps_data.decode("utf-8"))
+                    if not isinstance(swaps_payload, dict):
+                        raise ValueError(f"Invesco {ticker} swaps response was not an object")
+                    swap_metrics = normalize_invesco_ucits_swap_counterparties(
+                        ticker,
+                        swaps_payload,
+                        expected_isin=expected_isin,
+                    )
+                    if date.fromisoformat(swap_metrics["swap_effective_date"]) > as_of:
+                        raise ValueError(
+                            f"swaps date {swap_metrics['swap_effective_date']} is newer than "
+                            f"requested report date {as_of.isoformat()}"
+                        )
+                    raw_swaps_path = (
+                        output_dir
+                        / "documents"
+                        / f"{ticker}__{swap_metrics['swap_effective_date']}__official_swaps.json"
+                    )
+                    _atomic_json(raw_swaps_path, swaps_payload)
+                    raw_swaps_file = raw_swaps_path.relative_to(output_dir.parent).as_posix()
+                    swaps_sha256 = hashlib.sha256(swaps_data).hexdigest()
+                except (
+                    OSError,
+                    UnicodeDecodeError,
+                    ValueError,
+                    urllib.error.URLError,
+                ) as exc:
+                    warnings.append(
+                        f"Could not refresh official {ticker} swap counterparties "
+                        f"({type(exc).__name__}); no counterparty allocation was inferred."
+                    )
+            provider_as_of, rows, parsed_metrics = normalize_invesco_ucits_factsheet(
+                ticker,
+                data,
+                metrics=metrics,
+                expected_isin=expected_isin,
+            )
+            if date.fromisoformat(provider_as_of) > as_of:
+                raise ValueError(
+                    f"provider factsheet {provider_as_of} is newer than requested report date "
+                    f"{as_of.isoformat()}"
+                )
+            raw_path = (
+                output_dir
+                / "documents"
+                / f"{ticker}__{provider_as_of}__official_invesco_ucits_factsheet.pdf"
+            )
+            raw_path.parent.mkdir(parents=True, exist_ok=True)
+            temp = raw_path.with_suffix(".pdf.tmp")
+            temp.write_bytes(data)
+            temp.replace(raw_path)
+            path = _write_normalized_holdings(
+                output_dir,
+                ticker=ticker,
+                provider_as_of=provider_as_of,
+                acquisition="official_invesco_ucits_factsheet_pdf",
+                source_url=source_url,
+                rows=rows,
+                metadata={
+                    "data_url": data_url,
+                    "raw_file": raw_path.relative_to(output_dir.parent).as_posix(),
+                    "raw_aum_file": raw_aum_file,
+                    "raw_swaps_file": raw_swaps_file,
+                    "holding_status": "benchmark_component_weight_synthetic_replication",
+                    "weight_basis": (
+                        "Current energy weights explicitly itemized in the official Invesco "
+                        "factsheet top-exposures table; the unitemized energy remainder stays explicit"
+                    ),
+                    "quantity_basis": (
+                        "No direct fund or swap-counterparty futures lots disclosed; none inferred"
+                    ),
+                    **parsed_metrics,
+                    **swap_metrics,
+                },
+            )
+            relative = path.relative_to(output_dir.parent).as_posix()
+            files.append(relative)
+            record.update(
+                {
+                    "status": "fetched_official_invesco_ucits_factsheet_pdf",
+                    "raw_file": raw_path.relative_to(output_dir.parent).as_posix(),
+                    "raw_aum_file": raw_aum_file,
+                    "raw_swaps_file": raw_swaps_file,
+                    "normalized_file": relative,
+                    "provider_as_of": provider_as_of,
+                    "rows": len(rows),
+                    **parsed_metrics,
+                    **swap_metrics,
+                    "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                    "raw_sha256": hashlib.sha256(data).hexdigest(),
+                    "aum_raw_sha256": aum_sha256,
+                    "swaps_raw_sha256": swaps_sha256,
+                }
+            )
+        except (
+            OSError,
+            UnicodeDecodeError,
+            ValueError,
+            PdfReadError,
+            urllib.error.URLError,
+        ) as exc:
+            record["status"] = "unavailable"
+            record["error"] = f"{type(exc).__name__}: {exc}"
+            warnings.append(
+                f"Could not refresh official {ticker} factsheet; the report left that vehicle "
+                "explicit as unavailable."
             )
         records.append(record)
     return records, files, warnings
@@ -2605,6 +3200,14 @@ def refresh_public_documents(
             as_of=as_of,
             timeout_seconds=timeout_seconds,
         )
+        invesco_ucits_records, invesco_ucits_files, invesco_ucits_warnings = (
+            _refresh_invesco_ucits_holdings(
+                funds,
+                output_dir,
+                as_of=as_of,
+                timeout_seconds=timeout_seconds,
+            )
+        )
         first_trust_records, first_trust_files, first_trust_warnings = _refresh_first_trust_holdings(
             funds,
             output_dir,
@@ -2628,6 +3231,7 @@ def refresh_public_documents(
                 *abrdn_records,
                 *amundi_records,
                 *wisdomtree_records,
+                *invesco_ucits_records,
                 *first_trust_records,
             ]
         )
@@ -2643,6 +3247,7 @@ def refresh_public_documents(
                 *abrdn_files,
                 *amundi_files,
                 *wisdomtree_files,
+                *invesco_ucits_files,
                 *first_trust_files,
             ]
         )
@@ -2658,6 +3263,7 @@ def refresh_public_documents(
                 *abrdn_warnings,
                 *amundi_warnings,
                 *wisdomtree_warnings,
+                *invesco_ucits_warnings,
                 *first_trust_warnings,
                 *roll_warnings,
             ]
@@ -2675,6 +3281,7 @@ def refresh_public_documents(
                 "official_public_csv_direxion",
                 "official_monthly_factsheet_pdf",
                 "official_wisdomtree_factsheet_pdf",
+                "official_invesco_ucits_factsheet_pdf",
             }:
                 provider_holdings.append(
                     {
@@ -2695,6 +3302,31 @@ def refresh_public_documents(
                 "source_url": USCF_ROLL_URL_TEMPLATE.format(year=as_of.year),
                 "normalized_file": None,
                 "rows": 0,
+            }
+        )
+
+    recorded_tickers = {
+        str(record.get("ticker") or "")
+        for record in provider_holdings
+        if str(record.get("ticker") or "")
+    }
+    for fund in funds:
+        ticker = str(fund.get("ticker") or "")
+        if not ticker or ticker in recorded_tickers:
+            continue
+        provider_holdings.append(
+            {
+                "ticker": ticker,
+                "provider": str(fund.get("provider") or ""),
+                "status": "unsupported_live_connector",
+                "source_url": str(fund.get("holdings_source_url") or ""),
+                "normalized_file": None,
+                "provider_as_of": None,
+                "rows": 0,
+                "note": (
+                    "The fund remains in the ranked evidence universe, but no verified "
+                    "unrestricted current-holdings connector is configured."
+                ),
             }
         )
 

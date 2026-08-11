@@ -19,6 +19,9 @@ class ProductRollReport:
     front_security: str
     deferred_security: str
     front_expiry: date
+    deferred_expiry: date
+    front_contract_month: str
+    deferred_contract_month: str
     current: pd.DataFrame
     bands: dict[str, pd.DataFrame]
     completed_episode_count: int
@@ -41,6 +44,9 @@ class ProductRollReport:
             "front_security": self.front_security,
             "deferred_security": self.deferred_security,
             "front_expiry": self.front_expiry.isoformat(),
+            "deferred_expiry": self.deferred_expiry.isoformat(),
+            "front_contract_month": self.front_contract_month,
+            "deferred_contract_month": self.deferred_contract_month,
             "completed_episode_count": self.completed_episode_count,
             "history_month_pair": self.history_month_pair,
             "history_candidate_count": self.history_candidate_count,

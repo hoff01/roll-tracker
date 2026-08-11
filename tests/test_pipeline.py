@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from datetime import date
 
 import pytest
@@ -29,14 +30,31 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
         output_dir=tmp_path,
     )
     reader = PdfReader(result["pdf_path"])
+    manifest = json.loads(result["manifest_path"].read_text(encoding="utf-8"))
+    standalone_roll_report = json.loads(
+        (result["roll_output_dir"] / "roll_intelligence_report.json").read_text(
+            encoding="utf-8"
+        )
+    )
     product_count = len(settings.products)
-    expected_page_count = 1 + product_count + 13
+    expected_page_count = (
+        4
+        + product_count
+        + (manifest["public_roll"]["build"]["configured_funds"] + 1) // 2
+    )
     assert len(reader.pages) == expected_page_count
     assert all(float(page.mediabox.height) > float(page.mediabox.width) for page in reader.pages)
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
     assert "Complete Roll Pull" in (reader.pages[0].extract_text() or "")
     assert "TODAY + NEXT 5 TRADING DAYS" in (reader.pages[0].extract_text() or "")
     assert "ROLL DATES IN THE NEXT 31 DAYS" in (reader.pages[0].extract_text() or "")
+    assert "Top 15 Crude-Exposed Commodity Funds" in (reader.pages[1].extract_text() or "")
+    assert "Front-Two Open Interest and Month-End Roll Pressure" in (
+        reader.pages[2].extract_text() or ""
+    )
+    assert "Daily Product Roll Lots" in (reader.pages[3].extract_text() or "")
+    assert "U BY EXPIRY" in (reader.pages[3].extract_text() or "")
+    assert "ALL-IN NEED" in (reader.pages[3].extract_text() or "")
     assert "Fund Holdings and Roll Detail" in text
     compact_text = "".join(text.split())
     for product in settings.products:
@@ -74,15 +92,18 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
             assert len(used_month_pairs) > 1
         else:
             assert used_month_pairs == {report["history_month_pair"]}
-    assert "M1" not in text
-    assert "M2" not in text
+    assert re.search(r"\bM1\b", text) is None
+    assert re.search(r"\bM2\b", text) is None
     assert "Alex Hoffmann" not in text
     assert " pp" not in text
     wrapped_text = f"\n{text}\n"
     assert "\n0 %\n" not in wrapped_text
     assert "\n100 %\n" not in wrapped_text
-    manifest = json.loads(result["manifest_path"].read_text(encoding="utf-8"))
-    assert manifest["schema_version"] == 7
+    assert manifest["schema_version"] == 9
+    assert (
+        manifest["public_roll"]["summary"]["generated_at"]
+        == standalone_roll_report["generated_at"]
+    )
     assert "same front/deferred contract-month pair" in manifest["methodology"]["historical_reference"]
     assert "six most recent completed monthly front/second-month" in manifest["methodology"]["historical_reference"]
     assert manifest["report_order"] == [product.key for product in settings.products]
@@ -93,13 +114,21 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     assert manifest["freshness"]["common_data_through"] == manifest["common_data_through"]
     assert manifest["asset_validation"]["passed"] is True
     assert manifest["asset_validation"]["pdf_pages"] == expected_page_count
-    assert len(manifest["public_roll"]["summary"]["funds"]) == 26
+    assert len(manifest["public_roll"]["summary"]["funds"]) == manifest["public_roll"]["build"]["configured_funds"]
     assert len(manifest["public_roll"]["summary"]["next_trading_days"]) == 5
     assert len(manifest["public_roll"]["summary"]["projection_dates"]) == 6
     assert manifest["public_roll"]["summary"]["projection_dates"][0] == "2026-08-03"
     assert manifest["public_roll"]["summary"]["five_day_lot_projections"]
+    assert len(manifest["public_roll"]["summary"]["thirty_day_projection_dates"]) >= 20
+    assert "daily_product_roll_totals" in manifest["public_roll"]["summary"]
+    assert "top_crude_funds" in manifest["public_roll"]["summary"]
+    assert "product_roll_pressure" in manifest["public_roll"]
+    assert manifest["public_roll"]["product_roll_pressure"]["schema_version"] == 2
+    assert manifest["public_roll"]["product_roll_pressure"]["evidence_classes"]["U"]
     assert manifest["public_roll"]["bloomberg_reference_enrichment"]["status"] == "demo_skipped"
     assert "data/bloomberg_roll_reference_snapshot.json" in manifest["files"]
+    assert "data/product_roll_pressure.json" in manifest["files"]
+    assert "data/product_roll_pressure.csv" in manifest["files"]
     assert manifest["public_roll"]["summary"]["summary_windows"]
     assert all(
         document["status"] == "demo_network_skipped"
@@ -138,7 +167,7 @@ def test_manifest_records_outlook_retry_policy_and_attempts(tmp_path, settings, 
     assert observed["retry_count"] == 3
     assert observed["retry_seconds"] == 300
     assert observed["mode"] == "send"
-    assert len(observed["roll_report"].funds) == 26
+    assert len(observed["roll_report"].funds) == manifest["public_roll"]["build"]["configured_funds"]
     assert manifest["email"]["status"] == "sent"
     assert manifest["email"]["outlook_attempts"] == 3
     assert manifest["email"]["outlook_retry_policy"] == {

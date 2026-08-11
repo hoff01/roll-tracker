@@ -9,7 +9,10 @@ from pathlib import Path
 from typing import Any
 
 from .models import ProductRollReport
+from .roll_pressure import ProductRollPressure
 from roll_tracking.reporting import (
+    ROLL_FOCUS_PRODUCTS,
+    ROLL_FOCUS_SHORT_LABELS,
     RollIntelligenceReport,
     aggregate_crude_distillate_windows,
     aggregate_five_day_lot_projections,
@@ -150,12 +153,178 @@ def _five_day_lot_summary_html(roll_report: RollIntelligenceReport | None) -> st
     """
 
 
+def _top_crude_funds_html(roll_report: RollIntelligenceReport | None) -> str:
+    if roll_report is None:
+        return ""
+    rows: list[str] = []
+    for fund in roll_report.top_crude_funds:
+        aum = (
+            f"${fund.fund_assets / 1_000_000_000:.2f}bn"
+            if fund.fund_assets >= 1_000_000_000
+            else f"${fund.fund_assets / 1_000_000:.1f}m"
+        )
+        source_url = html.escape(fund.fund_assets_source_url or fund.source_url, quote=True)
+        fund_label = html.escape(fund.ticker)
+        if source_url:
+            fund_label = (
+                f'<a href="{source_url}" style="color:#17324d;text-decoration:underline;">'
+                f"{fund_label}</a>"
+            )
+        rows.append(
+            f"""
+            <tr>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;text-align:center;">{fund.rank}</td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;font-weight:bold;">{fund_label}<br><span style="font-weight:normal;color:#5f6978;">{html.escape(fund.provider)} | {html.escape(fund.management_style.replace('_', ' '))}</span></td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;white-space:nowrap;">{aum}<br><span style="color:#5f6978;">{html.escape(fund.fund_assets_as_of)}</span></td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;">{html.escape(' + '.join(ROLL_FOCUS_SHORT_LABELS[p] for p in fund.crude_products))}</td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;">{html.escape(fund.certification_code)} | {html.escape(fund.holdings_status.replace('_', ' '))}</td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;">{html.escape(fund.roll_status.replace('_', ' '))}<br><span style="color:#5f6978;">{html.escape(fund.roll_policy)}</span></td>
+            </tr>
+            """
+        )
+    return f"""
+        <section style="margin:0 0 18px 0;padding:18px;border:1px solid #c9d6e3;border-radius:9px;background:#f7fbff;">
+          <h2 style="margin:0 0 5px 0;font-size:20px;line-height:1.25;color:#17324d;">Top 15 Crude-Exposed Commodity Funds by Official AUM</h2>
+          <p style="margin:0 0 14px 0;font-size:13px;line-height:1.4;color:#5f6978;">Dated official USD AUM only. Active funds remain in scope: dated direct positions with no published day enter U when their exact contract expires inside the horizon. Overlay and synthetic structures do not receive inferred component lots.</p>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #d7dee8;font-size:11px;line-height:1.3;">
+            <thead><tr style="background:#e8edf3;color:#44505f;text-align:left;"><th style="padding:7px;">#</th><th style="padding:7px;">Fund</th><th style="padding:7px;">AUM / As Of</th><th style="padding:7px;">Crude</th><th style="padding:7px;">Evidence</th><th style="padding:7px;">Roll Logic</th></tr></thead>
+            <tbody>{''.join(rows)}</tbody>
+          </table>
+        </section>
+    """
+
+
+def _product_roll_pressure_html(
+    product_roll_pressure: list[ProductRollPressure] | None,
+) -> str:
+    if not product_roll_pressure:
+        return ""
+    rows: list[str] = []
+    for item in product_roll_pressure:
+        rows.append(
+            f"""
+            <tr>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;font-weight:bold;">{html.escape(item.display_name)}<br><span style="font-weight:normal;color:#5f6978;">OI {html.escape(item.oi_as_of)}</span></td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;">{html.escape(item.front_contract)} | {html.escape(item.front_contract_month)}<br>exp {html.escape(item.front_expiry)}</td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;">{item.front_oi:,.0f}<br>{item.front_oi_share_pct:.1f}% nearby</td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;">{item.tracked_front_gross_lots:,.0f} gross<br>{item.tracked_front_signed_lots:+,.0f} signed</td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;">{html.escape(item.deferred_contract)} | {html.escape(item.deferred_contract_month)}<br>exp {html.escape(item.deferred_expiry)}</td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;">{item.deferred_oi:,.0f}</td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;">{item.tracked_deferred_gross_lots:,.0f} gross<br>{item.tracked_deferred_signed_lots:+,.0f} signed</td>
+              <td style="padding:7px;border-bottom:1px solid #e0e5eb;">ALL {item.total_needed_lots_to_month_end:,.0f}<br>A {item.announced_lots_to_month_end:,.0f} | M {item.methodology_lots_to_month_end:,.0f}<br>U {item.observed_unscheduled_lots_to_month_end:,.0f} | ? {item.unknown_fund_count} / N.A. {item.not_applicable_fund_count}</td>
+            </tr>
+            """
+        )
+    return f"""
+        <section style="margin:0 0 18px 0;padding:18px;border:1px solid #c9d6e3;border-radius:9px;background:#f7fbff;">
+          <h2 style="margin:0 0 5px 0;font-size:20px;line-height:1.25;color:#17324d;">Front-Two OI and Month-End Roll Pressure</h2>
+          <p style="margin:0 0 14px 0;font-size:13px;line-height:1.4;color:#5f6978;">Market front OI is not an amount that must roll. A = provider-announced schedule estimate; M = published-methodology projection; U = observed direct inventory that must roll or exit by expiry but has no published execution day. ALL is de-duplicated A + M + residual U.</p>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #d7dee8;font-size:10px;line-height:1.3;">
+            <thead><tr style="background:#e8edf3;color:#44505f;text-align:left;"><th style="padding:7px;">Product</th><th style="padding:7px;">Front / Expiry</th><th style="padding:7px;">Front OI</th><th style="padding:7px;">Top-15 Front Lots</th><th style="padding:7px;">Second / Expiry</th><th style="padding:7px;">Second OI</th><th style="padding:7px;">Top-15 Second Lots</th><th style="padding:7px;">Month-End Roll</th></tr></thead>
+            <tbody>{''.join(rows)}</tbody>
+          </table>
+        </section>
+    """
+
+
+def _thirty_day_product_totals_html(
+    roll_report: RollIntelligenceReport | None,
+    product_roll_pressure: list[ProductRollPressure] | None,
+) -> str:
+    if roll_report is None:
+        return ""
+    dates = sorted({row.roll_date for row in roll_report.daily_product_roll_totals})
+    by_key = {(row.roll_date, row.product): row for row in roll_report.daily_product_roll_totals}
+    announced_totals = {product: 0.0 for product in ROLL_FOCUS_PRODUCTS}
+    methodology_totals = {product: 0.0 for product in ROLL_FOCUS_PRODUCTS}
+    rows: list[str] = []
+    for roll_date in dates:
+        cells: list[str] = []
+        day_total = 0.0
+        for product in ROLL_FOCUS_PRODUCTS:
+            item = by_key.get((roll_date, product))
+            if item is None:
+                cells.append('<td style="padding:6px;border-bottom:1px solid #e0e5eb;text-align:right;">-</td>')
+                continue
+            announced_totals[product] += item.announced_lots
+            methodology_totals[product] += item.methodology_lots
+            day_total += item.total_lots
+            cells.append(
+                '<td style="padding:6px;border-bottom:1px solid #e0e5eb;text-align:right;white-space:nowrap;">'
+                f"A {item.announced_lots:,.0f}<br>M {item.methodology_lots:,.0f}</td>"
+            )
+        rows.append(f'<tr><td style="padding:6px;border-bottom:1px solid #e0e5eb;white-space:nowrap;">{html.escape(roll_date)}</td>{"".join(cells)}<td style="padding:6px;border-bottom:1px solid #e0e5eb;text-align:right;font-weight:bold;">{day_total:,.0f}</td></tr>')
+    dated_cells = "".join(
+        '<td style="padding:7px;text-align:right;font-weight:bold;white-space:nowrap;">'
+        f"A {announced_totals[product]:,.0f}<br>M {methodology_totals[product]:,.0f}</td>"
+        for product in ROLL_FOCUS_PRODUCTS
+    )
+    scheduled_total = sum(announced_totals.values()) + sum(methodology_totals.values())
+    rows.append(f'<tr style="background:#edf5fc;color:#17324d;"><td style="padding:7px;font-weight:bold;">DATED A / M</td>{dated_cells}<td style="padding:7px;text-align:right;font-weight:bold;">{scheduled_total:,.0f}</td></tr>')
+    pressure_by_product = {
+        item.roll_product: item
+        for item in (product_roll_pressure or [])
+        if item.roll_product
+    }
+    unscheduled_by_product = {
+        product: (
+            pressure_by_product[product].observed_unscheduled_lots_next_30_days
+            if product in pressure_by_product
+            else 0.0
+        )
+        for product in ROLL_FOCUS_PRODUCTS
+    }
+    unscheduled_cells = "".join(
+        '<td style="padding:7px;text-align:right;font-weight:bold;white-space:nowrap;">'
+        f"U {unscheduled_by_product[product]:,.0f}</td>"
+        for product in ROLL_FOCUS_PRODUCTS
+    )
+    unscheduled_total = sum(unscheduled_by_product.values())
+    rows.append(f'<tr style="background:#fff8e8;color:#704f00;"><td style="padding:7px;font-weight:bold;">U BY EXPIRY</td>{unscheduled_cells}<td style="padding:7px;text-align:right;font-weight:bold;">{unscheduled_total:,.0f}</td></tr>')
+    all_in_by_product = {
+        product: announced_totals[product] + methodology_totals[product] + unscheduled_by_product[product]
+        for product in ROLL_FOCUS_PRODUCTS
+    }
+    all_in_cells = "".join(
+        '<td style="padding:7px;text-align:right;font-weight:bold;white-space:nowrap;">'
+        f"{all_in_by_product[product]:,.0f}</td>"
+        for product in ROLL_FOCUS_PRODUCTS
+    )
+    rows.append(f'<tr style="background:#17324d;color:#ffffff;"><td style="padding:7px;font-weight:bold;">ALL-IN NEED</td>{all_in_cells}<td style="padding:7px;text-align:right;font-weight:bold;">{sum(all_in_by_product.values()):,.0f}</td></tr>')
+    unscheduled_positions = [
+        position
+        for item in (product_roll_pressure or [])
+        for position in item.observed_unscheduled_positions_next_30_days
+    ]
+    deadline_note = ""
+    if unscheduled_positions:
+        deadline_note = "<p style=\"margin:10px 0 0 0;font-size:11px;line-height:1.4;color:#704f00;\"><strong>U deadlines:</strong> " + html.escape(
+            "; ".join(
+                f"{item.fund_ticker} {item.contract} {item.residual_lots:,.0f} by {item.contract_expiry}"
+                for item in unscheduled_positions
+            )
+        ) + "</p>"
+    headers = "".join(f'<th style="padding:6px;text-align:right;">{html.escape(ROLL_FOCUS_SHORT_LABELS[product])}</th>' for product in ROLL_FOCUS_PRODUCTS)
+    return f"""
+        <section style="margin:0 0 18px 0;padding:18px;border:1px solid #c9d6e3;border-radius:9px;background:#f7fbff;">
+          <h2 style="margin:0 0 5px 0;font-size:20px;line-height:1.25;color:#17324d;">Daily Product Roll Lots — Next 30 Calendar Days</h2>
+          <p style="margin:0 0 14px 0;font-size:13px;line-height:1.4;color:#5f6978;">Gross indicative outgoing lots across the ranked top-15 scope. Daily rows contain only dated A/M volume. U is counted in the 30-day all-in need but stays on its contract-expiry deadline because its execution day is unpublished.</p>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #d7dee8;font-size:10px;line-height:1.25;">
+            <thead><tr style="background:#e8edf3;color:#44505f;text-align:left;"><th style="padding:6px;">Date</th>{headers}<th style="padding:6px;text-align:right;">All Energy</th></tr></thead>
+            <tbody>{''.join(rows)}</tbody>
+          </table>
+          {deadline_note}
+        </section>
+    """
+
+
 def build_html(
     reports: list[ProductRollReport],
     image_sources: dict[str, str],
     *,
     title: str,
     roll_report: RollIntelligenceReport | None = None,
+    product_roll_pressure: list[ProductRollPressure] | None = None,
 ) -> str:
     if not reports:
         raise OutlookError("Cannot build an email without product reports")
@@ -190,12 +359,21 @@ def build_html(
             """
         )
     rendered = f"""<!doctype html>
-<html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>{html.escape(title)}</title>
+  </head>
   <body style="margin:0;padding:0;background:#f4f6f9;font-family:Arial,Helvetica,sans-serif;color:#172033;">
     <div style="max-width:1440px;margin:0 auto;padding:20px 12px;">
       <div style="background:#ffffff;border:1px solid #d7dee8;border-radius:10px;padding:20px;">
         <h1 style="margin:0 0 22px 0;font-size:26px;line-height:1.2;">{html.escape(title)}</h1>
         {_five_day_lot_summary_html(roll_report)}
+        {_top_crude_funds_html(roll_report)}
+        {_product_roll_pressure_html(product_roll_pressure)}
+        {_thirty_day_product_totals_html(roll_report, product_roll_pressure)}
         {_roll_summary_html(roll_report)}
         {''.join(sections)}
       </div>
@@ -213,13 +391,20 @@ def write_html_preview(
     *,
     title: str,
     roll_report: RollIntelligenceReport | None = None,
+    product_roll_pressure: list[ProductRollPressure] | None = None,
 ) -> None:
     sources = {
         key: "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
         for key, path in image_paths.items()
     }
     output_path.write_text(
-        build_html(reports, sources, title=title, roll_report=roll_report),
+        build_html(
+            reports,
+            sources,
+            title=title,
+            roll_report=roll_report,
+            product_roll_pressure=product_roll_pressure,
+        ),
         encoding="utf-8",
     )
 
@@ -287,6 +472,7 @@ def deliver_outlook(
     account_hint: str | None,
     mode: str,
     roll_report: RollIntelligenceReport | None = None,
+    product_roll_pressure: list[ProductRollPressure] | None = None,
 ) -> None:
     if mode not in {"send", "display"}:
         raise ValueError("Outlook mode must be 'send' or 'display'")
@@ -319,7 +505,13 @@ def deliver_outlook(
         report.product.key: f"cid:{content_id(report.product.key, report.as_of.isoformat())}"
         for report in reports
     }
-    mail.HTMLBody = build_html(reports, cid_sources, title=subject, roll_report=roll_report)
+    mail.HTMLBody = build_html(
+        reports,
+        cid_sources,
+        title=subject,
+        roll_report=roll_report,
+        product_roll_pressure=product_roll_pressure,
+    )
     mail.Save()
     for report in reports:
         path = image_paths[report.product.key].resolve()

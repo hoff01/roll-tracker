@@ -340,6 +340,28 @@ def _fund_coverage(
             else "dynamic_holdings_history_required"
         )
         next_action = "Add the next dated holdings snapshot to measure contract changes."
+    elif acquisition == "published_methodology_swap_equivalent":
+        roll_status = "projected_methodology"
+        next_action = (
+            "Apply the published benchmark calendar only to the disclosed swap-equivalent "
+            "exposure; do not infer direct commodity futures lots."
+        )
+    elif acquisition == "published_methodology_dynamic_destination":
+        roll_status = "published_methodology_dynamic_destination"
+        next_action = (
+            "Use the published methodology window only after current official holdings or a "
+            "provider notice confirms the outgoing and destination contracts."
+        )
+    elif acquisition in {
+        "observed_only_subsidiary_lookthrough_unavailable",
+        "observed_from_lagged_regulatory_filing_only",
+        "observed_only_no_live_connector",
+    }:
+        roll_status = "observed_holdings_only"
+        next_action = (
+            "Obtain a newer dated official position file before quantifying current or future "
+            "roll lots."
+        )
     elif fund.get("index_id"):
         roll_status = "projected_methodology"
         next_action = "Confirm projected dates and destination contracts with current official holdings or index files."
@@ -353,7 +375,16 @@ def _fund_coverage(
         and record.status != "benchmark_component_weight_synthetic_replication"
     )
     holding_statuses = {record.status for record in fund_holdings}
-    if "benchmark_component_weight_synthetic_replication" in holding_statuses:
+    if (
+        str(fund.get("position_structure") or "") == "index_swap_overlay"
+        or str(fund.get("quantity_disclosure") or "") == "overlay_or_swap_equivalent"
+    ):
+        holdings_status = "overlay_or_swap_equivalent"
+        next_action = (
+            "Refresh the official swap exposure and benchmark calendar; direct futures lots "
+            "are not attributed to the fund."
+        )
+    elif "benchmark_component_weight_synthetic_replication" in holding_statuses:
         holdings_status = "benchmark_component_weight_synthetic_replication"
         next_action = "Refresh the next official monthly factsheet; direct futures lots do not apply to synthetic replication."
     elif "observed_index_future_overlay" in holding_statuses:
@@ -390,6 +421,10 @@ def _fund_coverage(
         certification_code = "C-OVERLAY"
         certification_label = "Official index-future overlay; component lots are not applicable"
         quantity_disclosure = "index_future_overlay_lots_only"
+    elif holdings_status == "overlay_or_swap_equivalent":
+        certification_code = "C-SWAP"
+        certification_label = "Official swap/index-equivalent exposure; direct component lots are not applicable"
+        quantity_disclosure = "overlay_or_swap_equivalent"
     elif holdings_status == "benchmark_component_weight_synthetic_replication":
         certification_code = "C-SYNTH"
         certification_label = "Official synthetic benchmark exposure; direct lots are not disclosed"
@@ -465,6 +500,9 @@ def _build_feed(
                 "provider": fund["provider"],
                 "coverage_tier": fund["coverage_tier"],
                 "vehicle_type": fund.get("vehicle_type"),
+                "aum_ranking_eligible": fund.get("aum_ranking_eligible", True),
+                "aum_ranking_scope": fund.get("aum_ranking_scope"),
+                "listing_country": fund.get("listing_country"),
                 "position_structure": fund.get("position_structure"),
                 "management_style": fund.get("management_style", "rules_based_or_index_tracking"),
                 "quantity_disclosure": coverage_by_ticker[ticker]["quantity_disclosure"],
@@ -475,6 +513,16 @@ def _build_feed(
                 "holdings_source_url": fund.get("holdings_source_url"),
                 "roll_source_url": fund.get("roll_source_url"),
                 "roll_policy": fund.get("roll_policy"),
+                "last_verified_fund_assets": fund.get("last_verified_fund_assets"),
+                "last_verified_fund_assets_currency": fund.get(
+                    "last_verified_fund_assets_currency"
+                ),
+                "last_verified_fund_assets_as_of": fund.get(
+                    "last_verified_fund_assets_as_of"
+                ),
+                "last_verified_fund_assets_source_url": fund.get(
+                    "last_verified_fund_assets_source_url"
+                ),
                 "evidence": coverage_by_ticker[ticker],
                 "latest_holdings": fund_holdings,
                 "index_target_weights": fund_index_weights,

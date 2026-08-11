@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import csv
 import json
 import logging
 import time
@@ -24,6 +25,7 @@ from .config import REPO_ROOT, ReportSettings, Settings, default_runtime_root
 from .demo import generate_demo_data
 from .emailer import OutlookUnavailableError, deliver_outlook, read_recipients, write_html_preview
 from .models import ProductRollReport
+from .roll_pressure import ProductRollPressure, build_product_roll_pressure
 from roll_tracking.pipeline import build as build_roll_tracking
 from roll_tracking.public_sources import refresh_public_documents
 from roll_tracking.reporting import RollIntelligenceReport, build_roll_intelligence
@@ -116,6 +118,7 @@ def validate_report_freshness(
 def validate_report_assets(
     reports: list[ProductRollReport],
     roll_report: RollIntelligenceReport,
+    product_roll_pressure: list[ProductRollPressure],
     pdf_path: Path,
     image_paths: dict[str, Path],
     run_dir: Path,
@@ -134,7 +137,8 @@ def validate_report_assets(
         reader = PdfReader(pdf_path)
     except Exception as exc:
         raise ReportAssetError(f"PDF could not be opened: {pdf_path}") from exc
-    expected_pdf_pages = 1 + len(reports) + holdings_appendix_page_count(roll_report)
+    overview_page_count = 4
+    expected_pdf_pages = overview_page_count + len(reports) + holdings_appendix_page_count(roll_report)
     if len(reader.pages) != expected_pdf_pages:
         raise ReportAssetError(
             f"PDF page count mismatch: expected {expected_pdf_pages}, found {len(reader.pages)}"
@@ -155,8 +159,36 @@ def validate_report_assets(
             "height_points": round(float(reader.pages[0].mediabox.height), 2),
         }
     )
-    product_pages = reader.pages[1 : 1 + len(reports)]
-    for page_number, (page, report) in enumerate(zip(product_pages, reports, strict=True), start=2):
+    overview_checks = (
+        (1, "Top 15 Crude-Exposed Commodity Funds", "top_crude_funds"),
+        (2, "Front-Two Open Interest and Month-End Roll Pressure", "front_two_roll_pressure"),
+        (3, "Daily Product Roll Lots", "thirty_day_product_totals"),
+    )
+    for page_index, required_text, page_type in overview_checks:
+        page = reader.pages[page_index]
+        page_text = page.extract_text() or ""
+        if required_text not in page_text:
+            raise ReportAssetError(
+                f"PDF page {page_index + 1} is missing required heading {required_text!r}"
+            )
+        page_checks.append(
+            {
+                "page": page_index + 1,
+                "type": page_type,
+                "width_points": round(float(page.mediabox.width), 2),
+                "height_points": round(float(page.mediabox.height), 2),
+            }
+        )
+    pressure_products = {row.product for row in product_roll_pressure}
+    if pressure_products != set(expected_keys):
+        raise ReportAssetError(
+            f"Product roll-pressure coverage mismatch: expected {expected_keys}, got {sorted(pressure_products)}"
+        )
+    product_pages = reader.pages[overview_page_count : overview_page_count + len(reports)]
+    for page_number, (page, report) in enumerate(
+        zip(product_pages, reports, strict=True),
+        start=overview_page_count + 1,
+    ):
         width = float(page.mediabox.width)
         height = float(page.mediabox.height)
         page_text = page.extract_text() or ""
@@ -180,14 +212,17 @@ def validate_report_assets(
                 "height_points": round(height, 2),
             }
         )
-    appendix_pages = reader.pages[1 + len(reports) :]
+    appendix_pages = reader.pages[overview_page_count + len(reports) :]
     appendix_text = "\n".join(page.extract_text() or "" for page in appendix_pages)
     if "Fund Holdings and Roll Detail" not in appendix_text:
         raise ReportAssetError("PDF appendix heading is missing")
     missing_funds = [fund.ticker for fund in roll_report.funds if fund.ticker not in appendix_text]
     if missing_funds:
         raise ReportAssetError(f"PDF appendix is missing fund ticker(s): {', '.join(missing_funds)}")
-    for offset, page in enumerate(appendix_pages, start=2 + len(reports)):
+    for offset, page in enumerate(
+        appendix_pages,
+        start=overview_page_count + 1 + len(reports),
+    ):
         page_checks.append(
             {
                 "page": offset,
@@ -374,6 +409,39 @@ def run_pipeline(
     )
     warnings.extend(public_source_refresh["warnings"])
     roll_report = build_roll_intelligence(roll_output_dir, as_of=as_of, horizon_days=31)
+    product_roll_pressure = build_product_roll_pressure(reports, roll_report)
+    pressure_payload = {
+        "schema_version": 2,
+        "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "as_of": as_of.isoformat(),
+        "ranking_scope": "top_15_crude_exposed_commodity_funds_by_dated_official_usd_aum",
+        "evidence_classes": {
+            "A": "provider-announced schedule estimate",
+            "M": "published-methodology projection tied to the fund",
+            "U": (
+                "dated direct fund inventory that must roll or exit by contract expiry; "
+                "execution day unpublished"
+            ),
+        },
+        "products": [row.as_dict() for row in product_roll_pressure],
+    }
+    pressure_json_path = data_dir / "product_roll_pressure.json"
+    _write_manifest(pressure_json_path, pressure_payload)
+    pressure_csv_path = data_dir / "product_roll_pressure.csv"
+    pressure_rows = []
+    for row in product_roll_pressure:
+        payload = row.as_dict()
+        for key in (
+            "observed_unscheduled_positions_to_month_end",
+            "observed_unscheduled_positions_next_30_days",
+        ):
+            payload[key] = json.dumps(payload[key], separators=(",", ":"))
+        pressure_rows.append(payload)
+    with pressure_csv_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(pressure_rows[0]) if pressure_rows else [])
+        if pressure_rows:
+            writer.writeheader()
+            writer.writerows(pressure_rows)
     pdf_path = run_dir / f"complete_roll_pull_{common_data_through.isoformat()}.pdf"
     image_paths = render_reports(
         reports,
@@ -382,8 +450,16 @@ def run_pipeline(
         image_dir,
         demo=demo,
         roll_report=roll_report,
+        product_roll_pressure=product_roll_pressure,
     )
-    asset_validation = validate_report_assets(reports, roll_report, pdf_path, image_paths, run_dir)
+    asset_validation = validate_report_assets(
+        reports,
+        roll_report,
+        product_roll_pressure,
+        pdf_path,
+        image_paths,
+        run_dir,
+    )
     preview_path = run_dir / "email_preview.html"
     demo_prefix = "[DEMO] " if demo else ""
     subject = f"{demo_prefix}{settings.email.subject_prefix} - {common_data_through.isoformat()}"
@@ -393,6 +469,7 @@ def run_pipeline(
         preview_path,
         title=subject,
         roll_report=roll_report,
+        product_roll_pressure=product_roll_pressure,
     )
     email_status = "not requested" if email_mode == "none" else f"ready to {email_mode}"
     recipients: list[str] = []
@@ -405,11 +482,13 @@ def run_pipeline(
         contracts_path,
         observations_path,
         bloomberg_reference_path,
+        pressure_json_path,
+        pressure_csv_path,
         *image_paths.values(),
         *roll_files,
     ]
     manifest = {
-        "schema_version": 7,
+        "schema_version": 9,
         "built_at": datetime.now().astimezone().isoformat(),
         "requested_as_of": as_of.isoformat(),
         "common_data_through": common_data_through.isoformat(),
@@ -433,6 +512,11 @@ def run_pipeline(
                 "For configured up-down products, front OI may remain fixed while deferred OI "
                 "builds; legitimate zero deferred OI is retained when total OI is positive"
             ),
+            "roll_volume_evidence": (
+                "All-in needed lots equal dated provider-announced A plus published-methodology M "
+                "plus residual observed-unscheduled U. U is de-duplicated against A/M by fund, "
+                "product, and delivery month and remains on an expiry deadline rather than a guessed day."
+            ),
         },
         "freshness": freshness,
         "asset_validation": asset_validation,
@@ -449,6 +533,7 @@ def run_pipeline(
                 "output_dir": roll_output_dir.relative_to(run_dir).as_posix(),
             },
             "summary": roll_report.as_dict(),
+            "product_roll_pressure": pressure_payload,
             "source_refresh": {
                 **{key: value for key, value in public_source_refresh.items() if key != "status_path"},
                 "status_path": Path(public_source_refresh["status_path"]).relative_to(run_dir).as_posix(),
@@ -485,6 +570,7 @@ def run_pipeline(
                 account_hint=settings.email.outlook_account,
                 mode=email_mode,
                 roll_report=roll_report,
+                product_roll_pressure=product_roll_pressure,
             )
         except Exception as exc:
             manifest["email"]["status"] = "failed or unconfirmed"

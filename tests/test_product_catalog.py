@@ -20,6 +20,7 @@ def test_default_catalog_order_places_up_downs_after_brent_before_rbob(settings)
         "gulf_coast_up_down",
         "gulf_coast_jet_up_down",
         "rbob",
+        "natural_gas",
         "wti",
     ]
     swaps = [product for product in settings.products if product.uses_recent_roll_history]
@@ -124,13 +125,18 @@ def test_catalog_addition_and_order_drive_pdf_email_and_manifest(tmp_path, setti
         output_dir=output_dir,
     )
 
-    assert len(PdfReader(result["pdf_path"]).pages) == 17
+    manifest = json.loads(result["manifest_path"].read_text(encoding="utf-8"))
+    expected_pages = (
+        4
+        + len(products)
+        + (manifest["public_roll"]["build"]["configured_funds"] + 1) // 2
+    )
+    assert len(PdfReader(result["pdf_path"]).pages) == expected_pages
     assert [path.name for path in result["image_paths"].values()] == [
         "01_wti.png",
         "02_natural_gas.png",
         "03_heating_oil.png",
     ]
-    manifest = json.loads(result["manifest_path"].read_text(encoding="utf-8"))
     assert manifest["product_catalog"] == "products.toml"
     assert manifest["report_order"] == ["wti", "natural_gas", "heating_oil"]
     assert [product["common_name"] for product in manifest["products"]] == [
@@ -146,6 +152,11 @@ def test_catalog_addition_and_order_drive_pdf_email_and_manifest(tmp_path, setti
     assert positions == sorted(positions)
     assert "PDF is attached" not in preview
     assert "Projected Outgoing Lots — Today + Next 5 Trading Days" in preview
+    assert "Top 15 Crude-Exposed Commodity Funds by Official AUM" in preview
+    assert "Front-Two OI and Month-End Roll Pressure" in preview
+    assert "Daily Product Roll Lots — Next 30 Calendar Days" in preview
+    assert "U BY EXPIRY" in preview
+    assert "ALL-IN NEED" in preview
     assert "Roll Dates in the Next 31 Days" in preview
 
 

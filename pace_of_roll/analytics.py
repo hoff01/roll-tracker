@@ -29,6 +29,29 @@ HISTORY_OUTLIER_MIN_POINTS = 5
 HISTORY_OUTLIER_MIN_FRACTION = 0.25
 
 
+def _delivery_month(contract: pd.Series, *, reference_year: int) -> str:
+    published = str(contract.get("delivery_month") or "").strip()
+    if published:
+        parsed = pd.to_datetime(published, errors="coerce")
+        if not pd.isna(parsed):
+            return pd.Timestamp(parsed).strftime("%Y-%m")
+    security = str(contract.get("security") or "").split()[0]
+    match = re.search(rf"([{MONTH_CODES}])(\d{{1,2}})$", security)
+    if not match:
+        return ""
+    month = MONTH_CODES.index(match.group(1)) + 1
+    year_text = match.group(2)
+    if len(year_text) == 2:
+        year = 2000 + int(year_text)
+    else:
+        year = (reference_year // 10) * 10 + int(year_text)
+        if year < reference_year - 5:
+            year += 10
+        elif year > reference_year + 5:
+            year -= 10
+    return f"{year:04d}-{month:02d}"
+
+
 def _is_consecutive_monthly_pair(front: pd.Series, deferred: pd.Series) -> bool:
     """Reject a front/deferred pair when a monthly contract is missing.
 
@@ -746,6 +769,17 @@ def build_roll_reports(
                 front_security=str(product_contracts.iloc[current_index]["security"]),
                 deferred_security=str(product_contracts.iloc[current_index + 1]["security"]),
                 front_expiry=pd.Timestamp(product_contracts.iloc[current_index]["expiry"]).date(),
+                deferred_expiry=pd.Timestamp(
+                    product_contracts.iloc[current_index + 1]["expiry"]
+                ).date(),
+                front_contract_month=_delivery_month(
+                    product_contracts.iloc[current_index],
+                    reference_year=selection_as_of.year,
+                ),
+                deferred_contract_month=_delivery_month(
+                    product_contracts.iloc[current_index + 1],
+                    reference_year=selection_as_of.year,
+                ),
                 current=current,
                 bands=bands,
                 completed_episode_count=len(completed),

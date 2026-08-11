@@ -162,15 +162,78 @@
       "id": "BCBCLI",
       "name": "Bloomberg Commodity Balanced WTI Crude Oil Index",
       "provider": "Bloomberg Index Services",
-      "source_url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/UCO",
+      "source_url": "https://assets.bbhub.io/professional/sites/27/Bloomberg-Commodity-Balanced-WTI-Crude-Oil-Index-Methodology.pdf",
+      "supporting_source_urls": [
+        "https://www.proshares.com/our-etfs/leveraged-and-inverse/UCO",
+        "https://www.proshares.com/our-etfs/leveraged-and-inverse/SCO"
+      ],
       "calendar_type": "monthly_business_days",
-      "calendar_id": "bloomberg_business_days_projected",
+      "calendar_id": "nymex_projected",
       "roll_business_days": [2, 3],
-      "cumulative_roll_in_pct": [null, null],
+      "cumulative_roll_in_pct": [50, 100],
       "sleeves": ["monthly", "june_annual", "december_annual"],
       "sleeve_weight_pct": 33.333333,
-      "contract_rule": "One third follows a monthly schedule, one third a June annual schedule, and one third a December annual schedule. Exact destination contracts must come from current holdings or licensed index data.",
+      "contract_rule": "Table 3 defines the WTI monthly, June annual, and December annual contract paths. Each one-third sleeve is calculated on business days two and three at cumulative roll-in weights of 50 and 100 percent; unchanged annual sleeves remain explicit zero-contract-change rows.",
       "status": "projected_methodology"
+    },
+    {
+      "id": "GCOM_FUTURE_TRACKER_ENERGY",
+      "name": "Bloomberg Global Commodity Future Tracker Energy Indices",
+      "provider": "Bloomberg Index Services",
+      "source_url": "https://assets.bbhub.io/professional/sites/27/Bloomberg-Global-Commodity-Future-Tracker-Indices.pdf",
+      "supporting_source_urls": [
+        "https://assets.bbhub.io/professional/sites/10/Bloomberg-Futures-Tracker-Indices-Methodology.pdf"
+      ],
+      "calendar_type": "reference_only",
+      "calendar_id": "reference_only",
+      "current_tickers": ["GCOMCO", "GCOMCL", "GCOMGO", "GCOMNG", "GCOMHO", "GCOMRB"],
+      "products": ["brent", "wti", "gasoil", "natural_gas", "ulsd", "rbob"],
+      "contract_rule": "Price-weighted tracker family. The roll reference is the first Index Business Day of the shifted month; Brent has forward shift two and the other core energy indices forward shift one. Each uses a ten-day roll and the published odd-month eligible-contract table.",
+      "mapping_note": "Benchmark calendar only. No configured fund is mapped until an official product explicitly names one of these index tickers; no fund lots are inferred from this entry.",
+      "status": "reference_only_no_mapped_fund"
+    },
+    {
+      "id": "GCOM_US_ENERGY_3D",
+      "name": "Bloomberg U.S.-Traded Energy Commodity Futures Tracker 3-Day Indices",
+      "provider": "Bloomberg Index Services",
+      "source_url": "https://assets.bbhub.io/professional/sites/27/Bloomberg-US-Traded-Energy-Commodity-Futures-Tracker-Indices.pdf",
+      "supporting_source_urls": [
+        "https://assets.bbhub.io/professional/sites/10/Bloomberg-Futures-Tracker-Indices-Methodology.pdf",
+        "https://assets.bbhub.io/professional/sites/27/Bloomberg-Futures-Tracker-Indices-Name-and-Ticker-Changes.pdf"
+      ],
+      "calendar_type": "reference_only",
+      "calendar_id": "reference_only",
+      "current_tickers": ["GCOM3DCL", "GCOM3DNG", "GCOM3DHO", "GCOM3DXB"],
+      "products": ["wti", "natural_gas", "ulsd", "rbob"],
+      "contract_rule": "Closest-expiry NYMEX contracts, forward shift one, roll offset zero, roll length three, and a roll reference on the fourth Index Business Day of the shifted month. The GCOM3D tickers replaced the former BTSI tickers effective after December 30, 2025.",
+      "mapping_note": "Benchmark calendar only. It is not applied to USO, UNG, UGA, or another vehicle whose provider schedule controls.",
+      "status": "reference_only_no_mapped_fund"
+    },
+    {
+      "id": "BCEWS_PRE",
+      "name": "Bloomberg Equal-Weighted Sector Commodity Pre-Roll Index",
+      "provider": "Bloomberg Index Services",
+      "source_url": "https://assets.bbhub.io/professional/sites/27/Bloomberg-EW-Sector-Commodity-Index-Methodology.pdf",
+      "calendar_type": "reference_only",
+      "calendar_id": "reference_only",
+      "current_tickers": ["BCEWSER", "BCEWSTR"],
+      "products": ["wti", "brent", "ulsd", "rbob", "gasoil", "natural_gas"],
+      "contract_rule": "Four sector groups reset to 25 percent; energy includes CL, HO, XB, CO, QS, and NG. The pre-roll variant moves 20 percent per day on BCOM Business Days one through five.",
+      "mapping_note": "No configured fund explicitly tracks this family. Do not substitute it for ordinary BCOM funds or BEMEWTR.",
+      "status": "reference_only_no_mapped_fund"
+    },
+    {
+      "id": "BCOMEWS_STD",
+      "name": "Bloomberg Equal-Weighted Sector Commodity Standard-Roll Index",
+      "provider": "Bloomberg Index Services",
+      "source_url": "https://assets.bbhub.io/professional/sites/27/Bloomberg-EW-Sector-Commodity-Index-Methodology.pdf",
+      "calendar_type": "reference_only",
+      "calendar_id": "reference_only",
+      "current_tickers": ["BCOMEWSE", "BCOMEWST"],
+      "products": ["wti", "brent", "ulsd", "rbob", "gasoil", "natural_gas"],
+      "contract_rule": "Four sector groups reset to 25 percent; energy includes CL, HO, XB, CO, QS, and NG. The standard-roll variant moves 20 percent per day on BCOM Business Days five through nine.",
+      "mapping_note": "No configured fund explicitly tracks this family. Do not substitute it for ordinary BCOM funds or BEMEWTR.",
+      "status": "reference_only_no_mapped_fund"
     },
     {
       "id": "DBIQ_OY_CRUDE",
