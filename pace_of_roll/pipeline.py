@@ -492,7 +492,11 @@ def _pull_with_retry(
 ) -> tuple[Any, Any, list[str]]:
     for attempt in range(retry_count + 1):
         try:
-            LOGGER.info("Connecting to Bloomberg Desktop API (attempt %s of %s)", attempt + 1, retry_count + 1)
+            LOGGER.info(
+                "Starting Bloomberg pull (attempt %s of %s)",
+                attempt + 1,
+                retry_count + 1,
+            )
             return pull_bloomberg_data(settings, as_of)
         except BloombergUnavailableError:
             if attempt >= retry_count:

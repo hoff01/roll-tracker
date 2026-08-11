@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib
 import logging
 import re
+import time
 from collections.abc import Iterable, Iterator
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -134,17 +135,26 @@ class BloombergDesktopClient:
         options = self._blpapi.SessionOptions()
         options.setServerHost(self.settings.host)
         options.setServerPort(self.settings.port)
+        options.setConnectTimeout(self.settings.connect_timeout_ms)
         self._session = self._blpapi.Session(options)
         try:
+            LOGGER.info(
+                "Bloomberg session: connecting to %s:%s (%.1fs timeout)",
+                self.settings.host,
+                self.settings.port,
+                self.settings.connect_timeout_ms / 1000,
+            )
             if not self._session.start():
                 raise BloombergUnavailableError(
                     f"Bloomberg Desktop API did not start at {self.settings.host}:{self.settings.port}."
                 )
+            LOGGER.info("Bloomberg session: connected; opening %s", self.settings.service)
             if not self._session.openService(self.settings.service):
                 raise BloombergUnavailableError(
                     f"Bloomberg service {self.settings.service} could not be opened."
                 )
             self._service = self._session.getService(self.settings.service)
+            LOGGER.info("Bloomberg session: %s ready", self.settings.service)
         except BloombergUnavailableError:
             self.stop()
             raise
@@ -163,21 +173,58 @@ class BloombergDesktopClient:
         self._session = None
         self._service = None
 
-    def _messages(self, request: Any) -> Iterator[Any]:
+    def _messages(self, request: Any, *, request_label: str) -> Iterator[Any]:
         if self._session is None:
             raise BloombergUnavailableError("Bloomberg session is not started")
         try:
             self._session.sendRequest(request)
+            started = time.monotonic()
+            timeout_seconds = self.settings.request_timeout_ms / 1000
+            deadline = started + timeout_seconds
+            response_started = False
+            LOGGER.info(
+                "%s sent; waiting up to %.0fs for Bloomberg",
+                request_label,
+                timeout_seconds,
+            )
             while True:
-                event = self._session.nextEvent(self.settings.request_timeout_ms)
+                remaining_ms = int((deadline - time.monotonic()) * 1000)
+                if remaining_ms <= 0:
+                    raise BloombergUnavailableError(
+                        f"{request_label} timed out after {timeout_seconds:.0f}s"
+                    )
+                event = self._session.nextEvent(min(5_000, remaining_ms))
                 event_type = event.eventType()
                 if event_type == self._blpapi.Event.TIMEOUT:
-                    raise BloombergUnavailableError("Bloomberg request timed out")
+                    elapsed = time.monotonic() - started
+                    if elapsed >= timeout_seconds:
+                        raise BloombergUnavailableError(
+                            f"{request_label} timed out after {timeout_seconds:.0f}s"
+                        )
+                    LOGGER.info(
+                        "%s still waiting: %.0fs elapsed / %.0fs timeout",
+                        request_label,
+                        elapsed,
+                        timeout_seconds,
+                    )
+                    continue
+                if not response_started:
+                    LOGGER.info(
+                        "%s response started after %.1fs",
+                        request_label,
+                        time.monotonic() - started,
+                    )
+                    response_started = True
                 for message in event:
                     if message.hasElement("responseError"):
                         raise BloombergResponseError(str(message.getElement("responseError")))
                     yield message
                 if event_type == self._blpapi.Event.RESPONSE:
+                    LOGGER.info(
+                        "%s complete in %.1fs",
+                        request_label,
+                        time.monotonic() - started,
+                    )
                     break
                 if event_type == self._blpapi.Event.REQUEST_STATUS:
                     raise BloombergResponseError(f"Bloomberg request failed: {event}")
@@ -233,6 +280,9 @@ class BloombergDesktopClient:
         field_list = list(dict.fromkeys(str(value) for value in fields))
         if not security_list or not field_list:
             return {}
+        request_label = f"Bloomberg REF request ({len(security_list)} securities)"
+        LOGGER.info("BBG REF securities: %s", ", ".join(security_list))
+        LOGGER.info("BBG REF fields: %s", ", ".join(field_list))
         request = self._service.createRequest("ReferenceDataRequest")
         security_element = request.getElement("securities")
         for security in security_list:
@@ -241,7 +291,7 @@ class BloombergDesktopClient:
         for field in field_list:
             field_element.appendValue(field)
         results: dict[str, dict[str, Any]] = {}
-        for message in self._messages(request):
+        for message in self._messages(request, request_label=request_label):
             if not message.hasElement("securityData"):
                 continue
             security_data = message.getElement("securityData")
@@ -273,6 +323,14 @@ class BloombergDesktopClient:
         security_list = list(dict.fromkeys(str(value) for value in securities))
         if not security_list:
             return [], []
+        request_label = f"Bloomberg HIST request ({len(security_list)} securities)"
+        LOGGER.info("BBG HIST securities: %s", ", ".join(security_list))
+        LOGGER.info(
+            "BBG HIST field/date range: %s | %s to %s",
+            field,
+            start_date.isoformat(),
+            end_date.isoformat(),
+        )
         request = self._service.createRequest("HistoricalDataRequest")
         for security in security_list:
             request.getElement("securities").appendValue(security)
@@ -282,7 +340,7 @@ class BloombergDesktopClient:
         request.set("periodicitySelection", "DAILY")
         rows: list[dict[str, Any]] = []
         errors: list[str] = []
-        for message in self._messages(request):
+        for message in self._messages(request, request_label=request_label):
             if not message.hasElement("securityData"):
                 continue
             security_data = message.getElement("securityData")
@@ -626,7 +684,13 @@ def pull_bloomberg_data(settings: Settings, as_of: date) -> tuple[pd.DataFrame, 
             + ", ".join(TRADING_EXPIRY_FIELDS)
         )
     with BloombergDesktopClient(settings.bloomberg) as client:
-        for product in settings.products:
+        for product_index, product in enumerate(settings.products, start=1):
+            LOGGER.info(
+                "Bloomberg product %s/%s: %s",
+                product_index,
+                len(settings.products),
+                product.display_name,
+            )
             chain: list[str] = []
             selected_root: str | None = None
             selected_generics: tuple[str, ...] = ()
@@ -737,6 +801,14 @@ def pull_bloomberg_data(settings: Settings, as_of: date) -> tuple[pd.DataFrame, 
                 deduplicated.setdefault(identity, row)
             product_contracts = sorted(
                 deduplicated.values(), key=lambda row: (row["expiry"], row["security"])
+            )
+            active_contracts = [
+                row["security"] for row in product_contracts if row["expiry"] >= as_of
+            ][:3]
+            LOGGER.info(
+                "Bloomberg active front three for %s: %s",
+                product.display_name,
+                ", ".join(active_contracts) if active_contracts else "none discovered",
             )
             contract_rows.extend(product_contracts)
             if not product.uses_generic_pair_history:

@@ -53,6 +53,12 @@ requests use the Windows certificate store.
 
 The roll-calendar and index-weight layer uses public official sources. The front-three open-interest inventory uses Bloomberg because equivalent timely ICE/CME coverage for every configured product is not available from one unrestricted public feed.
 
+During a live pull, the command window identifies each Bloomberg stage and prints
+the exact securities in every request. Heating Oil, for example, will show lines
+containing `HOU6 Comdty`, `HOV6 Comdty`, and `HOX6 Comdty` when those are the
+discovered front three. Session connection is capped at 10 seconds; field requests
+retain the 120-second response allowance but print a five-second waiting heartbeat.
+
 ## Report layout
 
 The commodity pages are landscape letter pages; the holdings appendix remains portrait. The PDF is ordered as follows:

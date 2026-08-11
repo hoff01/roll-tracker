@@ -39,6 +39,7 @@ class BloombergSettings:
     host: str
     port: int
     service: str
+    connect_timeout_ms: int
     open_interest_field: str
     expiry_fields: tuple[str, ...]
     reference_fields: tuple[str, ...]
@@ -344,6 +345,9 @@ def load_settings(path: Path | str = DEFAULT_SETTINGS_PATH) -> Settings:
     products = load_product_catalog(product_catalog_path)
     outlook_retry_count = int(email.get("outlook_retry_count", 3))
     outlook_retry_seconds = int(email.get("outlook_retry_seconds", 300))
+    bloomberg_connect_timeout_ms = int(bloomberg.get("connect_timeout_ms", 10_000))
+    if not 1 <= bloomberg_connect_timeout_ms <= 120_000:
+        raise ValueError("bloomberg.connect_timeout_ms must be between 1 and 120000")
     if outlook_retry_count < 0:
         raise ValueError("email.outlook_retry_count cannot be negative")
     if outlook_retry_seconds < 0:
@@ -355,6 +359,7 @@ def load_settings(path: Path | str = DEFAULT_SETTINGS_PATH) -> Settings:
             host=str(bloomberg["host"]),
             port=int(bloomberg["port"]),
             service=str(bloomberg["service"]),
+            connect_timeout_ms=bloomberg_connect_timeout_ms,
             open_interest_field=str(bloomberg["open_interest_field"]),
             expiry_fields=tuple(str(value) for value in bloomberg["expiry_fields"]),
             reference_fields=tuple(str(value) for value in bloomberg["reference_fields"]),

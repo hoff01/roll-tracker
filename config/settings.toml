@@ -2,6 +2,9 @@
 host = "localhost"
 port = 8194
 service = "//blp/refdata"
+# Bound the synchronous Desktop API session-start phase so a terminal/login
+# problem is reported promptly instead of looking like a frozen launcher.
+connect_timeout_ms = 10000
 open_interest_field = "OPEN_INT"
 # Roll alignment must use a true trading-expiry field. FUT_DLV_DT_LAST remains
 # in reference_fields for diagnostics but is intentionally not an expiry fallback.

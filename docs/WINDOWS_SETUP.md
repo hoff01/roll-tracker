@@ -29,6 +29,13 @@ Each timestamped run contains the combined PDF, HTML preview, six inline commodi
 
 The real-data actions in the launcher make one immediate attempt and three retries, ten minutes apart. Leave the command window open, start/log into Bloomberg, and the next attempt will proceed. After all attempts fail, the BAT pauses and prints the log location.
 
+The Bloomberg session connection is capped at 10 seconds. After the session is
+ready, every reference and history request prints its exact Bloomberg securities
+(for example, `HOU6 Comdty, HOV6 Comdty, HOX6 Comdty`), requested fields, and
+date range. A slow field response prints a progress line every five seconds and
+fails after the configured 120-second request timeout, so a request should never
+look like an unexplained connection freeze.
+
 ## Outlook unavailable
 
 The package requires classic Outlook COM automation. If only the new Outlook app is installed, switch to/install classic Outlook. Test mode calls `Display()` and production calls `Send()` directly.
