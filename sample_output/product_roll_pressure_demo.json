@@ -1,6 +1,6 @@
 {
-  "schema_version": 3,
-  "generated_at": "2026-08-11T00:42:32-04:00",
+  "schema_version": 4,
+  "generated_at": "2026-08-11T02:06:35-04:00",
   "as_of": "2026-08-11",
   "ranking_scope": "top_15_crude_exposed_commodity_funds_by_dated_official_usd_aum",
   "evidence_classes": {
@@ -10,662 +10,6 @@
   },
   "products": [
     {
-      "product": "heating_oil",
-      "roll_product": "ulsd",
-      "display_name": "Heating Oil",
-      "oi_as_of": "2026-08-10",
-      "front_contract": "HOU26",
-      "front_contract_month": "2026-09",
-      "front_expiry": "2026-08-31",
-      "front_oi": 39773,
-      "tracked_front_gross_lots": 539.0,
-      "tracked_front_signed_lots": 539.0,
-      "deferred_contract": "HOV26",
-      "deferred_contract_month": "2026-10",
-      "deferred_expiry": "2026-09-30",
-      "deferred_oi": 76458,
-      "tracked_deferred_gross_lots": 799.0,
-      "tracked_deferred_signed_lots": 799.0,
-      "nearby_oi": 116231,
-      "front_oi_share_pct": 34.2189,
-      "announced_lots_to_month_end": 0.0,
-      "methodology_lots_to_month_end": 539.0,
-      "scheduled_lots_to_month_end": 539.0,
-      "observed_unscheduled_lots_to_month_end": 0,
-      "observed_unscheduled_fund_count_to_month_end": 0,
-      "observed_unscheduled_positions_to_month_end": [],
-      "total_needed_lots_to_month_end": 539.0,
-      "total_lots_to_month_end": 539.0,
-      "total_lots_pct_front_oi": 1.3551907072637217,
-      "announced_lots_next_30_days": 0.0,
-      "methodology_lots_next_30_days": 557.0,
-      "scheduled_lots_next_30_days": 557.0,
-      "observed_unscheduled_lots_next_30_days": 0,
-      "observed_unscheduled_fund_count_next_30_days": 0,
-      "observed_unscheduled_positions_next_30_days": [],
-      "total_needed_lots_next_30_days": 557.0,
-      "front_three_contracts": [
-        {
-          "rank": 1,
-          "contract": "HOU26",
-          "contract_month": "2026-09",
-          "contract_expiry": "2026-08-31",
-          "open_interest": 39773,
-          "tracked_gross_lots": 539.0,
-          "tracked_signed_lots": 539.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 539.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 539.0
-        },
-        {
-          "rank": 2,
-          "contract": "HOV26",
-          "contract_month": "2026-10",
-          "contract_expiry": "2026-09-30",
-          "open_interest": 76458,
-          "tracked_gross_lots": 799.0,
-          "tracked_signed_lots": 799.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        },
-        {
-          "rank": 3,
-          "contract": "HOX26",
-          "contract_month": "2026-11",
-          "contract_expiry": "2026-10-30",
-          "open_interest": 57898,
-          "tracked_gross_lots": 135.0,
-          "tracked_signed_lots": 135.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        }
-      ],
-      "unknown_fund_count": 1,
-      "not_applicable_fund_count": 1,
-      "unknown_fund_count_next_30_days": 2,
-      "not_applicable_fund_count_next_30_days": 1,
-      "ranking_scope_fund_count": 15
-    },
-    {
-      "product": "gasoil",
-      "roll_product": "gasoil",
-      "display_name": "Low Sulphur Gasoil",
-      "oi_as_of": "2026-08-10",
-      "front_contract": "QSQ26",
-      "front_contract_month": "2026-08",
-      "front_expiry": "2026-08-12",
-      "front_oi": 2554,
-      "tracked_front_gross_lots": 0.0,
-      "tracked_front_signed_lots": 0.0,
-      "deferred_contract": "QSU26",
-      "deferred_contract_month": "2026-09",
-      "deferred_expiry": "2026-09-10",
-      "deferred_oi": 54957,
-      "tracked_deferred_gross_lots": 2162.0,
-      "tracked_deferred_signed_lots": 2162.0,
-      "nearby_oi": 57511,
-      "front_oi_share_pct": 4.4409,
-      "announced_lots_to_month_end": 0.0,
-      "methodology_lots_to_month_end": 1024.0,
-      "scheduled_lots_to_month_end": 1024.0,
-      "observed_unscheduled_lots_to_month_end": 0,
-      "observed_unscheduled_fund_count_to_month_end": 0,
-      "observed_unscheduled_positions_to_month_end": [],
-      "total_needed_lots_to_month_end": 1024.0,
-      "total_lots_to_month_end": 1024.0,
-      "total_lots_pct_front_oi": 40.09397024275646,
-      "announced_lots_next_30_days": 0.0,
-      "methodology_lots_next_30_days": 1058.0,
-      "scheduled_lots_next_30_days": 1058.0,
-      "observed_unscheduled_lots_next_30_days": 0,
-      "observed_unscheduled_fund_count_next_30_days": 0,
-      "observed_unscheduled_positions_next_30_days": [],
-      "total_needed_lots_next_30_days": 1058.0,
-      "front_three_contracts": [
-        {
-          "rank": 1,
-          "contract": "QSQ26",
-          "contract_month": "2026-08",
-          "contract_expiry": "2026-08-12",
-          "open_interest": 2554,
-          "tracked_gross_lots": 0.0,
-          "tracked_signed_lots": 0.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        },
-        {
-          "rank": 2,
-          "contract": "QSU26",
-          "contract_month": "2026-09",
-          "contract_expiry": "2026-09-10",
-          "open_interest": 54957,
-          "tracked_gross_lots": 2162.0,
-          "tracked_signed_lots": 2162.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 1024.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 1024.0
-        },
-        {
-          "rank": 3,
-          "contract": "QSV26",
-          "contract_month": "2026-10",
-          "contract_expiry": "2026-10-12",
-          "open_interest": 62243,
-          "tracked_gross_lots": 0.0,
-          "tracked_signed_lots": 0.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        }
-      ],
-      "unknown_fund_count": 1,
-      "not_applicable_fund_count": 1,
-      "unknown_fund_count_next_30_days": 2,
-      "not_applicable_fund_count_next_30_days": 1,
-      "ranking_scope_fund_count": 15
-    },
-    {
-      "product": "brent",
-      "roll_product": "brent",
-      "display_name": "Brent Crude",
-      "oi_as_of": "2026-08-10",
-      "front_contract": "COV26",
-      "front_contract_month": "2026-10",
-      "front_expiry": "2026-08-31",
-      "front_oi": 171531,
-      "tracked_front_gross_lots": 8848.112241,
-      "tracked_front_signed_lots": 8848.112241,
-      "deferred_contract": "COX26",
-      "deferred_contract_month": "2026-11",
-      "deferred_expiry": "2026-09-30",
-      "deferred_oi": 332182,
-      "tracked_deferred_gross_lots": 9113.983122,
-      "tracked_deferred_signed_lots": 9113.983122,
-      "nearby_oi": 503713,
-      "front_oi_share_pct": 34.0533,
-      "announced_lots_to_month_end": 7231.0,
-      "methodology_lots_to_month_end": 393.0,
-      "scheduled_lots_to_month_end": 7624.0,
-      "observed_unscheduled_lots_to_month_end": 1617.112241,
-      "observed_unscheduled_fund_count_to_month_end": 2,
-      "observed_unscheduled_positions_to_month_end": [
-        {
-          "fund_ticker": "DBC",
-          "product": "brent",
-          "contract": "COV26",
-          "contract_month": "2026-10",
-          "contract_expiry": "2026-08-28",
-          "observed_gross_lots": 1343.0,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 1343.0,
-          "fund_roll_status": "projected_methodology",
-          "evidence_class": "observed_unscheduled_expiry_need",
-          "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
-        },
-        {
-          "fund_ticker": "PDBC",
-          "product": "brent",
-          "contract": "COV26",
-          "contract_month": "2026-10",
-          "contract_expiry": "2026-08-28",
-          "observed_gross_lots": 274.112241,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 274.112241,
-          "fund_roll_status": "observed_from_holdings",
-          "evidence_class": "observed_unscheduled_expiry_need",
-          "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
-        }
-      ],
-      "total_needed_lots_to_month_end": 9241.112241,
-      "total_lots_to_month_end": 9241.112241,
-      "total_lots_pct_front_oi": 5.387429817933786,
-      "announced_lots_next_30_days": 7231.0,
-      "methodology_lots_next_30_days": 1131.6,
-      "scheduled_lots_next_30_days": 8362.6,
-      "observed_unscheduled_lots_next_30_days": 1617.112241,
-      "observed_unscheduled_fund_count_next_30_days": 2,
-      "observed_unscheduled_positions_next_30_days": [
-        {
-          "fund_ticker": "DBC",
-          "product": "brent",
-          "contract": "COV26",
-          "contract_month": "2026-10",
-          "contract_expiry": "2026-08-28",
-          "observed_gross_lots": 1343.0,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 1343.0,
-          "fund_roll_status": "projected_methodology",
-          "evidence_class": "observed_unscheduled_expiry_need",
-          "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
-        },
-        {
-          "fund_ticker": "PDBC",
-          "product": "brent",
-          "contract": "COV26",
-          "contract_month": "2026-10",
-          "contract_expiry": "2026-08-28",
-          "observed_gross_lots": 274.112241,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 274.112241,
-          "fund_roll_status": "observed_from_holdings",
-          "evidence_class": "observed_unscheduled_expiry_need",
-          "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
-        }
-      ],
-      "total_needed_lots_next_30_days": 9979.712241,
-      "front_three_contracts": [
-        {
-          "rank": 1,
-          "contract": "COV26",
-          "contract_month": "2026-10",
-          "contract_expiry": "2026-08-31",
-          "open_interest": 171531,
-          "tracked_gross_lots": 8848.112241,
-          "tracked_signed_lots": 8848.112241,
-          "announced_outflow_next_30_days": 7231.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 1617.112241,
-          "total_known_roll_need_next_30_days": 8848.112241
-        },
-        {
-          "rank": 2,
-          "contract": "COX26",
-          "contract_month": "2026-11",
-          "contract_expiry": "2026-09-30",
-          "open_interest": 332182,
-          "tracked_gross_lots": 9113.983122,
-          "tracked_signed_lots": 9113.983122,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 738.6,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 738.6
-        },
-        {
-          "rank": 3,
-          "contract": "COZ26",
-          "contract_month": "2026-12",
-          "contract_expiry": "2026-10-30",
-          "open_interest": 215427,
-          "tracked_gross_lots": 0.0,
-          "tracked_signed_lots": 0.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        }
-      ],
-      "unknown_fund_count": 2,
-      "not_applicable_fund_count": 2,
-      "unknown_fund_count_next_30_days": 3,
-      "not_applicable_fund_count_next_30_days": 2,
-      "ranking_scope_fund_count": 15
-    },
-    {
-      "product": "gulf_coast_up_down",
-      "roll_product": "",
-      "display_name": "Gulf Coast Up-Down",
-      "oi_as_of": "2026-08-10",
-      "front_contract": "UDSQ26",
-      "front_contract_month": "2026-08",
-      "front_expiry": "2026-08-31",
-      "front_oi": 11969,
-      "tracked_front_gross_lots": 0.0,
-      "tracked_front_signed_lots": 0.0,
-      "deferred_contract": "UDSU26",
-      "deferred_contract_month": "2026-09",
-      "deferred_expiry": "2026-09-30",
-      "deferred_oi": 8006,
-      "tracked_deferred_gross_lots": 0.0,
-      "tracked_deferred_signed_lots": 0.0,
-      "nearby_oi": 19975,
-      "front_oi_share_pct": 59.9199,
-      "announced_lots_to_month_end": 0.0,
-      "methodology_lots_to_month_end": 0.0,
-      "scheduled_lots_to_month_end": 0.0,
-      "observed_unscheduled_lots_to_month_end": 0,
-      "observed_unscheduled_fund_count_to_month_end": 0,
-      "observed_unscheduled_positions_to_month_end": [],
-      "total_needed_lots_to_month_end": 0.0,
-      "total_lots_to_month_end": 0.0,
-      "total_lots_pct_front_oi": 0.0,
-      "announced_lots_next_30_days": 0.0,
-      "methodology_lots_next_30_days": 0.0,
-      "scheduled_lots_next_30_days": 0.0,
-      "observed_unscheduled_lots_next_30_days": 0,
-      "observed_unscheduled_fund_count_next_30_days": 0,
-      "observed_unscheduled_positions_next_30_days": [],
-      "total_needed_lots_next_30_days": 0.0,
-      "front_three_contracts": [
-        {
-          "rank": 1,
-          "contract": "UDSQ26",
-          "contract_month": "2026-08",
-          "contract_expiry": "2026-08-31",
-          "open_interest": 11969,
-          "tracked_gross_lots": 0.0,
-          "tracked_signed_lots": 0.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        },
-        {
-          "rank": 2,
-          "contract": "UDSU26",
-          "contract_month": "2026-09",
-          "contract_expiry": "2026-09-30",
-          "open_interest": 8006,
-          "tracked_gross_lots": 0.0,
-          "tracked_signed_lots": 0.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        },
-        {
-          "rank": 3,
-          "contract": "UDSV26",
-          "contract_month": "2026-10",
-          "contract_expiry": "2026-10-30",
-          "open_interest": 0,
-          "tracked_gross_lots": 0.0,
-          "tracked_signed_lots": 0.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        }
-      ],
-      "unknown_fund_count": 0,
-      "not_applicable_fund_count": 0,
-      "unknown_fund_count_next_30_days": 0,
-      "not_applicable_fund_count_next_30_days": 0,
-      "ranking_scope_fund_count": 15
-    },
-    {
-      "product": "gulf_coast_jet_up_down",
-      "roll_product": "",
-      "display_name": "Gulf Coast Jet Up-Down",
-      "oi_as_of": "2026-08-10",
-      "front_contract": "WUQ26",
-      "front_contract_month": "2026-08",
-      "front_expiry": "2026-08-31",
-      "front_oi": 9332,
-      "tracked_front_gross_lots": 0.0,
-      "tracked_front_signed_lots": 0.0,
-      "deferred_contract": "WUU26",
-      "deferred_contract_month": "2026-09",
-      "deferred_expiry": "2026-09-30",
-      "deferred_oi": 4469,
-      "tracked_deferred_gross_lots": 0.0,
-      "tracked_deferred_signed_lots": 0.0,
-      "nearby_oi": 13801,
-      "front_oi_share_pct": 67.6183,
-      "announced_lots_to_month_end": 0.0,
-      "methodology_lots_to_month_end": 0.0,
-      "scheduled_lots_to_month_end": 0.0,
-      "observed_unscheduled_lots_to_month_end": 0,
-      "observed_unscheduled_fund_count_to_month_end": 0,
-      "observed_unscheduled_positions_to_month_end": [],
-      "total_needed_lots_to_month_end": 0.0,
-      "total_lots_to_month_end": 0.0,
-      "total_lots_pct_front_oi": 0.0,
-      "announced_lots_next_30_days": 0.0,
-      "methodology_lots_next_30_days": 0.0,
-      "scheduled_lots_next_30_days": 0.0,
-      "observed_unscheduled_lots_next_30_days": 0,
-      "observed_unscheduled_fund_count_next_30_days": 0,
-      "observed_unscheduled_positions_next_30_days": [],
-      "total_needed_lots_next_30_days": 0.0,
-      "front_three_contracts": [
-        {
-          "rank": 1,
-          "contract": "WUQ26",
-          "contract_month": "2026-08",
-          "contract_expiry": "2026-08-31",
-          "open_interest": 9332,
-          "tracked_gross_lots": 0.0,
-          "tracked_signed_lots": 0.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        },
-        {
-          "rank": 2,
-          "contract": "WUU26",
-          "contract_month": "2026-09",
-          "contract_expiry": "2026-09-30",
-          "open_interest": 4469,
-          "tracked_gross_lots": 0.0,
-          "tracked_signed_lots": 0.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        },
-        {
-          "rank": 3,
-          "contract": "WUV26",
-          "contract_month": "2026-10",
-          "contract_expiry": "2026-10-30",
-          "open_interest": 0,
-          "tracked_gross_lots": 0.0,
-          "tracked_signed_lots": 0.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        }
-      ],
-      "unknown_fund_count": 0,
-      "not_applicable_fund_count": 0,
-      "unknown_fund_count_next_30_days": 0,
-      "not_applicable_fund_count_next_30_days": 0,
-      "ranking_scope_fund_count": 15
-    },
-    {
-      "product": "rbob",
-      "roll_product": "rbob",
-      "display_name": "RBOB Gasoline",
-      "oi_as_of": "2026-08-10",
-      "front_contract": "XBU26",
-      "front_contract_month": "2026-09",
-      "front_expiry": "2026-08-31",
-      "front_oi": 53849,
-      "tracked_front_gross_lots": 848.0,
-      "tracked_front_signed_lots": 848.0,
-      "deferred_contract": "XBV26",
-      "deferred_contract_month": "2026-10",
-      "deferred_expiry": "2026-09-30",
-      "deferred_oi": 106773,
-      "tracked_deferred_gross_lots": 1983.0,
-      "tracked_deferred_signed_lots": 1983.0,
-      "nearby_oi": 160622,
-      "front_oi_share_pct": 33.5253,
-      "announced_lots_to_month_end": 0.0,
-      "methodology_lots_to_month_end": 632.0,
-      "scheduled_lots_to_month_end": 632.0,
-      "observed_unscheduled_lots_to_month_end": 216.0,
-      "observed_unscheduled_fund_count_to_month_end": 1,
-      "observed_unscheduled_positions_to_month_end": [
-        {
-          "fund_ticker": "FTGC",
-          "product": "rbob",
-          "contract": "XBU26",
-          "contract_month": "2026-09",
-          "contract_expiry": "2026-08-31",
-          "observed_gross_lots": 216.0,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 216.0,
-          "fund_roll_status": "observed_from_holdings",
-          "evidence_class": "observed_unscheduled_expiry_need",
-          "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
-        }
-      ],
-      "total_needed_lots_to_month_end": 848.0,
-      "total_lots_to_month_end": 848.0,
-      "total_lots_pct_front_oi": 1.5747739048078888,
-      "announced_lots_next_30_days": 0.0,
-      "methodology_lots_next_30_days": 653.0,
-      "scheduled_lots_next_30_days": 653.0,
-      "observed_unscheduled_lots_next_30_days": 216.0,
-      "observed_unscheduled_fund_count_next_30_days": 1,
-      "observed_unscheduled_positions_next_30_days": [
-        {
-          "fund_ticker": "FTGC",
-          "product": "rbob",
-          "contract": "XBU26",
-          "contract_month": "2026-09",
-          "contract_expiry": "2026-08-31",
-          "observed_gross_lots": 216.0,
-          "scheduled_gross_lots": 0.0,
-          "residual_lots": 216.0,
-          "fund_roll_status": "observed_from_holdings",
-          "evidence_class": "observed_unscheduled_expiry_need",
-          "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
-        }
-      ],
-      "total_needed_lots_next_30_days": 869.0,
-      "front_three_contracts": [
-        {
-          "rank": 1,
-          "contract": "XBU26",
-          "contract_month": "2026-09",
-          "contract_expiry": "2026-08-31",
-          "open_interest": 53849,
-          "tracked_gross_lots": 848.0,
-          "tracked_signed_lots": 848.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 632.0,
-          "observed_unscheduled_outflow_next_30_days": 216.0,
-          "total_known_roll_need_next_30_days": 848.0
-        },
-        {
-          "rank": 2,
-          "contract": "XBV26",
-          "contract_month": "2026-10",
-          "contract_expiry": "2026-09-30",
-          "open_interest": 106773,
-          "tracked_gross_lots": 1983.0,
-          "tracked_signed_lots": 1983.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        },
-        {
-          "rank": 3,
-          "contract": "XBX26",
-          "contract_month": "2026-11",
-          "contract_expiry": "2026-10-30",
-          "open_interest": 69354,
-          "tracked_gross_lots": 158.0,
-          "tracked_signed_lots": 158.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        }
-      ],
-      "unknown_fund_count": 1,
-      "not_applicable_fund_count": 1,
-      "unknown_fund_count_next_30_days": 2,
-      "not_applicable_fund_count_next_30_days": 1,
-      "ranking_scope_fund_count": 15
-    },
-    {
-      "product": "natural_gas",
-      "roll_product": "natural_gas",
-      "display_name": "Natural Gas",
-      "oi_as_of": "2026-08-10",
-      "front_contract": "NGU26",
-      "front_contract_month": "2026-09",
-      "front_expiry": "2026-08-31",
-      "front_oi": 79204,
-      "tracked_front_gross_lots": 5236.0,
-      "tracked_front_signed_lots": 5236.0,
-      "deferred_contract": "NGV26",
-      "deferred_contract_month": "2026-10",
-      "deferred_expiry": "2026-09-30",
-      "deferred_oi": 137157,
-      "tracked_deferred_gross_lots": 3575.0,
-      "tracked_deferred_signed_lots": 3575.0,
-      "nearby_oi": 216361,
-      "front_oi_share_pct": 36.6073,
-      "announced_lots_to_month_end": 0.0,
-      "methodology_lots_to_month_end": 5236.0,
-      "scheduled_lots_to_month_end": 5236.0,
-      "observed_unscheduled_lots_to_month_end": 0,
-      "observed_unscheduled_fund_count_to_month_end": 0,
-      "observed_unscheduled_positions_to_month_end": [],
-      "total_needed_lots_to_month_end": 5236.0,
-      "total_lots_to_month_end": 5236.0,
-      "total_lots_pct_front_oi": 6.610777233473057,
-      "announced_lots_next_30_days": 0.0,
-      "methodology_lots_next_30_days": 5410.2,
-      "scheduled_lots_next_30_days": 5410.2,
-      "observed_unscheduled_lots_next_30_days": 0,
-      "observed_unscheduled_fund_count_next_30_days": 0,
-      "observed_unscheduled_positions_next_30_days": [],
-      "total_needed_lots_next_30_days": 5410.2,
-      "front_three_contracts": [
-        {
-          "rank": 1,
-          "contract": "NGU26",
-          "contract_month": "2026-09",
-          "contract_expiry": "2026-08-31",
-          "open_interest": 79204,
-          "tracked_gross_lots": 5236.0,
-          "tracked_signed_lots": 5236.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 5236.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 5236.0
-        },
-        {
-          "rank": 2,
-          "contract": "NGV26",
-          "contract_month": "2026-10",
-          "contract_expiry": "2026-09-30",
-          "open_interest": 137157,
-          "tracked_gross_lots": 3575.0,
-          "tracked_signed_lots": 3575.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        },
-        {
-          "rank": 3,
-          "contract": "NGX26",
-          "contract_month": "2026-11",
-          "contract_expiry": "2026-10-30",
-          "open_interest": 93313,
-          "tracked_gross_lots": 1309.0,
-          "tracked_signed_lots": 1309.0,
-          "announced_outflow_next_30_days": 0.0,
-          "methodology_outflow_next_30_days": 0.0,
-          "observed_unscheduled_outflow_next_30_days": 0,
-          "total_known_roll_need_next_30_days": 0.0
-        }
-      ],
-      "unknown_fund_count": 1,
-      "not_applicable_fund_count": 1,
-      "unknown_fund_count_next_30_days": 2,
-      "not_applicable_fund_count_next_30_days": 1,
-      "ranking_scope_fund_count": 15
-    },
-    {
       "product": "wti",
       "roll_product": "wti",
       "display_name": "WTI Crude",
@@ -673,17 +17,17 @@
       "front_contract": "CLU26",
       "front_contract_month": "2026-09",
       "front_expiry": "2026-08-20",
-      "front_oi": 141132,
+      "front_oi": 91121,
       "tracked_front_gross_lots": 4041.937544,
       "tracked_front_signed_lots": 4041.937544,
       "deferred_contract": "CLV26",
       "deferred_contract_month": "2026-10",
       "deferred_expiry": "2026-09-22",
-      "deferred_oi": 445195,
+      "deferred_oi": 321083,
       "tracked_deferred_gross_lots": 25317.0,
       "tracked_deferred_signed_lots": 25317.0,
-      "nearby_oi": 586327,
-      "front_oi_share_pct": 24.0705,
+      "nearby_oi": 412204,
+      "front_oi_share_pct": 22.1058,
       "announced_lots_to_month_end": 0.0,
       "methodology_lots_to_month_end": 2517.0,
       "scheduled_lots_to_month_end": 2517.0,
@@ -719,7 +63,7 @@
       ],
       "total_needed_lots_to_month_end": 4041.937544,
       "total_lots_to_month_end": 4041.937544,
-      "total_lots_pct_front_oi": 2.8639412351557407,
+      "total_lots_pct_front_oi": 4.435791468486957,
       "announced_lots_next_30_days": 23263.999998,
       "methodology_lots_next_30_days": 15984.8,
       "scheduled_lots_next_30_days": 39248.799998,
@@ -760,7 +104,7 @@
           "contract": "CLU26",
           "contract_month": "2026-09",
           "contract_expiry": "2026-08-20",
-          "open_interest": 141132,
+          "open_interest": 91121,
           "tracked_gross_lots": 4041.937544,
           "tracked_signed_lots": 4041.937544,
           "announced_outflow_next_30_days": 0.0,
@@ -773,7 +117,7 @@
           "contract": "CLV26",
           "contract_month": "2026-10",
           "contract_expiry": "2026-09-22",
-          "open_interest": 445195,
+          "open_interest": 321083,
           "tracked_gross_lots": 25317.0,
           "tracked_signed_lots": 25317.0,
           "announced_outflow_next_30_days": 23264.0,
@@ -786,7 +130,7 @@
           "contract": "CLX26",
           "contract_month": "2026-11",
           "contract_expiry": "2026-10-20",
-          "open_interest": 309934,
+          "open_interest": 274715,
           "tracked_gross_lots": 9432.881094,
           "tracked_signed_lots": -1157.118906,
           "announced_outflow_next_30_days": 0.0,
@@ -795,10 +139,1611 @@
           "total_known_roll_need_next_30_days": 6442.0
         }
       ],
+      "fund_roll_details": [
+        {
+          "fund_ticker": "PDBC",
+          "fund_name": "Invesco Optimum Yield Diversified Commodity Strategy No K-1 ETF",
+          "management_style": "active",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_lookthrough_holding",
+          "roll_status": "observed_from_holdings",
+          "holding_lines": [
+            "CLU26: 290.938 contract equivalents (0.91%)",
+            "CLX26: 452.881 contract equivalents (1.37%)"
+          ],
+          "roll_lines": [
+            "By 2026-08-20 | CLU26 | 291 lots; day not published",
+            "Dynamic roll; timing and destination observed from successive official holdings"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 290.937544,
+          "total_known_lots_next_30_days": 290.937544,
+          "known_lots_label": "291\nby expiry 291"
+        },
+        {
+          "fund_ticker": "HGER",
+          "fund_name": "Harbor Commodity All-Weather Strategy ETF",
+          "management_style": "active_index_informed",
+          "holdings_as_of": "",
+          "holdings_status": "overlay_or_swap_equivalent",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "Swap, overlay, or synthetic exposure; direct lots N/A"
+          ],
+          "roll_lines": [
+            "No unrestricted automatic schedule"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "N/A\ndirect lots"
+        },
+        {
+          "fund_ticker": "BCI",
+          "fund_name": "abrdn Bloomberg All Commodity Strategy K-1 Free ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "CLU26: 2,517 lots (3.27%)",
+            "CLX26: 629 lots (0.79%)"
+          ],
+          "roll_lines": [
+            "Aug 11-14, 2026 | CLU26 > CLX26 | methodology 2,517 lots",
+            "Sep 9, 2026 | CLX26 > CLX26 | no contract change"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 2517.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 2517.0,
+          "known_lots_label": "2,517\nmethod 2,517"
+        },
+        {
+          "fund_ticker": "FTGC",
+          "fund_name": "First Trust Global Tactical Commodity Strategy Fund",
+          "management_style": "active",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings",
+          "roll_status": "observed_from_holdings",
+          "holding_lines": [
+            "CLV26: 1,518 lots (3.86%)"
+          ],
+          "roll_lines": [
+            "Dynamic roll; timing and destination observed from successive official holdings"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "USO",
+          "fund_name": "United States Oil Fund",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "provider_announced",
+          "holding_lines": [
+            "CLV26: 23,264 lots (90.67%)"
+          ],
+          "roll_lines": [
+            "Sep 1-8, 2026 | CLV26 > CLX26 | announced 23,264 lots"
+          ],
+          "announced_lots_next_30_days": 23264.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 23264.0,
+          "known_lots_label": "23,264\nannounced 23,264"
+        },
+        {
+          "fund_ticker": "DBC",
+          "fund_name": "Invesco DB Commodity Index Tracking Fund",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "CLU26: 1,234 lots (5.78%)",
+            "CLX26: 1,909 lots (8.69%)"
+          ],
+          "roll_lines": [
+            "Sep 2-9, 2026 | CLX26 > destination TBD | lots not quantified",
+            "By 2026-08-20 | CLU26 | 1,234 lots; day not published"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 1234.0,
+          "total_known_lots_next_30_days": 1234.0,
+          "known_lots_label": "1,234\nby expiry 1,234"
+        },
+        {
+          "fund_ticker": "COMT",
+          "fund_name": "iShares GSCI Commodity Dynamic Roll Strategy ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings_calculated_weight",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "CLV26: 535 lots (3.44%)",
+            "CLU27: 2,142 lots (12.35%)"
+          ],
+          "roll_lines": [
+            "Aug 11-13, 2026 | CLU27 > destination TBD | lots not quantified",
+            "Sep 8-9, 2026 | CLU27 > destination TBD | lots not quantified"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "GSG",
+          "fund_name": "iShares S&P GSCI Commodity-Indexed Trust",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_index_future_overlay",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "CLU26: index target 17.7892%; direct lots N/A"
+          ],
+          "roll_lines": [
+            "Aug 11-13, 2026 | CLU26 > CLV26 | direct lots N/A",
+            "Sep 8-9, 2026 | CLV26 > CLX26 | direct lots N/A"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "N/A\ndirect lots"
+        },
+        {
+          "fund_ticker": "SCO",
+          "fund_name": "ProShares UltraShort Bloomberg Crude Oil",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "CLX26: -5,295 lots (-65.08%)",
+            "CLZ26: -5,706 lots (-68.87%)",
+            "CLM27: -5,895 lots (-66.04%)"
+          ],
+          "roll_lines": [
+            "Sep 2-3, 2026 | CLM27 > CLM27 | no contract change",
+            "Sep 2-3, 2026 | CLX26 > CLZ26 | methodology 5,295 lots",
+            "Sep 2-3, 2026 | CLZ26 > CLZ27 | methodology 5,706 lots"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 11001.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 11001.0,
+          "known_lots_label": "11,001\nmethod 11,001"
+        },
+        {
+          "fund_ticker": "SDCI",
+          "fund_name": "USCF SummerHaven Dynamic Commodity Strategy No K-1 Fund",
+          "management_style": "rules_based_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "published_methodology_dynamic_destination",
+          "holding_lines": [
+            "CLZ26: 559 lots (7.39%)"
+          ],
+          "roll_lines": [
+            "No unrestricted automatic schedule"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "UCO",
+          "fund_name": "ProShares Ultra Bloomberg Crude Oil",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "CLX26: 1,147 lots (21.28%)",
+            "CLZ26: 1,236 lots (22.52%)",
+            "CLM27: 1,277 lots (21.60%)",
+            "4 reported swap positions; not direct futures lots"
+          ],
+          "roll_lines": [
+            "Sep 2-3, 2026 | CLM27 > CLM27 | no contract change",
+            "Sep 2-3, 2026 | CLX26 > CLZ26 | methodology 1,147 lots",
+            "Sep 2-3, 2026 | CLZ26 > CLZ27 | methodology 1,236 lots"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 2383.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 2383.0,
+          "known_lots_label": "2,383\nmethod 2,383"
+        },
+        {
+          "fund_ticker": "NBCM",
+          "fund_name": "Neuberger Berman Commodity Strategy ETF",
+          "management_style": "active",
+          "holdings_as_of": "",
+          "holdings_status": "manual_download_required",
+          "roll_status": "observed_holdings_only",
+          "holding_lines": [
+            "Holdings unavailable; lots not inferred"
+          ],
+          "roll_lines": [
+            "No unrestricted automatic schedule"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "BCD",
+          "fund_name": "abrdn Bloomberg All Commodity Longer Dated Strategy K-1 Free ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "CLF27: 419 lots (3.74%)"
+          ],
+          "roll_lines": [
+            "Aug 11-14, 2026 | CLF27 > CLF27 | no contract change",
+            "Sep 9, 2026 | CLF27 > CLH27 | methodology 84 lots"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 83.8,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 83.8,
+          "known_lots_label": "84\nmethod 84"
+        }
+      ],
       "unknown_fund_count": 2,
       "not_applicable_fund_count": 2,
       "unknown_fund_count_next_30_days": 3,
       "not_applicable_fund_count_next_30_days": 2,
+      "ranking_scope_fund_count": 15
+    },
+    {
+      "product": "brent",
+      "roll_product": "brent",
+      "display_name": "Brent Crude",
+      "oi_as_of": "2026-08-10",
+      "front_contract": "COV26",
+      "front_contract_month": "2026-10",
+      "front_expiry": "2026-08-31",
+      "front_oi": 152039,
+      "tracked_front_gross_lots": 8848.112241,
+      "tracked_front_signed_lots": 8848.112241,
+      "deferred_contract": "COX26",
+      "deferred_contract_month": "2026-11",
+      "deferred_expiry": "2026-09-30",
+      "deferred_oi": 298286,
+      "tracked_deferred_gross_lots": 9113.983122,
+      "tracked_deferred_signed_lots": 9113.983122,
+      "nearby_oi": 450325,
+      "front_oi_share_pct": 33.7621,
+      "announced_lots_to_month_end": 7231.0,
+      "methodology_lots_to_month_end": 393.0,
+      "scheduled_lots_to_month_end": 7624.0,
+      "observed_unscheduled_lots_to_month_end": 1617.112241,
+      "observed_unscheduled_fund_count_to_month_end": 2,
+      "observed_unscheduled_positions_to_month_end": [
+        {
+          "fund_ticker": "DBC",
+          "product": "brent",
+          "contract": "COV26",
+          "contract_month": "2026-10",
+          "contract_expiry": "2026-08-28",
+          "observed_gross_lots": 1343.0,
+          "scheduled_gross_lots": 0.0,
+          "residual_lots": 1343.0,
+          "fund_roll_status": "projected_methodology",
+          "evidence_class": "observed_unscheduled_expiry_need",
+          "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
+        },
+        {
+          "fund_ticker": "PDBC",
+          "product": "brent",
+          "contract": "COV26",
+          "contract_month": "2026-10",
+          "contract_expiry": "2026-08-28",
+          "observed_gross_lots": 274.112241,
+          "scheduled_gross_lots": 0.0,
+          "residual_lots": 274.112241,
+          "fund_roll_status": "observed_from_holdings",
+          "evidence_class": "observed_unscheduled_expiry_need",
+          "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
+        }
+      ],
+      "total_needed_lots_to_month_end": 9241.112241,
+      "total_lots_to_month_end": 9241.112241,
+      "total_lots_pct_front_oi": 6.078119588395084,
+      "announced_lots_next_30_days": 7231.0,
+      "methodology_lots_next_30_days": 1131.6,
+      "scheduled_lots_next_30_days": 8362.6,
+      "observed_unscheduled_lots_next_30_days": 1617.112241,
+      "observed_unscheduled_fund_count_next_30_days": 2,
+      "observed_unscheduled_positions_next_30_days": [
+        {
+          "fund_ticker": "DBC",
+          "product": "brent",
+          "contract": "COV26",
+          "contract_month": "2026-10",
+          "contract_expiry": "2026-08-28",
+          "observed_gross_lots": 1343.0,
+          "scheduled_gross_lots": 0.0,
+          "residual_lots": 1343.0,
+          "fund_roll_status": "projected_methodology",
+          "evidence_class": "observed_unscheduled_expiry_need",
+          "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
+        },
+        {
+          "fund_ticker": "PDBC",
+          "product": "brent",
+          "contract": "COV26",
+          "contract_month": "2026-10",
+          "contract_expiry": "2026-08-28",
+          "observed_gross_lots": 274.112241,
+          "scheduled_gross_lots": 0.0,
+          "residual_lots": 274.112241,
+          "fund_roll_status": "observed_from_holdings",
+          "evidence_class": "observed_unscheduled_expiry_need",
+          "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
+        }
+      ],
+      "total_needed_lots_next_30_days": 9979.712241,
+      "front_three_contracts": [
+        {
+          "rank": 1,
+          "contract": "COV26",
+          "contract_month": "2026-10",
+          "contract_expiry": "2026-08-31",
+          "open_interest": 152039,
+          "tracked_gross_lots": 8848.112241,
+          "tracked_signed_lots": 8848.112241,
+          "announced_outflow_next_30_days": 7231.0,
+          "methodology_outflow_next_30_days": 0.0,
+          "observed_unscheduled_outflow_next_30_days": 1617.112241,
+          "total_known_roll_need_next_30_days": 8848.112241
+        },
+        {
+          "rank": 2,
+          "contract": "COX26",
+          "contract_month": "2026-11",
+          "contract_expiry": "2026-09-30",
+          "open_interest": 298286,
+          "tracked_gross_lots": 9113.983122,
+          "tracked_signed_lots": 9113.983122,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 738.6,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 738.6
+        },
+        {
+          "rank": 3,
+          "contract": "COZ26",
+          "contract_month": "2026-12",
+          "contract_expiry": "2026-10-30",
+          "open_interest": 200453,
+          "tracked_gross_lots": 0.0,
+          "tracked_signed_lots": 0.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 0.0,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 0.0
+        }
+      ],
+      "fund_roll_details": [
+        {
+          "fund_ticker": "PDBC",
+          "fund_name": "Invesco Optimum Yield Diversified Commodity Strategy No K-1 ETF",
+          "management_style": "active",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_lookthrough_holding",
+          "roll_status": "observed_from_holdings",
+          "holding_lines": [
+            "COV26: 274.112 contract equivalents (0.91%)",
+            "COX26: 420.983 contract equivalents (1.37%)"
+          ],
+          "roll_lines": [
+            "By 2026-08-28 | COV26 | 274 lots; day not published",
+            "Dynamic roll; timing and destination observed from successive official holdings"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 274.112241,
+          "total_known_lots_next_30_days": 274.112241,
+          "known_lots_label": "274\nby expiry 274"
+        },
+        {
+          "fund_ticker": "HGER",
+          "fund_name": "Harbor Commodity All-Weather Strategy ETF",
+          "management_style": "active_index_informed",
+          "holdings_as_of": "",
+          "holdings_status": "overlay_or_swap_equivalent",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "Swap, overlay, or synthetic exposure; direct lots N/A"
+          ],
+          "roll_lines": [
+            "No unrestricted automatic schedule"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "N/A\ndirect lots"
+        },
+        {
+          "fund_ticker": "BCI",
+          "fund_name": "abrdn Bloomberg All Commodity Strategy K-1 Free ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "LCOX26: 3,693 lots (5.00%)"
+          ],
+          "roll_lines": [
+            "Sep 9, 2026 | LCOX26 > LCOF27 | methodology 739 lots",
+            "Aug 11-14, 2026 | LCOX26 > LCOX26 | no contract change"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 738.6,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 738.6,
+          "known_lots_label": "739\nmethod 739"
+        },
+        {
+          "fund_ticker": "FTGC",
+          "fund_name": "First Trust Global Tactical Commodity Strategy Fund",
+          "management_style": "active",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings",
+          "roll_status": "observed_from_holdings",
+          "holding_lines": [
+            "COX26: 1,905 lots (5.12%)"
+          ],
+          "roll_lines": [
+            "Dynamic roll; timing and destination observed from successive official holdings"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "DBC",
+          "fund_name": "Invesco DB Commodity Index Tracking Fund",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "COV26: 1,343 lots (6.72%)",
+            "COX26: 2,056 lots (10.06%)"
+          ],
+          "roll_lines": [
+            "Sep 2-9, 2026 | COX26 > destination TBD | lots not quantified",
+            "By 2026-08-28 | COV26 | 1,343 lots; day not published"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 1343.0,
+          "total_known_lots_next_30_days": 1343.0,
+          "known_lots_label": "1,343\nby expiry 1,343"
+        },
+        {
+          "fund_ticker": "COMT",
+          "fund_name": "iShares GSCI Commodity Dynamic Roll Strategy ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings_calculated_weight",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "COX26: 525 lots (3.58%)",
+            "CON27: 2,102 lots (13.09%)"
+          ],
+          "roll_lines": [
+            "Aug 11-13, 2026 | CON27 > destination TBD | lots not quantified",
+            "Sep 8-9, 2026 | CON27 > destination TBD | lots not quantified"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "GSG",
+          "fund_name": "iShares S&P GSCI Commodity-Indexed Trust",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_index_future_overlay",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "LCOV26: index target 18.2246%; direct lots N/A"
+          ],
+          "roll_lines": [
+            "Aug 11-13, 2026 | LCOV26 > LCOX26 | direct lots N/A",
+            "Sep 8-9, 2026 | LCOX26 > LCOZ26 | direct lots N/A"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "N/A\ndirect lots"
+        },
+        {
+          "fund_ticker": "BNO",
+          "fund_name": "United States Brent Oil Fund",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "provider_announced",
+          "holding_lines": [
+            "COV26: 7,231 lots (100.01%)"
+          ],
+          "roll_lines": [
+            "Aug 14-19, 2026 | COV26 > COX26 | announced 7,231 lots"
+          ],
+          "announced_lots_next_30_days": 7231.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 7231.0,
+          "known_lots_label": "7,231\nannounced 7,231"
+        },
+        {
+          "fund_ticker": "SDCI",
+          "fund_name": "USCF SummerHaven Dynamic Commodity Strategy No K-1 Fund",
+          "management_style": "rules_based_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "published_methodology_dynamic_destination",
+          "holding_lines": [
+            "COX26: 514 lots (7.44%)"
+          ],
+          "roll_lines": [
+            "No unrestricted automatic schedule"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "NBCM",
+          "fund_name": "Neuberger Berman Commodity Strategy ETF",
+          "management_style": "active",
+          "holdings_as_of": "",
+          "holdings_status": "manual_download_required",
+          "roll_status": "observed_holdings_only",
+          "holding_lines": [
+            "Holdings unavailable; lots not inferred"
+          ],
+          "roll_lines": [
+            "No unrestricted automatic schedule"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "BCD",
+          "fund_name": "abrdn Bloomberg All Commodity Longer Dated Strategy K-1 Free ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "LCOF27: 393 lots (3.76%)",
+            "LCOH27: 98 lots (0.92%)"
+          ],
+          "roll_lines": [
+            "Aug 11-14, 2026 | LCOF27 > LCOH27 | methodology 393 lots",
+            "Sep 9, 2026 | LCOH27 > LCOH27 | no contract change"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 393.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 393.0,
+          "known_lots_label": "393\nmethod 393"
+        }
+      ],
+      "unknown_fund_count": 2,
+      "not_applicable_fund_count": 2,
+      "unknown_fund_count_next_30_days": 3,
+      "not_applicable_fund_count_next_30_days": 2,
+      "ranking_scope_fund_count": 15
+    },
+    {
+      "product": "heating_oil",
+      "roll_product": "ulsd",
+      "display_name": "Heating Oil",
+      "oi_as_of": "2026-08-10",
+      "front_contract": "HOU26",
+      "front_contract_month": "2026-09",
+      "front_expiry": "2026-08-31",
+      "front_oi": 45621,
+      "tracked_front_gross_lots": 539.0,
+      "tracked_front_signed_lots": 539.0,
+      "deferred_contract": "HOV26",
+      "deferred_contract_month": "2026-10",
+      "deferred_expiry": "2026-09-30",
+      "deferred_oi": 95195,
+      "tracked_deferred_gross_lots": 799.0,
+      "tracked_deferred_signed_lots": 799.0,
+      "nearby_oi": 140816,
+      "front_oi_share_pct": 32.3976,
+      "announced_lots_to_month_end": 0.0,
+      "methodology_lots_to_month_end": 539.0,
+      "scheduled_lots_to_month_end": 539.0,
+      "observed_unscheduled_lots_to_month_end": 0,
+      "observed_unscheduled_fund_count_to_month_end": 0,
+      "observed_unscheduled_positions_to_month_end": [],
+      "total_needed_lots_to_month_end": 539.0,
+      "total_lots_to_month_end": 539.0,
+      "total_lots_pct_front_oi": 1.1814734442471668,
+      "announced_lots_next_30_days": 0.0,
+      "methodology_lots_next_30_days": 557.0,
+      "scheduled_lots_next_30_days": 557.0,
+      "observed_unscheduled_lots_next_30_days": 0,
+      "observed_unscheduled_fund_count_next_30_days": 0,
+      "observed_unscheduled_positions_next_30_days": [],
+      "total_needed_lots_next_30_days": 557.0,
+      "front_three_contracts": [
+        {
+          "rank": 1,
+          "contract": "HOU26",
+          "contract_month": "2026-09",
+          "contract_expiry": "2026-08-31",
+          "open_interest": 45621,
+          "tracked_gross_lots": 539.0,
+          "tracked_signed_lots": 539.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 539.0,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 539.0
+        },
+        {
+          "rank": 2,
+          "contract": "HOV26",
+          "contract_month": "2026-10",
+          "contract_expiry": "2026-09-30",
+          "open_interest": 95195,
+          "tracked_gross_lots": 799.0,
+          "tracked_signed_lots": 799.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 0.0,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 0.0
+        },
+        {
+          "rank": 3,
+          "contract": "HOX26",
+          "contract_month": "2026-11",
+          "contract_expiry": "2026-10-30",
+          "open_interest": 72744,
+          "tracked_gross_lots": 135.0,
+          "tracked_signed_lots": 135.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 0.0,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 0.0
+        }
+      ],
+      "fund_roll_details": [
+        {
+          "fund_ticker": "PDBC",
+          "fund_name": "Invesco Optimum Yield Diversified Commodity Strategy No K-1 ETF",
+          "management_style": "active",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_lookthrough_holding",
+          "roll_status": "observed_from_holdings",
+          "holding_lines": [
+            "HOM27: 170.707 contract equivalents (0.88%)"
+          ],
+          "roll_lines": [
+            "Dynamic roll; timing and destination observed from successive official holdings"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "BCI",
+          "fund_name": "abrdn Bloomberg All Commodity Strategy K-1 Free ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "HOU26: 539 lots (1.47%)",
+            "HOX26: 135 lots (0.35%)"
+          ],
+          "roll_lines": [
+            "Aug 11-14, 2026 | HOU26 > HOX26 | methodology 539 lots",
+            "Sep 9, 2026 | HOX26 > HOX26 | no contract change"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 539.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 539.0,
+          "known_lots_label": "539\nmethod 539"
+        },
+        {
+          "fund_ticker": "FTGC",
+          "fund_name": "First Trust Global Tactical Commodity Strategy Fund",
+          "management_style": "active",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings",
+          "roll_status": "observed_from_holdings",
+          "holding_lines": [
+            "HOV26: 799 lots (4.22%)"
+          ],
+          "roll_lines": [
+            "Dynamic roll; timing and destination observed from successive official holdings"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "DBC",
+          "fund_name": "Invesco DB Commodity Index Tracking Fund",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "HOM27: 664 lots (5.16%)"
+          ],
+          "roll_lines": [
+            "Sep 2-9, 2026 | HOM27 > destination TBD | lots not quantified"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "COMT",
+          "fund_name": "iShares GSCI Commodity Dynamic Roll Strategy ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings_calculated_weight",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "HOZ26: 398 lots (5.00%)"
+          ],
+          "roll_lines": [
+            "Aug 11-13, 2026 | HOZ26 > destination TBD | lots not quantified",
+            "Sep 8-9, 2026 | HOZ26 > destination TBD | lots not quantified"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "GSG",
+          "fund_name": "iShares S&P GSCI Commodity-Indexed Trust",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_index_future_overlay",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "HOU26: index target 3.6868%; direct lots N/A"
+          ],
+          "roll_lines": [
+            "Aug 11-13, 2026 | HOU26 > HOV26 | direct lots N/A",
+            "Sep 8-9, 2026 | HOV26 > HOX26 | direct lots N/A"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "N/A\ndirect lots"
+        },
+        {
+          "fund_ticker": "SDCI",
+          "fund_name": "USCF SummerHaven Dynamic Commodity Strategy No K-1 Fund",
+          "management_style": "rules_based_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "published_methodology_dynamic_destination",
+          "holding_lines": [
+            "HOZ26: 281 lots (7.55%)"
+          ],
+          "roll_lines": [
+            "No unrestricted automatic schedule"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "BCD",
+          "fund_name": "abrdn Bloomberg All Commodity Longer Dated Strategy K-1 Free ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "HOF27: 90 lots (1.60%)"
+          ],
+          "roll_lines": [
+            "Aug 11-14, 2026 | HOF27 > HOF27 | no contract change",
+            "Sep 9, 2026 | HOF27 > HOH27 | methodology 18 lots"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 18.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 18.0,
+          "known_lots_label": "18\nmethod 18"
+        }
+      ],
+      "unknown_fund_count": 1,
+      "not_applicable_fund_count": 1,
+      "unknown_fund_count_next_30_days": 2,
+      "not_applicable_fund_count_next_30_days": 1,
+      "ranking_scope_fund_count": 15
+    },
+    {
+      "product": "gasoil",
+      "roll_product": "gasoil",
+      "display_name": "Low Sulphur Gasoil",
+      "oi_as_of": "2026-08-10",
+      "front_contract": "QSQ26",
+      "front_contract_month": "2026-08",
+      "front_expiry": "2026-08-12",
+      "front_oi": 2929,
+      "tracked_front_gross_lots": 0.0,
+      "tracked_front_signed_lots": 0.0,
+      "deferred_contract": "QSU26",
+      "deferred_contract_month": "2026-09",
+      "deferred_expiry": "2026-09-10",
+      "deferred_oi": 68425,
+      "tracked_deferred_gross_lots": 2162.0,
+      "tracked_deferred_signed_lots": 2162.0,
+      "nearby_oi": 71354,
+      "front_oi_share_pct": 4.1049,
+      "announced_lots_to_month_end": 0.0,
+      "methodology_lots_to_month_end": 1024.0,
+      "scheduled_lots_to_month_end": 1024.0,
+      "observed_unscheduled_lots_to_month_end": 0,
+      "observed_unscheduled_fund_count_to_month_end": 0,
+      "observed_unscheduled_positions_to_month_end": [],
+      "total_needed_lots_to_month_end": 1024.0,
+      "total_lots_to_month_end": 1024.0,
+      "total_lots_pct_front_oi": 34.96073745305565,
+      "announced_lots_next_30_days": 0.0,
+      "methodology_lots_next_30_days": 1058.0,
+      "scheduled_lots_next_30_days": 1058.0,
+      "observed_unscheduled_lots_next_30_days": 0,
+      "observed_unscheduled_fund_count_next_30_days": 0,
+      "observed_unscheduled_positions_next_30_days": [],
+      "total_needed_lots_next_30_days": 1058.0,
+      "front_three_contracts": [
+        {
+          "rank": 1,
+          "contract": "QSQ26",
+          "contract_month": "2026-08",
+          "contract_expiry": "2026-08-12",
+          "open_interest": 2929,
+          "tracked_gross_lots": 0.0,
+          "tracked_signed_lots": 0.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 0.0,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 0.0
+        },
+        {
+          "rank": 2,
+          "contract": "QSU26",
+          "contract_month": "2026-09",
+          "contract_expiry": "2026-09-10",
+          "open_interest": 68425,
+          "tracked_gross_lots": 2162.0,
+          "tracked_signed_lots": 2162.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 1024.0,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 1024.0
+        },
+        {
+          "rank": 3,
+          "contract": "QSV26",
+          "contract_month": "2026-10",
+          "contract_expiry": "2026-10-12",
+          "open_interest": 78202,
+          "tracked_gross_lots": 0.0,
+          "tracked_signed_lots": 0.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 0.0,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 0.0
+        }
+      ],
+      "fund_roll_details": [
+        {
+          "fund_ticker": "PDBC",
+          "fund_name": "Invesco Optimum Yield Diversified Commodity Strategy No K-1 ETF",
+          "management_style": "active",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_lookthrough_holding",
+          "roll_status": "observed_from_holdings",
+          "holding_lines": [
+            "QSZ26: 377.167 contract equivalents (1.51%)"
+          ],
+          "roll_lines": [
+            "Dynamic roll; timing and destination observed from successive official holdings"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "BCI",
+          "fund_name": "abrdn Bloomberg All Commodity Strategy K-1 Free ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "LGOU26: 1,024 lots (1.93%)",
+            "LGOX26: 256 lots (0.45%)"
+          ],
+          "roll_lines": [
+            "Aug 11-14, 2026 | LGOU26 > LGOX26 | methodology 1,024 lots",
+            "Sep 9, 2026 | LGOX26 > LGOX26 | no contract change"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 1024.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 1024.0,
+          "known_lots_label": "1,024\nmethod 1,024"
+        },
+        {
+          "fund_ticker": "FTGC",
+          "fund_name": "First Trust Global Tactical Commodity Strategy Fund",
+          "management_style": "active",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings",
+          "roll_status": "observed_from_holdings",
+          "holding_lines": [
+            "QSU26: 780 lots (2.92%)"
+          ],
+          "roll_lines": [
+            "Dynamic roll; timing and destination observed from successive official holdings"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "DBC",
+          "fund_name": "Invesco DB Commodity Index Tracking Fund",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "QSZ26: 1,320 lots (7.94%)"
+          ],
+          "roll_lines": [
+            "Sep 2-9, 2026 | QSZ26 > destination TBD | lots not quantified"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "COMT",
+          "fund_name": "iShares GSCI Commodity Dynamic Roll Strategy ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings_calculated_weight",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "QSZ26: 796 lots (6.67%)"
+          ],
+          "roll_lines": [
+            "Aug 11-13, 2026 | QSZ26 > destination TBD | lots not quantified",
+            "Sep 8-9, 2026 | QSZ26 > destination TBD | lots not quantified"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "GSG",
+          "fund_name": "iShares S&P GSCI Commodity-Indexed Trust",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_index_future_overlay",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "LGOU26: index target 5.2203%; direct lots N/A"
+          ],
+          "roll_lines": [
+            "Aug 11-13, 2026 | LGOU26 > LGOV26 | direct lots N/A",
+            "Sep 8-9, 2026 | LGOV26 > LGOX26 | direct lots N/A"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "N/A\ndirect lots"
+        },
+        {
+          "fund_ticker": "SDCI",
+          "fund_name": "USCF SummerHaven Dynamic Commodity Strategy No K-1 Fund",
+          "management_style": "rules_based_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "published_methodology_dynamic_destination",
+          "holding_lines": [
+            "QSU26: 358 lots (7.33%)"
+          ],
+          "roll_lines": [
+            "No unrestricted automatic schedule"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "BCD",
+          "fund_name": "abrdn Bloomberg All Commodity Longer Dated Strategy K-1 Free ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "LGOF27: 170 lots (2.01%)"
+          ],
+          "roll_lines": [
+            "Aug 11-14, 2026 | LGOF27 > LGOF27 | no contract change",
+            "Sep 9, 2026 | LGOF27 > LGOH27 | methodology 34 lots"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 34.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 34.0,
+          "known_lots_label": "34\nmethod 34"
+        }
+      ],
+      "unknown_fund_count": 1,
+      "not_applicable_fund_count": 1,
+      "unknown_fund_count_next_30_days": 2,
+      "not_applicable_fund_count_next_30_days": 1,
+      "ranking_scope_fund_count": 15
+    },
+    {
+      "product": "rbob",
+      "roll_product": "rbob",
+      "display_name": "RBOB Gasoline",
+      "oi_as_of": "2026-08-10",
+      "front_contract": "XBU26",
+      "front_contract_month": "2026-09",
+      "front_expiry": "2026-08-31",
+      "front_oi": 50106,
+      "tracked_front_gross_lots": 848.0,
+      "tracked_front_signed_lots": 848.0,
+      "deferred_contract": "XBV26",
+      "deferred_contract_month": "2026-10",
+      "deferred_expiry": "2026-09-30",
+      "deferred_oi": 104124,
+      "tracked_deferred_gross_lots": 1983.0,
+      "tracked_deferred_signed_lots": 1983.0,
+      "nearby_oi": 154230,
+      "front_oi_share_pct": 32.4878,
+      "announced_lots_to_month_end": 0.0,
+      "methodology_lots_to_month_end": 632.0,
+      "scheduled_lots_to_month_end": 632.0,
+      "observed_unscheduled_lots_to_month_end": 216.0,
+      "observed_unscheduled_fund_count_to_month_end": 1,
+      "observed_unscheduled_positions_to_month_end": [
+        {
+          "fund_ticker": "FTGC",
+          "product": "rbob",
+          "contract": "XBU26",
+          "contract_month": "2026-09",
+          "contract_expiry": "2026-08-31",
+          "observed_gross_lots": 216.0,
+          "scheduled_gross_lots": 0.0,
+          "residual_lots": 216.0,
+          "fund_roll_status": "observed_from_holdings",
+          "evidence_class": "observed_unscheduled_expiry_need",
+          "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
+        }
+      ],
+      "total_needed_lots_to_month_end": 848.0,
+      "total_lots_to_month_end": 848.0,
+      "total_lots_pct_front_oi": 1.692412086376881,
+      "announced_lots_next_30_days": 0.0,
+      "methodology_lots_next_30_days": 653.0,
+      "scheduled_lots_next_30_days": 653.0,
+      "observed_unscheduled_lots_next_30_days": 216.0,
+      "observed_unscheduled_fund_count_next_30_days": 1,
+      "observed_unscheduled_positions_next_30_days": [
+        {
+          "fund_ticker": "FTGC",
+          "product": "rbob",
+          "contract": "XBU26",
+          "contract_month": "2026-09",
+          "contract_expiry": "2026-08-31",
+          "observed_gross_lots": 216.0,
+          "scheduled_gross_lots": 0.0,
+          "residual_lots": 216.0,
+          "fund_roll_status": "observed_from_holdings",
+          "evidence_class": "observed_unscheduled_expiry_need",
+          "timing_basis": "must_roll_or_exit_by_contract_expiry; execution_day_unpublished"
+        }
+      ],
+      "total_needed_lots_next_30_days": 869.0,
+      "front_three_contracts": [
+        {
+          "rank": 1,
+          "contract": "XBU26",
+          "contract_month": "2026-09",
+          "contract_expiry": "2026-08-31",
+          "open_interest": 50106,
+          "tracked_gross_lots": 848.0,
+          "tracked_signed_lots": 848.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 632.0,
+          "observed_unscheduled_outflow_next_30_days": 216.0,
+          "total_known_roll_need_next_30_days": 848.0
+        },
+        {
+          "rank": 2,
+          "contract": "XBV26",
+          "contract_month": "2026-10",
+          "contract_expiry": "2026-09-30",
+          "open_interest": 104124,
+          "tracked_gross_lots": 1983.0,
+          "tracked_signed_lots": 1983.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 0.0,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 0.0
+        },
+        {
+          "rank": 3,
+          "contract": "XBX26",
+          "contract_month": "2026-11",
+          "contract_expiry": "2026-10-30",
+          "open_interest": 71119,
+          "tracked_gross_lots": 158.0,
+          "tracked_signed_lots": 158.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 0.0,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 0.0
+        }
+      ],
+      "fund_roll_details": [
+        {
+          "fund_ticker": "PDBC",
+          "fund_name": "Invesco Optimum Yield Diversified Commodity Strategy No K-1 ETF",
+          "management_style": "active",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_lookthrough_holding",
+          "roll_status": "observed_from_holdings",
+          "holding_lines": [
+            "XBZ26: 187.883 contract equivalents (0.78%)"
+          ],
+          "roll_lines": [
+            "Dynamic roll; timing and destination observed from successive official holdings"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "BCI",
+          "fund_name": "abrdn Bloomberg All Commodity Strategy K-1 Free ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "RBU26: 632 lots (1.32%)",
+            "RBX26: 158 lots (0.29%)"
+          ],
+          "roll_lines": [
+            "Aug 11-14, 2026 | RBU26 > RBX26 | methodology 632 lots",
+            "Sep 9, 2026 | RBX26 > RBX26 | no contract change"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 632.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 632.0,
+          "known_lots_label": "632\nmethod 632"
+        },
+        {
+          "fund_ticker": "FTGC",
+          "fund_name": "First Trust Global Tactical Commodity Strategy Fund",
+          "management_style": "active",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings",
+          "roll_status": "observed_from_holdings",
+          "holding_lines": [
+            "XBU26: 216 lots (0.89%)",
+            "XBV26: 1,250 lots (4.73%)"
+          ],
+          "roll_lines": [
+            "By 2026-08-31 | XBU26 | 216 lots; day not published",
+            "Dynamic roll; timing and destination observed from successive official holdings"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 216.0,
+          "total_known_lots_next_30_days": 216.0,
+          "known_lots_label": "216\nby expiry 216"
+        },
+        {
+          "fund_ticker": "DBC",
+          "fund_name": "Invesco DB Commodity Index Tracking Fund",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "XBZ26: 568 lots (3.56%)"
+          ],
+          "roll_lines": [
+            "Sep 2-9, 2026 | XBZ26 > destination TBD | lots not quantified"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "COMT",
+          "fund_name": "iShares GSCI Commodity Dynamic Roll Strategy ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings_calculated_weight",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "XBV26: 387 lots (3.71%)"
+          ],
+          "roll_lines": [
+            "Aug 11-13, 2026 | XBV26 > destination TBD | lots not quantified",
+            "Sep 8-9, 2026 | XBV26 > destination TBD | lots not quantified"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "GSG",
+          "fund_name": "iShares S&P GSCI Commodity-Indexed Trust",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_index_future_overlay",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "RBU26: index target 3.2901%; direct lots N/A"
+          ],
+          "roll_lines": [
+            "Aug 11-13, 2026 | RBU26 > RBV26 | direct lots N/A",
+            "Sep 8-9, 2026 | RBV26 > RBX26 | direct lots N/A"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "N/A\ndirect lots"
+        },
+        {
+          "fund_ticker": "SDCI",
+          "fund_name": "USCF SummerHaven Dynamic Commodity Strategy No K-1 Fund",
+          "management_style": "rules_based_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "published_methodology_dynamic_destination",
+          "holding_lines": [
+            "XBV26: 346 lots (7.03%)"
+          ],
+          "roll_lines": [
+            "No unrestricted automatic schedule"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "BCD",
+          "fund_name": "abrdn Bloomberg All Commodity Longer Dated Strategy K-1 Free ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "RBF27: 105 lots (1.30%)"
+          ],
+          "roll_lines": [
+            "Aug 11-14, 2026 | RBF27 > RBF27 | no contract change",
+            "Sep 9, 2026 | RBF27 > RBH27 | methodology 21 lots"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 21.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 21.0,
+          "known_lots_label": "21\nmethod 21"
+        }
+      ],
+      "unknown_fund_count": 1,
+      "not_applicable_fund_count": 1,
+      "unknown_fund_count_next_30_days": 2,
+      "not_applicable_fund_count_next_30_days": 1,
+      "ranking_scope_fund_count": 15
+    },
+    {
+      "product": "natural_gas",
+      "roll_product": "natural_gas",
+      "display_name": "Natural Gas",
+      "oi_as_of": "2026-08-10",
+      "front_contract": "NGU26",
+      "front_contract_month": "2026-09",
+      "front_expiry": "2026-08-31",
+      "front_oi": 77239,
+      "tracked_front_gross_lots": 5236.0,
+      "tracked_front_signed_lots": 5236.0,
+      "deferred_contract": "NGV26",
+      "deferred_contract_month": "2026-10",
+      "deferred_expiry": "2026-09-30",
+      "deferred_oi": 140646,
+      "tracked_deferred_gross_lots": 3575.0,
+      "tracked_deferred_signed_lots": 3575.0,
+      "nearby_oi": 217885,
+      "front_oi_share_pct": 35.4494,
+      "announced_lots_to_month_end": 0.0,
+      "methodology_lots_to_month_end": 5236.0,
+      "scheduled_lots_to_month_end": 5236.0,
+      "observed_unscheduled_lots_to_month_end": 0,
+      "observed_unscheduled_fund_count_to_month_end": 0,
+      "observed_unscheduled_positions_to_month_end": [],
+      "total_needed_lots_to_month_end": 5236.0,
+      "total_lots_to_month_end": 5236.0,
+      "total_lots_pct_front_oi": 6.778958816142104,
+      "announced_lots_next_30_days": 0.0,
+      "methodology_lots_next_30_days": 5410.2,
+      "scheduled_lots_next_30_days": 5410.2,
+      "observed_unscheduled_lots_next_30_days": 0,
+      "observed_unscheduled_fund_count_next_30_days": 0,
+      "observed_unscheduled_positions_next_30_days": [],
+      "total_needed_lots_next_30_days": 5410.2,
+      "front_three_contracts": [
+        {
+          "rank": 1,
+          "contract": "NGU26",
+          "contract_month": "2026-09",
+          "contract_expiry": "2026-08-31",
+          "open_interest": 77239,
+          "tracked_gross_lots": 5236.0,
+          "tracked_signed_lots": 5236.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 5236.0,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 5236.0
+        },
+        {
+          "rank": 2,
+          "contract": "NGV26",
+          "contract_month": "2026-10",
+          "contract_expiry": "2026-09-30",
+          "open_interest": 140646,
+          "tracked_gross_lots": 3575.0,
+          "tracked_signed_lots": 3575.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 0.0,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 0.0
+        },
+        {
+          "rank": 3,
+          "contract": "NGX26",
+          "contract_month": "2026-11",
+          "contract_expiry": "2026-10-30",
+          "open_interest": 100284,
+          "tracked_gross_lots": 1309.0,
+          "tracked_signed_lots": 1309.0,
+          "announced_outflow_next_30_days": 0.0,
+          "methodology_outflow_next_30_days": 0.0,
+          "observed_unscheduled_outflow_next_30_days": 0,
+          "total_known_roll_need_next_30_days": 0.0
+        }
+      ],
+      "fund_roll_details": [
+        {
+          "fund_ticker": "PDBC",
+          "fund_name": "Invesco Optimum Yield Diversified Commodity Strategy No K-1 ETF",
+          "management_style": "active",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_lookthrough_holding",
+          "roll_status": "observed_from_holdings",
+          "holding_lines": [
+            "NGJ27: 390.838 contract equivalents (0.44%)"
+          ],
+          "roll_lines": [
+            "Dynamic roll; timing and destination observed from successive official holdings"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "BCI",
+          "fund_name": "abrdn Bloomberg All Commodity Strategy K-1 Free ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "NGU26: 5,236 lots (2.31%)",
+            "NGX26: 1,309 lots (0.64%)"
+          ],
+          "roll_lines": [
+            "Aug 11-14, 2026 | NGU26 > NGX26 | methodology 5,236 lots",
+            "Sep 9, 2026 | NGX26 > NGX26 | no contract change"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 5236.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 5236.0,
+          "known_lots_label": "5,236\nmethod 5,236"
+        },
+        {
+          "fund_ticker": "FTGC",
+          "fund_name": "First Trust Global Tactical Commodity Strategy Fund",
+          "management_style": "active",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings",
+          "roll_status": "observed_from_holdings",
+          "holding_lines": [
+            "NGV26: 3,575 lots (3.20%)",
+            "NGZ26: 2,728 lots (3.23%)"
+          ],
+          "roll_lines": [
+            "Dynamic roll; timing and destination observed from successive official holdings"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "DBC",
+          "fund_name": "Invesco DB Commodity Index Tracking Fund",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "NGJ27: 1,526 lots (2.56%)"
+          ],
+          "roll_lines": [
+            "Sep 2-9, 2026 | NGJ27 > destination TBD | lots not quantified"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "COMT",
+          "fund_name": "iShares GSCI Commodity Dynamic Roll Strategy ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_holdings_calculated_weight",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "NGH27: 1,088 lots (2.65%)"
+          ],
+          "roll_lines": [
+            "Aug 11-13, 2026 | NGH27 > destination TBD | lots not quantified",
+            "Sep 8-9, 2026 | NGH27 > destination TBD | lots not quantified"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "Not quantified"
+        },
+        {
+          "fund_ticker": "GSG",
+          "fund_name": "iShares S&P GSCI Commodity-Indexed Trust",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-07",
+          "holdings_status": "observed_index_future_overlay",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "NGU26: index target 3.5719%; direct lots N/A"
+          ],
+          "roll_lines": [
+            "Aug 11-13, 2026 | NGU26 > NGV26 | direct lots N/A",
+            "Sep 8-9, 2026 | NGV26 > NGX26 | direct lots N/A"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 0.0,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 0.0,
+          "known_lots_label": "N/A\ndirect lots"
+        },
+        {
+          "fund_ticker": "BCD",
+          "fund_name": "abrdn Bloomberg All Commodity Longer Dated Strategy K-1 Free ETF",
+          "management_style": "rules_based_or_index_tracking",
+          "holdings_as_of": "2026-08-10",
+          "holdings_status": "observed_holdings",
+          "roll_status": "projected_methodology",
+          "holding_lines": [
+            "NGF27: 871 lots (4.26%)"
+          ],
+          "roll_lines": [
+            "Aug 11-14, 2026 | NGF27 > NGF27 | no contract change",
+            "Sep 9, 2026 | NGF27 > NGH27 | methodology 174 lots"
+          ],
+          "announced_lots_next_30_days": 0.0,
+          "methodology_lots_next_30_days": 174.2,
+          "observed_unscheduled_lots_next_30_days": 0,
+          "total_known_lots_next_30_days": 174.2,
+          "known_lots_label": "174\nmethod 174"
+        }
+      ],
+      "unknown_fund_count": 1,
+      "not_applicable_fund_count": 1,
+      "unknown_fund_count_next_30_days": 2,
+      "not_applicable_fund_count_next_30_days": 1,
       "ranking_scope_fund_count": 15
     }
   ]

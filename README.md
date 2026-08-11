@@ -4,10 +4,10 @@
 
 1. front-three contract open interest for every configured energy product;
 2. an AUM-ranked top-15 crude-fund methodology and known roll-volume view;
-3. one commodity roll-inventory page per configured product, including natural gas; and
+3. one fund-first holdings and roll-schedule page per enabled commodity; and
 4. a detailed fund-by-fund holdings and roll appendix.
 
-The PDF begins with one all-product page showing the first three unexpired contracts, exact Bloomberg OI, tracked ranked-fund lots, and known 30-day `A + M + U` need. One dedicated page then follows for Heating Oil, Gasoil, Brent, both Gulf Coast up-down products, RBOB gasoline, Natural Gas, and WTI. Each product page shows all ranked methodology paths, every date with positive known `A/M` outflow, a summed `TOTAL KNOWN OUTFLOW` line, and any `U` expiry deadline. The fund-by-fund holdings appendix remains at the end. The Outlook body uses the same front-three summary and embeds the same product pages.
+The PDF starts immediately with WTI, followed by Brent, Heating Oil, Gasoil, RBOB Gasoline, and Natural Gas. Each landscape commodity page shows every relevant ranked fund once, its latest holdings, its roll date or window and contract path, its known 30-day lots, the first three contracts and market OI, and a date-by-date `A/M` total with a summed `TOTAL KNOWN ROLL LOTS` line. The Gulf Coast diesel and jet up-down products are disabled and do not appear in the PDF, email, images, or roll-pressure product rows. The full fund-by-fund holdings appendix remains at the end. The Outlook body begins with the same WTI page and follows the same commodity order.
 
 The current catalog contains 33 evidence-tracked vehicles, of which 21 are eligible for the U.S. commodity-focused crude-exposure ranking. The ranking uses dated official USD AUM only and is recomputed from that candidate buffer on every run. Missing or non-comparable AUM is never estimated, converted from another currency, or used to fill a rank. Active funds are not excluded: a dated direct position whose execution day is unpublished enters the expiry-bounded `U` lane when its exact contract must roll or exit inside the horizon. Dynamic paths without current direct lots remain `TBD`; index overlays and synthetic or swap-only structures remain `N/A` or explicitly unsupported. The PDF appendix retains the wider configured evidence universe, including vehicles that do not enter the top-15 numeric-lot scope.
 
@@ -59,22 +59,19 @@ The roll-calendar and index-weight layer uses public official sources. The front
 
 ## Report layout
 
-The portrait letter PDF is ordered as follows:
+The commodity pages are landscape letter pages; the holdings appendix remains portrait. The PDF is ordered as follows:
 
-1. All-product front-three OI and known 30-day roll-need summary
-2. Heating Oil roll inventory, methodologies, and daily totals
-3. Low Sulfur Gasoil roll inventory, methodologies, and daily totals
-4. Brent roll inventory, methodologies, and daily totals
-5. Gulf Coast Up-Down roll inventory
-6. Gulf Coast Jet Up-Down roll inventory
-7. RBOB Gasoline roll inventory, methodologies, and daily totals
-8. Natural Gas roll inventory, methodologies, and daily totals
-9. WTI roll inventory, methodologies, and daily totals
-10 onward. Detailed holdings and roll appendix for the wider configured evidence universe
+1. WTI fund holdings and roll schedule
+2. Brent fund holdings and roll schedule
+3. Heating Oil fund holdings and roll schedule
+4. Low Sulfur Gasoil fund holdings and roll schedule
+5. RBOB Gasoline fund holdings and roll schedule
+6. Natural Gas fund holdings and roll schedule
+7 onward. Detailed holdings and roll appendix for the wider configured evidence universe
 
 The appendix normally places two funds on a page. A fund with more than six reported energy-derivative positions receives a full page so every reported crude, ULSD/heating-oil, gasoil, gasoline, and natural-gas line remains visible. The final page count therefore expands with the live book and configured universe.
 
-The ranked page is deliberately narrower than the appendix. It includes only eligible U.S.-listed commodity-focused funds with WTI or Brent exposure and comparable dated official USD AUM. Rank does not imply direct futures disclosure: direct books can contribute observed lots, dynamic books remain unforecast until the contract path is confirmed, index-future overlays are not allocated to commodities, and swap/synthetic vehicles do not receive inferred component lots. The eligible pool is maintained as a buffer so the next supported fund can enter automatically when relative AUM changes. See `docs\FUND_UNIVERSE_AUDIT.md` for the ranked set, candidate buffer, broader retained universe, and evidence limits.
+The commodity-page scope is deliberately narrower than the appendix. It includes only eligible U.S.-listed commodity-focused funds with WTI or Brent exposure and comparable dated official USD AUM. Rank does not imply direct futures disclosure: direct books can contribute observed lots, dynamic books remain unforecast until the contract path is confirmed, index-future overlays are not allocated to commodities, and swap/synthetic vehicles do not receive inferred component lots. The eligible pool is maintained as a buffer so the next supported fund can enter automatically when relative AUM changes. See `docs\FUND_UNIVERSE_AUDIT.md` for the ranked set, candidate buffer, broader retained universe, and evidence limits.
 
 ## Automatic public roll update
 
@@ -105,7 +102,7 @@ SDCI is handled separately from USCF funds that have a row in the fetched annual
 
 S&P may block generic scripted PDF requests on some networks. This does not stop the report: versioned official values remain bundled with their source URL, and source-refresh status records the fallback. Every configured vehicle has an official evidence route, although NBCM current holdings and GCC current machine-ingested holdings remain explicit unsupported gaps. PDBC's subsidiary look-through is refreshed live when available and may reuse only a dated official cache no more than seven days old. The 2026 S&P designated-contract table is not carried into 2027: supported roll dates remain visible, but unsupported future contract pairs remain blank until the next annual table is configured. GSG is correctly shown as one observed S&P GSCI Excess Return index-future overlay plus separate benchmark look-through targets; its overlay lots are never allocated across commodities. CMDY is likewise kept as one reported index-future overlay. HGER's swap/index-equivalent exposure is not converted into direct or counterparty futures lots. PDBC and FTGC dated direct positions can enter `U` when their exact exchange contracts expire inside the horizon, but no daily execution date or destination is invented. COMT's current direct lots remain visible, but its daily roll lots stay `TBD` until dated holdings confirm an effective contract change and selected destination; the contract may remain unchanged. CMOD and other synthetic vehicles show benchmark exposure and dated AUM but explicitly state that direct futures lots, counterparty hedge lots, and book values do not apply.
 
-The public fund/index layer does not require Bloomberg. A live Bloomberg Terminal can add an entitlement-dependent reference snapshot, but a field or entitlement failure falls back to the same public-source report without blocking it. The eight product roll-inventory pages and exact front-three market-OI fields continue to require Bloomberg Desktop data.
+The public fund/index layer does not require Bloomberg. A live Bloomberg Terminal can add an entitlement-dependent reference snapshot, but a field or entitlement failure falls back to the same public-source report without blocking it. The six enabled commodity pages and exact front-three market-OI fields continue to require Bloomberg Desktop data.
 
 If the live Invesco, KraneShares, or Direxion service is temporarily unavailable or rate-limited, the updater may reuse only a dated official snapshot from a prior local run that is no more than seven calendar days old. The manifest and warnings label that fallback as `reused_recent_official_cache`; an older or missing cache remains an explicit unavailable holding rather than being silently carried forward.
 
@@ -137,7 +134,7 @@ Front share (%) = 100 * front OI / Total nearby OI
 Percent complete (%) = 100 * deferred OI / Total nearby OI
 ```
 
-The current front/deferred pair still drives the freshness and contract-selection quality gates. Standard futures retain validated historical pair calculations internally, while the two Gulf Coast swap products use their six most recent completed monthly pairs because historical swap OI is thin. The previous four-panel historical pace charts are no longer part of the PDF or email. Exact Bloomberg last-trade dates control the first-three contract identities; last-delivery dates are diagnostic only.
+The current front/deferred pair still drives the freshness and contract-selection quality gates. Standard futures retain validated historical pair calculations internally. The disabled Gulf Coast definitions retain their separate recent-pair logic for possible future use, but they are not pulled or rendered by the default report. The previous four-panel historical pace charts are no longer part of the PDF or email. Exact Bloomberg last-trade dates control the first-three contract identities; last-delivery dates are diagnostic only.
 
 ## Command-line use
 
@@ -148,11 +145,11 @@ python -m pace_of_roll.cli --demo --refresh-public-in-demo --email-mode none --o
 python -m pytest
 ```
 
-Every successful run writes one PDF, an HTML email preview, eight product PNGs, normalized roll/holdings CSVs, `roll_intelligence_report.json`, `data\product_roll_pressure.json`, `data\product_roll_pressure.csv`, public-source status, and `manifest.json`. Delivery is blocked if Bloomberg data is stale, product dates diverge, the summary page or any product/appendix page fails structural validation, a product does not have three live contract identities, a daily total does not reconcile to its A/M sum, an inline image is missing, or any required report asset fails validation.
+Every successful run writes one PDF, an HTML email preview, six commodity PNGs, normalized roll/holdings CSVs, `roll_intelligence_report.json`, `data\product_roll_pressure.json`, `data\product_roll_pressure.csv`, public-source status, and `manifest.json`. Delivery is blocked if Bloomberg data is stale, product dates diverge, any commodity or appendix page fails structural validation, a product does not have three live contract identities, the fund rows do not reconcile to product totals, a daily total does not reconcile to its A/M sum, an inline image is missing, or any required report asset fails validation.
 
 ### Machine-readable roll-pressure outputs
 
-`data\product_roll_pressure.json` has a versioned envelope with `generated_at`, `as_of`, `ranking_scope`, evidence-class definitions, and one row per configured OI product. The CSV flattens the same product rows and JSON-encodes the nested front-three and U-position detail. Each `front_three_contracts` item includes rank, exact contract, delivery month, expiry, market OI, tracked ranked-fund gross/signed lots, contract-assigned `A`, `M`, residual `U`, and total known 30-day need. Product rows also retain month-end and next-30-day totals, U fund/contract/expiry detail, the legacy front/two comparison fields, and counts of unquantified and not-applicable ranked funds.
+`data\product_roll_pressure.json` has a versioned envelope with `generated_at`, `as_of`, `ranking_scope`, evidence-class definitions, and one row per enabled OI product. The CSV flattens the same product rows and JSON-encodes `front_three_contracts`, `fund_roll_details`, and the U-position detail. Each `fund_roll_details` item contains the fund, latest holdings lines, roll date/window and contract path, separate `A`, `M`, and expiry-bounded `U` lots, and the reconciled 30-day total. Each `front_three_contracts` item retains rank, exact contract, delivery month, expiry, market OI, tracked ranked-fund gross/signed lots, contract-assigned `A`, `M`, residual `U`, and total known 30-day need.
 
 `roll_data\roll_intelligence_report.json` contains the ranked fund records, the complete fund-level 30-day projections, `daily_product_roll_totals`, and the separately built month-end projection/date/total records. Each daily product record keeps `announced_lots`, `methodology_lots`, `total_lots`, and contributing funds as separate fields. Use these fields—not the market OI columns—when consuming the calculated roll-lot series programmatically.
 

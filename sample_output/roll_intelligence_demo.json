@@ -1,6 +1,6 @@
 {
   "schema_version": 6,
-  "generated_at": "2026-08-11T00:42:32-04:00",
+  "generated_at": "2026-08-11T02:06:35-04:00",
   "as_of": "2026-08-11",
   "horizon_end": "2026-09-11",
   "next_trading_days": [
@@ -10003,11 +10003,11 @@
       "certification_code": "C-SYNTH",
       "certification_label": "Official synthetic benchmark exposure; direct lots are not disclosed",
       "evidence_note": "Official benchmark exposure; synthetic vehicle has no direct futures lots",
-      "fund_assets": 10468235.0,
+      "fund_assets": 9344162.0,
       "fund_assets_currency": "USD",
-      "fund_assets_as_of": "2026-07-24",
+      "fund_assets_as_of": "2026-08-07",
       "fund_assets_source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-petroleum",
-      "fund_assets_label": "Fund AUM: $10.47m as of 2026-07-24",
+      "fund_assets_label": "Fund AUM: $9.34m as of 2026-08-07",
       "roll_policy": "The five petroleum benchmark components follow their standard BCOM designated-contract schedules and sixth-through-tenth BCOM business-day roll.",
       "source_url": "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-petroleum",
       "mix": [

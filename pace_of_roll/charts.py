@@ -217,6 +217,9 @@ def open_interest_axis_limits(
     # finer interval so a 350K maximum does not automatically become 400K.
     bound_step = _nice_axis_step(max(1.0, maximum / 12.0))
     upper = math.ceil((maximum * 1.025) / bound_step) * bound_step
+    if upper > maximum * 1.10:
+        bound_step = _nice_axis_step(max(1.0, maximum / 20.0))
+        upper = math.ceil((maximum * 1.025) / bound_step) * bound_step
     if upper <= maximum:
         upper = maximum + max(1.0, maximum * 0.025)
     return 0.0, float(upper)
@@ -1735,201 +1738,181 @@ def build_commodity_roll_figure(
     page_number: int,
     page_count: int,
 ) -> plt.Figure:
-    """Build one product page with contracts, methods, and daily known outflow."""
+    """Build a plain, fund-first commodity roll page."""
 
-    figure = plt.figure(figsize=(8.5, 11), dpi=180, facecolor="white")
+    figure = plt.figure(figsize=(11, 8.5), dpi=180, facecolor="white")
     figure.text(
-        0.06,
-        0.962,
-        f"{report.product.common_name} — Roll Inventory",
-        fontsize=17.2,
+        0.055,
+        0.958,
+        f"{report.product.common_name} - Fund Holdings and Roll Schedule",
+        fontsize=18.0,
         color=NAVY,
         fontweight="bold",
         ha="left",
         va="top",
     )
     figure.text(
-        0.06,
-        0.929,
+        0.055,
+        0.919,
         (
-            f"Front-three market OI as of {pressure.oi_as_of}; top-{roll_report.top_crude_fund_target} target "
-            f"(coverage {len(roll_report.top_crude_funds)}/{roll_report.top_crude_fund_target}) methodologies and known outgoing lots through the next 30 calendar days."
+            f"{len(pressure.fund_roll_details)} funds in the ranked top-{roll_report.top_crude_fund_target} "
+            f"scope have {report.product.common_name} exposure. Holdings dates vary by fund; market OI is as of "
+            f"{pressure.oi_as_of}."
         ),
-        fontsize=7.4,
+        fontsize=7.6,
         color=MUTED,
         ha="left",
         va="top",
     )
     if demo:
         figure.text(
-            0.94,
-            0.982,
-            "SYNTHETIC OI SAMPLE",
-            fontsize=7.2,
+            0.945,
+            0.972,
+            "DEMO - SYNTHETIC OI",
+            fontsize=7.1,
             color="#704f00",
             fontweight="bold",
             ha="right",
             va="top",
         )
 
-    figure.text(0.06, 0.892, "FRONT THREE CONTRACTS", fontsize=8.2, color=NAVY, fontweight="bold")
-    contract_columns = (
-        (0.06, "RANK"),
-        (0.11, "CONTRACT / DELIVERY"),
-        (0.29, "EXPIRY"),
-        (0.41, "OPEN INTEREST"),
-        (0.54, "TRACKED FUND LOTS"),
-        (0.70, "KNOWN 30-DAY OUTFLOW"),
-    )
-    contract_header_y = 0.85
-    contract_header_height = 0.032
-    figure.add_artist(
-        Rectangle((0.06, contract_header_y), 0.88, contract_header_height, transform=figure.transFigure, facecolor="#e8edf3", edgecolor=BORDER)
-    )
-    for x, label in contract_columns:
-        figure.text(x + 0.004, contract_header_y + contract_header_height / 2, label, fontsize=5.3, color="#44505f", fontweight="bold", va="center")
-    contract_row_height = 0.041
+    figure.text(0.055, 0.884, "MARKET OPEN INTEREST - FRONT THREE", fontsize=8.0, color=NAVY, fontweight="bold")
+    contract_width = 0.285
     for index in range(3):
-        y = contract_header_y - (index + 1) * contract_row_height
+        x = 0.055 + index * 0.297
+        contract = pressure.front_three_contracts[index] if index < len(pressure.front_three_contracts) else None
         figure.add_artist(
-            Rectangle((0.06, y), 0.88, contract_row_height, transform=figure.transFigure, facecolor="white" if index % 2 == 0 else "#f8fafc", edgecolor="#e0e5eb", linewidth=0.5)
+            Rectangle((x, 0.797), contract_width, 0.048, transform=figure.transFigure, facecolor="#f7f8fa", edgecolor=BORDER, linewidth=0.6)
         )
-        if index >= len(pressure.front_three_contracts):
-            values = (str(index + 1), "Unavailable", "-", "-", "-", "-")
+        figure.add_artist(
+            Rectangle((x, 0.845), contract_width, 0.021, transform=figure.transFigure, facecolor="#e8edf3", edgecolor=BORDER, linewidth=0.6)
+        )
+        figure.text(x + 0.008, 0.8555, ("FRONT", "SECOND", "THIRD")[index], fontsize=5.4, color="#44505f", fontweight="bold", va="center")
+        if contract is None:
+            contract_text = "Contract unavailable"
+            detail_text = "OI unavailable | expiry unavailable"
         else:
-            contract = pressure.front_three_contracts[index]
-            oi_label = f"{contract.open_interest:,.0f}" if contract.open_interest is not None else "Unavailable"
-            values = (
-                str(contract.rank),
-                f"{contract.contract} | {contract.contract_month}",
-                contract.contract_expiry,
-                oi_label,
-                f"{contract.tracked_gross_lots:,.0f} gross | {contract.tracked_signed_lots:+,.0f} signed",
-                (
-                    f"ALL {contract.total_known_roll_need_next_30_days:,.0f} | "
-                    f"A {contract.announced_outflow_next_30_days:,.0f} | "
-                    f"M {contract.methodology_outflow_next_30_days:,.0f} | "
-                    f"U {contract.observed_unscheduled_outflow_next_30_days:,.0f}"
-                ),
-            )
-        wraps = (5, 29, 14, 15, 27, 38)
-        for (x, _label), value, wrap_width in zip(contract_columns, values, wraps, strict=True):
-            figure.text(x + 0.004, y + contract_row_height / 2, _wrapped_cell(value, width=wrap_width, max_lines=2), fontsize=5.3, color=TEXT, va="center", linespacing=0.98)
+            oi_label = f"{contract.open_interest:,.0f}" if contract.open_interest is not None else "unavailable"
+            contract_text = f"{contract.contract} | {contract.contract_month}"
+            detail_text = f"OI {oi_label} | expires {contract.contract_expiry}"
+        figure.text(x + 0.008, 0.828, contract_text, fontsize=7.0, color=TEXT, fontweight="bold", va="center")
+        figure.text(x + 0.008, 0.808, detail_text, fontsize=5.8, color=MUTED, va="center")
 
+    figure.text(0.055, 0.775, "FUNDS, HOLDINGS, AND ROLL TIMING", fontsize=8.0, color=NAVY, fontweight="bold")
+    fund_columns = (
+        (0.055, "FUND", 0.155),
+        (0.210, "CURRENT HOLDINGS", 0.300),
+        (0.510, "ROLL TIMING AND CONTRACT PATH", 0.335),
+        (0.845, "KNOWN 30-DAY LOTS", 0.100),
+    )
+    fund_header_y = 0.736
+    fund_header_height = 0.027
+    figure.add_artist(
+        Rectangle((0.055, fund_header_y), 0.89, fund_header_height, transform=figure.transFigure, facecolor="#e8edf3", edgecolor=BORDER, linewidth=0.6)
+    )
+    for x, label, _width in fund_columns:
+        figure.text(x + 0.005, fund_header_y + fund_header_height / 2, label, fontsize=5.2, color="#44505f", fontweight="bold", va="center")
+
+    fund_rows = list(pressure.fund_roll_details)
+    fund_row_height = min(0.041, 0.430 / max(1, len(fund_rows)))
+    fund_font = 5.0 if len(fund_rows) > 11 else 5.4
+    for index, detail in enumerate(fund_rows):
+        y = fund_header_y - (index + 1) * fund_row_height
+        figure.add_artist(
+            Rectangle((0.055, y), 0.89, fund_row_height, transform=figure.transFigure, facecolor="white" if index % 2 == 0 else "#f8fafc", edgecolor="#e0e5eb", linewidth=0.4)
+        )
+        style_key = detail.management_style.casefold()
+        if "active" in style_key:
+            style = "Active"
+        elif "index" in style_key or "rules" in style_key:
+            style = "Rules/index"
+        else:
+            style = detail.management_style.replace("_", " ").title()
+        holdings_date = detail.holdings_as_of or "date not reported"
+        fund_text = f"{detail.fund_ticker} | {style}\nHoldings {holdings_date}"
+        holdings_text = "\n".join(detail.holding_lines)
+        roll_text = "\n".join(detail.roll_lines)
+        values = (fund_text, holdings_text, roll_text, detail.known_lots_label)
+        wraps = (40, 58, 70, 19)
+        max_lines = (4, 4, 4, 3)
+        for (x, _label, _width), value, wrap_width, line_limit in zip(
+            fund_columns, values, wraps, max_lines, strict=True
+        ):
+            figure.text(
+                x + 0.005,
+                y + fund_row_height / 2,
+                _wrapped_cell(value, width=wrap_width, max_lines=line_limit),
+                fontsize=fund_font,
+                color=TEXT,
+                fontweight="bold" if x in {0.055, 0.845} else "normal",
+                va="center",
+                linespacing=0.92,
+            )
+    if not fund_rows:
+        figure.text(0.06, fund_header_y - 0.025, "No ranked fund exposure is mapped to this product.", fontsize=6.0, color=MUTED, va="center")
+
+    fund_bottom = fund_header_y - len(fund_rows) * fund_row_height
+    daily_title_y = min(0.292, fund_bottom - 0.026)
+    figure.text(0.055, daily_title_y, "DAILY KNOWN ROLL LOTS - NEXT 30 DAYS", fontsize=8.0, color=NAVY, fontweight="bold")
+    daily_columns = (
+        (0.055, "DATE"),
+        (0.300, "ANNOUNCED"),
+        (0.500, "PUBLISHED METHODOLOGY"),
+        (0.740, "DATED TOTAL"),
+    )
+    daily_header_y = daily_title_y - 0.035
+    daily_header_height = 0.024
+    figure.add_artist(
+        Rectangle((0.055, daily_header_y), 0.89, daily_header_height, transform=figure.transFigure, facecolor="#e8edf3", edgecolor=BORDER, linewidth=0.6)
+    )
+    for x, label in daily_columns:
+        figure.text(x + 0.005, daily_header_y + daily_header_height / 2, label, fontsize=5.1, color="#44505f", fontweight="bold", va="center")
     daily_rows = [
         row for row in roll_report.daily_product_roll_totals if row.product == pressure.roll_product
     ]
-    daily_title_y = 0.687
-    figure.text(0.06, daily_title_y, "KNOWN DAILY OUTFLOW — NEXT 30 CALENDAR DAYS", fontsize=8.2, color=NAVY, fontweight="bold")
-    daily_columns = (
-        (0.06, "DATE"),
-        (0.22, "ANNOUNCED A"),
-        (0.36, "METHODOLOGY M"),
-        (0.51, "KNOWN DAILY TOTAL"),
-        (0.67, "CONTRIBUTING FUNDS"),
-    )
-    daily_header_y = daily_title_y - 0.041
-    daily_header_height = 0.029
-    figure.add_artist(
-        Rectangle((0.06, daily_header_y), 0.88, daily_header_height, transform=figure.transFigure, facecolor="#e8edf3", edgecolor=BORDER)
-    )
-    for x, label in daily_columns:
-        figure.text(x + 0.004, daily_header_y + daily_header_height / 2, label, fontsize=5.2, color="#44505f", fontweight="bold", va="center")
-    daily_display_count = max(1, len(daily_rows))
-    daily_row_height = min(0.027, 0.265 / (daily_display_count + 1))
+    daily_row_height = min(0.022, max(0.011, (daily_header_y - 0.072) / max(1, len(daily_rows) + 1)))
     for index, row in enumerate(daily_rows):
         y = daily_header_y - (index + 1) * daily_row_height
         figure.add_artist(
-            Rectangle((0.06, y), 0.88, daily_row_height, transform=figure.transFigure, facecolor="white" if index % 2 == 0 else "#f8fafc", edgecolor="#e0e5eb", linewidth=0.45)
+            Rectangle((0.055, y), 0.89, daily_row_height, transform=figure.transFigure, facecolor="white" if index % 2 == 0 else "#f8fafc", edgecolor="#e0e5eb", linewidth=0.35)
         )
         values = (
             row.roll_date,
             f"{row.announced_lots:,.0f}",
             f"{row.methodology_lots:,.0f}",
             f"{row.total_lots:,.0f}",
-            ", ".join(row.contributing_funds),
         )
-        wraps = (14, 14, 16, 18, 43)
-        for (x, _label), value, wrap_width in zip(daily_columns, values, wraps, strict=True):
-            figure.text(x + 0.004, y + daily_row_height / 2, _wrapped_cell(value, width=wrap_width, max_lines=2), fontsize=4.9, color=TEXT, va="center")
+        for (x, _label), value in zip(daily_columns, values, strict=True):
+            figure.text(x + 0.005, y + daily_row_height / 2, value, fontsize=4.9, color=TEXT, va="center")
     total_y = daily_header_y - (len(daily_rows) + 1) * daily_row_height
     figure.add_artist(
-        Rectangle((0.06, total_y), 0.88, daily_row_height, transform=figure.transFigure, facecolor=NAVY, edgecolor=NAVY, linewidth=0.6)
+        Rectangle((0.055, total_y), 0.89, daily_row_height, transform=figure.transFigure, facecolor=NAVY, edgecolor=NAVY, linewidth=0.5)
     )
     total_values = (
-        "TOTAL KNOWN OUTFLOW",
+        "TOTAL KNOWN ROLL LOTS",
         f"{pressure.announced_lots_next_30_days:,.0f}",
         f"{pressure.methodology_lots_next_30_days:,.0f}",
-        f"{pressure.scheduled_lots_next_30_days:,.0f}",
-        f"U by expiry {pressure.observed_unscheduled_lots_next_30_days:,.0f} | ALL {pressure.total_needed_lots_next_30_days:,.0f}",
+        (
+            f"dated {pressure.scheduled_lots_next_30_days:,.0f} | "
+            f"expiry-bound {pressure.observed_unscheduled_lots_next_30_days:,.0f} | "
+            f"all-in {pressure.total_needed_lots_next_30_days:,.0f}"
+        ),
     )
     for (x, _label), value in zip(daily_columns, total_values, strict=True):
-        figure.text(x + 0.004, total_y + daily_row_height / 2, value, fontsize=5.0, color="white", fontweight="bold", va="center")
+        figure.text(x + 0.005, total_y + daily_row_height / 2, value, fontsize=4.9, color="white", fontweight="bold", va="center")
 
-    projections = _ranked_product_projections(roll_report, pressure.roll_product)
-    methods_title_y = total_y - 0.036
-    figure.text(0.06, methods_title_y, "ROLL METHODOLOGIES", fontsize=8.2, color=NAVY, fontweight="bold")
-    method_columns = (
-        (0.06, "FUND / INDEX"),
-        (0.20, "CLASS"),
-        (0.27, "PUBLISHED PATH"),
-        (0.42, "KNOWN DATES"),
-        (0.57, "KNOWN LOTS"),
-        (0.66, "METHODOLOGY / EVIDENCE"),
+    figure.text(
+        0.055,
+        0.047,
+        (
+            "Holdings are the latest official observations available for each fund. Announced and published-methodology "
+            "schedules are estimates, not orders. Active funds without a published execution day remain on the contract-expiry deadline."
+        ),
+        fontsize=5.4,
+        color=MUTED,
+        ha="left",
+        va="bottom",
     )
-    method_header_y = methods_title_y - 0.039
-    method_header_height = 0.027
-    figure.add_artist(
-        Rectangle((0.06, method_header_y), 0.88, method_header_height, transform=figure.transFigure, facecolor="#e8edf3", edgecolor=BORDER)
-    )
-    for x, label in method_columns:
-        figure.text(x + 0.004, method_header_y + method_header_height / 2, label, fontsize=4.9, color="#44505f", fontweight="bold", va="center")
-    available_height = max(0.08, method_header_y - 0.075)
-    method_row_height = min(0.036, available_height / max(1, len(projections)))
-    for index, projection in enumerate(projections):
-        y = method_header_y - (index + 1) * method_row_height
-        figure.add_artist(
-            Rectangle((0.06, y), 0.88, method_row_height, transform=figure.transFigure, facecolor="white" if index % 2 == 0 else "#f8fafc", edgecolor="#e0e5eb", linewidth=0.4)
-        )
-        evidence = _projection_evidence_label(projection)
-        known_lots = _projection_lot_total(projection)
-        fund_label = projection.fund_ticker or projection.owner
-        if projection.index_id:
-            fund_label = f"{fund_label} | {projection.index_id}"
-        path = (
-            f"{projection.from_contract} > {projection.to_contract}"
-            if projection.to_contract
-            else f"{projection.from_contract or 'current'} > TBD"
-        )
-        values = (
-            fund_label,
-            evidence,
-            path,
-            _projection_date_label(projection),
-            f"{known_lots:,.0f}" if known_lots is not None else ("0" if evidence == "NO CHANGE" else "-") ,
-            _projection_methodology_label(projection),
-        )
-        wraps = (24, 10, 24, 22, 12, 50)
-        for (x, _label), value, wrap_width in zip(method_columns, values, wraps, strict=True):
-            figure.text(
-                x + 0.004,
-                y + method_row_height / 2,
-                _wrapped_cell(value, width=wrap_width, max_lines=2),
-                fontsize=4.45 if len(projections) > 10 else 5.0,
-                color=GREEN if value == "A" else BLUE if value == "M" else TEXT,
-                va="center",
-                linespacing=0.92,
-            )
-    if not projections:
-        figure.text(0.065, method_header_y - 0.025, "No top-15 ETF/fund roll methodology is mapped to this product.", fontsize=6.0, color=MUTED, va="center")
-    deadline_text = "; ".join(
-        f"{row.fund_ticker} {row.contract}: {row.residual_lots:,.0f} by {row.contract_expiry}"
-        for row in pressure.observed_unscheduled_positions_next_30_days
-    )
-    if deadline_text:
-        figure.text(0.06, 0.056, f"U deadlines (execution day unpublished): {deadline_text}", fontsize=5.3, color="#704f00", ha="left", va="bottom", wrap=True)
-    else:
-        figure.text(0.06, 0.056, "No quantified U deadline is present in this product's next-30-day ranked fund inventory.", fontsize=5.3, color=MUTED, ha="left", va="bottom")
     _add_page_footer(figure, page_number, page_count)
     return figure
 
@@ -1949,26 +1932,15 @@ def render_reports(
     image_paths: dict[str, Path] = {}
     metadata = {
         "Title": "Complete Roll Pull",
-        "Subject": "Front-three futures open interest, fund roll methodologies, and dated roll-volume totals",
+        "Subject": "Commodity fund holdings, roll schedules, open interest, and dated roll-volume totals",
         "Keywords": "open interest, futures, fund holdings, roll methodology, daily roll volume",
     }
     appendix_pages = holdings_appendix_page_count(roll_report)
-    summary_page_count = 1
-    page_count = summary_page_count + len(reports) + appendix_pages
+    page_count = len(reports) + appendix_pages
     with PdfPages(pdf_path, metadata=metadata) as pdf:
-        summary_figure = build_front_three_summary_figure(
-            reports,
-            product_roll_pressure,
-            roll_report,
-            demo=demo,
-            page_number=1,
-            page_count=page_count,
-        )
-        pdf.savefig(summary_figure, facecolor="white")
-        plt.close(summary_figure)
         pressure_by_key = {row.product: row for row in product_roll_pressure}
         for product_index, report in enumerate(reports, start=1):
-            page_number = product_index + summary_page_count
+            page_number = product_index
             figure = build_commodity_roll_figure(
                 report,
                 pressure_by_key[report.product.key],
@@ -1985,7 +1957,7 @@ def render_reports(
         appendix_figures = build_holdings_appendix_figures(
             roll_report,
             demo=demo,
-            first_page_number=summary_page_count + 1 + len(reports),
+            first_page_number=1 + len(reports),
             page_count=page_count,
         )
         for figure in appendix_figures:

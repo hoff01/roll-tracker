@@ -151,10 +151,10 @@ def test_email_html_preserves_product_order(demo_bundle):
     assert "width:100%" in body
     assert "Bloomberg" not in body
     assert "PDF is attached" not in body
-    assert body.count("roll inventory page") == len(reports)
+    assert body.count("fund holdings and roll schedule") == len(reports)
 
 
-def test_email_places_front_three_summary_before_product_pages(tmp_path, demo_bundle):
+def test_email_starts_with_wti_and_has_no_aggregate_or_up_down_sections(tmp_path, demo_bundle):
     _contracts, _observations, _warnings, reports = demo_bundle
     roll_output = tmp_path / "roll_data"
     build_roll_tracking(
@@ -173,14 +173,12 @@ def test_email_places_front_three_summary_before_product_pages(tmp_path, demo_bu
         roll_report=roll_report,
         product_roll_pressure=pressure,
     )
-    summary_position = body.index("Front Three Contracts and Known Roll Need")
-    first_page_position = body.index(f"{reports[0].product.common_name} Roll Inventory")
-    assert summary_position < first_page_position
-    assert "Front" in body
-    assert "Second" in body
-    assert "Third" in body
-    assert "TOTAL KNOWN 30-DAY NEED" in body
-    assert "top-15" in body
+    assert reports[0].product.key == "wti"
+    assert f"{reports[0].product.common_name} Fund Holdings and Roll Schedule" in body
+    assert "Front Three Contracts and Known Roll Need" not in body
+    assert "TOTAL KNOWN 30-DAY NEED" not in body
+    assert "USGC" not in body
+    assert "Up-Down" not in body
 
 
 def test_display_mode_never_sends(monkeypatch, tmp_path, demo_bundle):

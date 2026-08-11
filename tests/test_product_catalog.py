@@ -12,24 +12,16 @@ from pace_of_roll.config import load_product_catalog
 from pace_of_roll.pipeline import run_pipeline
 
 
-def test_default_catalog_order_places_up_downs_after_brent_before_rbob(settings):
+def test_default_catalog_starts_with_wti_and_excludes_up_downs(settings):
     assert [product.key for product in settings.products] == [
+        "wti",
+        "brent",
         "heating_oil",
         "gasoil",
-        "brent",
-        "gulf_coast_up_down",
-        "gulf_coast_jet_up_down",
         "rbob",
         "natural_gas",
-        "wti",
     ]
-    swaps = [product for product in settings.products if product.uses_recent_roll_history]
-    assert {product.key for product in swaps} == {
-        "gulf_coast_up_down",
-        "gulf_coast_jet_up_down",
-    }
-    assert all(product.uses_generic_pair_history for product in swaps)
-    assert all(product.effective_history_episodes(settings.report) == 6 for product in swaps)
+    assert all(not product.uses_recent_roll_history for product in settings.products)
 
 
 def test_catalog_file_is_enough_to_add_enabled_product(tmp_path):
@@ -127,8 +119,7 @@ def test_catalog_addition_and_order_drive_pdf_email_and_manifest(tmp_path, setti
 
     manifest = json.loads(result["manifest_path"].read_text(encoding="utf-8"))
     expected_pages = (
-        1
-        + len(products)
+        len(products)
         + (manifest["public_roll"]["build"]["configured_funds"] + 1) // 2
     )
     assert len(PdfReader(result["pdf_path"]).pages) == expected_pages
@@ -146,14 +137,14 @@ def test_catalog_addition_and_order_drive_pdf_email_and_manifest(tmp_path, setti
     ]
     preview = result["preview_path"].read_text(encoding="utf-8")
     positions = [
-        preview.index(f'alt="{name} roll inventory page"')
+        preview.index(f'alt="{name} fund holdings and roll schedule"')
         for name in ("West Texas Intermediate", "Natural Gas", "Heating Oil")
     ]
     assert positions == sorted(positions)
     assert "PDF is attached" not in preview
-    assert "Front Three Contracts and Known Roll Need" in preview
-    assert "TOTAL KNOWN 30-DAY NEED" in preview
-    assert "West Texas Intermediate Roll Inventory" in preview
+    assert "Front Three Contracts and Known Roll Need" not in preview
+    assert "TOTAL KNOWN 30-DAY NEED" not in preview
+    assert "West Texas Intermediate Fund Holdings and Roll Schedule" in preview
     assert "Front-Two OI and Month-End Roll Pressure" not in preview
     assert "Projected Outgoing Lots — Today + Next 5 Trading Days" not in preview
 

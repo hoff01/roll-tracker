@@ -430,3 +430,19 @@ def test_product_pressure_carries_three_contract_need_breakdowns(
                 + contract.methodology_outflow_next_30_days
                 + contract.observed_unscheduled_outflow_next_30_days
             )
+        fund_tickers = [detail.fund_ticker for detail in row.fund_roll_details]
+        assert fund_tickers
+        assert len(fund_tickers) == len(set(fund_tickers))
+        assert sum(
+            detail.announced_lots_next_30_days for detail in row.fund_roll_details
+        ) == pytest.approx(row.announced_lots_next_30_days)
+        assert sum(
+            detail.methodology_lots_next_30_days for detail in row.fund_roll_details
+        ) == pytest.approx(row.methodology_lots_next_30_days)
+        assert sum(
+            detail.observed_unscheduled_lots_next_30_days
+            for detail in row.fund_roll_details
+        ) == pytest.approx(row.observed_unscheduled_lots_next_30_days)
+        assert sum(
+            detail.total_known_lots_next_30_days for detail in row.fund_roll_details
+        ) == pytest.approx(row.total_needed_lots_next_30_days)

@@ -137,28 +137,12 @@ def validate_report_assets(
         reader = PdfReader(pdf_path)
     except Exception as exc:
         raise ReportAssetError(f"PDF could not be opened: {pdf_path}") from exc
-    summary_page_count = 1
-    expected_pdf_pages = summary_page_count + len(reports) + holdings_appendix_page_count(roll_report)
+    expected_pdf_pages = len(reports) + holdings_appendix_page_count(roll_report)
     if len(reader.pages) != expected_pdf_pages:
         raise ReportAssetError(
             f"PDF page count mismatch: expected {expected_pdf_pages}, found {len(reader.pages)}"
         )
     page_checks: list[dict[str, Any]] = []
-    summary_text = reader.pages[0].extract_text() or ""
-    if (
-        "Front Three Contracts and Known Roll Need" not in summary_text
-        or "TOTAL KNOWN 30-DAY NEED" not in summary_text
-        or "KNOWN 30-DAY NEED" not in summary_text
-    ):
-        raise ReportAssetError("PDF first page does not contain the required front-three roll summary")
-    page_checks.append(
-        {
-            "page": 1,
-            "type": "front_three_roll_summary",
-            "width_points": round(float(reader.pages[0].mediabox.width), 2),
-            "height_points": round(float(reader.pages[0].mediabox.height), 2),
-        }
-    )
     pressure_products = {row.product for row in product_roll_pressure}
     if pressure_products != set(expected_keys):
         raise ReportAssetError(
@@ -198,16 +182,38 @@ def validate_report_assets(
             raise ReportAssetError(
                 f"{report.product.display_name}: 30-day all-in total does not equal A + M + U"
             )
-    product_pages = reader.pages[summary_page_count : summary_page_count + len(reports)]
+        fund_rows = pressure_row.fund_roll_details
+        fund_tickers = [row.fund_ticker for row in fund_rows]
+        if not fund_rows or len(fund_tickers) != len(set(fund_tickers)):
+            raise ReportAssetError(
+                f"{report.product.display_name}: fund roll rows are missing or duplicated"
+            )
+        fund_totals = (
+            sum(row.announced_lots_next_30_days for row in fund_rows),
+            sum(row.methodology_lots_next_30_days for row in fund_rows),
+            sum(row.observed_unscheduled_lots_next_30_days for row in fund_rows),
+            sum(row.total_known_lots_next_30_days for row in fund_rows),
+        )
+        pressure_totals = (
+            pressure_row.announced_lots_next_30_days,
+            pressure_row.methodology_lots_next_30_days,
+            pressure_row.observed_unscheduled_lots_next_30_days,
+            pressure_row.total_needed_lots_next_30_days,
+        )
+        if any(abs(detail_total - product_total) > 1e-5 for detail_total, product_total in zip(fund_totals, pressure_totals, strict=True)):
+            raise ReportAssetError(
+                f"{report.product.display_name}: fund roll rows do not reconcile to product totals"
+            )
+    product_pages = reader.pages[: len(reports)]
     for page_number, (page, report) in enumerate(
         zip(product_pages, reports, strict=True),
-        start=summary_page_count + 1,
+        start=1,
     ):
         width = float(page.mediabox.width)
         height = float(page.mediabox.height)
         page_text = page.extract_text() or ""
-        if height <= width:
-            raise ReportAssetError(f"PDF page {page_number} is not portrait")
+        if width <= height:
+            raise ReportAssetError(f"PDF commodity page {page_number} is not landscape")
         # PDF text extraction can insert spaces at glyph/kerning boundaries
         # (for example, "Texas" may extract as "T exas"). Compare compacted
         # text so user-configured common names remain safe validation anchors.
@@ -218,10 +224,10 @@ def validate_report_assets(
                 f"PDF page {page_number} does not contain the expected {report.product.common_name} heading"
             )
         for required_text in (
-            "FRONT THREE CONTRACTS",
-            "KNOWN DAILY OUTFLOW",
-            "TOTAL KNOWN OUTFLOW",
-            "ROLL METHODOLOGIES",
+            "MARKET OPEN INTEREST - FRONT THREE",
+            "FUNDS, HOLDINGS, AND ROLL TIMING",
+            "DAILY KNOWN ROLL LOTS - NEXT 30 DAYS",
+            "TOTAL KNOWN ROLL LOTS",
         ):
             if required_text not in page_text:
                 raise ReportAssetError(
@@ -230,13 +236,13 @@ def validate_report_assets(
         page_checks.append(
             {
                 "page": page_number,
-                "type": "commodity_roll_detail",
+                "type": "commodity_fund_roll_detail",
                 "product": report.product.key,
                 "width_points": round(width, 2),
                 "height_points": round(height, 2),
             }
         )
-    appendix_pages = reader.pages[summary_page_count + len(reports) :]
+    appendix_pages = reader.pages[len(reports) :]
     appendix_text = "\n".join(page.extract_text() or "" for page in appendix_pages)
     if "Fund Holdings and Roll Detail" not in appendix_text:
         raise ReportAssetError("PDF appendix heading is missing")
@@ -245,7 +251,7 @@ def validate_report_assets(
         raise ReportAssetError(f"PDF appendix is missing fund ticker(s): {', '.join(missing_funds)}")
     for offset, page in enumerate(
         appendix_pages,
-        start=summary_page_count + 1 + len(reports),
+        start=1 + len(reports),
     ):
         page_checks.append(
             {
@@ -268,7 +274,7 @@ def validate_report_assets(
                 image_format = image.format
         except Exception as exc:
             raise ReportAssetError(f"Inline image is unreadable: {image_path}") from exc
-        if image_format != "PNG" or width < 1500 or height < 2000 or height <= width:
+        if image_format != "PNG" or width < 2000 or height < 1500 or width <= height:
             raise ReportAssetError(
                 f"Inline image failed format/size checks: {image_path.name} is "
                 f"{image_format} {width}x{height}"
@@ -435,7 +441,7 @@ def run_pipeline(
     roll_report = build_roll_intelligence(roll_output_dir, as_of=as_of, horizon_days=31)
     product_roll_pressure = build_product_roll_pressure(reports, roll_report)
     pressure_payload = {
-        "schema_version": 3,
+        "schema_version": 4,
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "as_of": as_of.isoformat(),
         "ranking_scope": "top_15_crude_exposed_commodity_funds_by_dated_official_usd_aum",
@@ -459,6 +465,7 @@ def run_pipeline(
             "observed_unscheduled_positions_to_month_end",
             "observed_unscheduled_positions_next_30_days",
             "front_three_contracts",
+            "fund_roll_details",
         ):
             payload[key] = json.dumps(payload[key], separators=(",", ":"))
         pressure_rows.append(payload)
@@ -516,8 +523,20 @@ def run_pipeline(
         *image_paths.values(),
         *roll_files,
     ]
+    historical_reference = (
+        f"Standard products use up to {settings.report.history_episodes} prior completed rolls "
+        "with the same front/deferred contract-month pair. Incomplete paths are excluded; "
+        "Type-7 quantiles are used."
+    )
+    if any(product.uses_recent_roll_history for product in settings.products):
+        historical_reference = (
+            f"Standard products use up to {settings.report.history_episodes} prior completed rolls "
+            "with the same front/deferred contract-month pair. Enabled generic-pair products use "
+            "their configured recent completed monthly roll episodes. Incomplete paths are excluded; "
+            "Type-7 quantiles are used."
+        )
     manifest = {
-        "schema_version": 10,
+        "schema_version": 11,
         "built_at": datetime.now().astimezone().isoformat(),
         "requested_as_of": as_of.isoformat(),
         "common_data_through": common_data_through.isoformat(),
@@ -530,16 +549,15 @@ def run_pipeline(
             "front_share": "100 * front OI / (front OI + deferred OI)",
             "percent_complete": "100 * deferred OI / (front OI + deferred OI)",
             "alignment": "Monday-Friday sessions to each exact front-contract last-trade date",
-            "historical_reference": (
-                f"Standard products use up to {settings.report.history_episodes} prior completed "
-                "rolls with the same front/deferred contract-month pair. Configured swap products "
-                "use their six most recent completed monthly front/second-month generic roll "
-                "episodes instead of same-month seasonality due to thinness in historical swap OI data. "
-                "Incomplete paths are excluded; Type-7 quantiles are used."
-            ),
+            "historical_reference": historical_reference,
             "fixed_front_profile": (
-                "For configured up-down products, front OI may remain fixed while deferred OI "
-                "builds; legitimate zero deferred OI is retained when total OI is positive"
+                "No fixed-front products are enabled in this report. Optional catalog definitions "
+                "retain their profile-specific validation if deliberately re-enabled."
+                if not any(product.expects_fixed_front_open_interest for product in settings.products)
+                else (
+                    "Enabled fixed-front products may retain stable front OI while deferred OI builds; "
+                    "legitimate zero deferred OI is retained when total OI is positive."
+                )
             ),
             "roll_volume_evidence": (
                 "All-in needed lots equal dated provider-announced A plus published-methodology M "
@@ -551,9 +569,10 @@ def run_pipeline(
                 "as-of open interest when returned, tracked top-15 fund lots, and contract-assigned A/M/U need."
             ),
             "report_structure": (
-                "Page 1 is the all-product front-three summary; one commodity page follows per configured "
-                "product with every ranked methodology path and a date-by-date A/M total line; fund holdings "
-                "remain in the final appendix."
+                "The report starts with WTI, followed by one landscape page per enabled commodity. Each page "
+                "shows every relevant ranked fund, its current holdings, roll date or window and contract path, "
+                "known 30-day lots, front-three market OI, and date-by-date A/M totals. Full fund holdings remain "
+                "in the final appendix."
             ),
         },
         "freshness": freshness,

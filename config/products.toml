@@ -5,14 +5,12 @@
 # defined below but omitted from report_order remain available but are not
 # pulled, charted, attached, or emailed.
 report_order = [
+  "wti",
+  "brent",
   "heating_oil",
   "gasoil",
-  "brent",
-  "gulf_coast_up_down",
-  "gulf_coast_jet_up_down",
   "rbob",
   "natural_gas",
-  "wti",
 ]
 
 # ADDING MORE CONTRACTS:

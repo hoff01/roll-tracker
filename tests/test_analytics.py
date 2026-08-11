@@ -283,24 +283,18 @@ def test_fixed_front_profile_retains_legitimate_zero_deferred_open_interest():
     assert fixed_front.iloc[0]["deferred_share"] == 0.0
 
 
-def test_fixed_front_demo_keeps_front_flat_while_deferred_builds(settings):
+def test_default_demo_excludes_disabled_fixed_front_products(settings):
     contracts, observations, _warnings = generate_demo_data(settings, date(2026, 8, 24))
     reports = build_roll_reports(contracts, observations, settings)
-    fixed_reports = [
-        report for report in reports if report.product.expects_fixed_front_open_interest
-    ]
-
-    assert {report.product.key for report in fixed_reports} == {
-        "gulf_coast_up_down",
-        "gulf_coast_jet_up_down",
+    assert all(not report.product.expects_fixed_front_open_interest for report in reports)
+    assert {report.product.key for report in reports} == {
+        "wti",
+        "brent",
+        "heating_oil",
+        "gasoil",
+        "rbob",
+        "natural_gas",
     }
-    for report in fixed_reports:
-        current = report.current.sort_values("trade_date")
-        front_mean = float(current["front_oi"].mean())
-        assert front_mean > 0
-        assert float(current["front_oi"].max() - current["front_oi"].min()) / front_mean < 0.01
-        assert float(current["deferred_oi"].iloc[-1]) > float(current["deferred_oi"].iloc[0]) * 2.0
-        assert float(current["deferred_share"].iloc[-1]) > float(current["deferred_share"].iloc[0])
 
 
 def test_fixed_front_history_does_not_remove_a_legitimate_early_100pct_path():

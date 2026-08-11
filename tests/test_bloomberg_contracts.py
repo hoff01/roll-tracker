@@ -7,6 +7,7 @@ from pace_of_roll.bloomberg import (
     _overlay_explicit_generic_pair,
     _select_trading_expiry,
 )
+from pace_of_roll.config import ProductSettings
 
 
 def test_monthly_outright_filter_keeps_only_configured_contract_family():
@@ -36,9 +37,20 @@ def test_trading_expiry_never_falls_back_to_last_delivery_date():
     assert delivery_only_field is None
 
 
-def test_explicit_generic_pair_maps_the_last_six_completed_rolls_and_current_window(settings):
-    product = next(
-        product for product in settings.products if product.key == "gulf_coast_up_down"
+def test_explicit_generic_pair_maps_the_last_six_completed_rolls_and_current_window():
+    product = ProductSettings(
+        key="generic_pair_test",
+        common_name="Generic Pair Test",
+        generic_tickers=("UDS1 Comdty",),
+        deferred_generic_tickers=("UDS2 Comdty",),
+        contract_roots=("UDS",),
+        demo_open_interest_scale=10_000,
+        demo_expiry_rule="previous_month_end",
+        open_interest_profile="fixed_front_building_deferred",
+        history_selection="recent_rolls",
+        history_data_source="explicit_generic_pair",
+        history_episodes=6,
+        minimum_history_episodes=3,
     )
 
     roll_dates = [

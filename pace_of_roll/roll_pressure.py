@@ -65,6 +65,23 @@ class ContractRollPosition:
 
 
 @dataclass(frozen=True)
+class CommodityFundRollDetail:
+    fund_ticker: str
+    fund_name: str
+    management_style: str
+    holdings_as_of: str
+    holdings_status: str
+    roll_status: str
+    holding_lines: tuple[str, ...]
+    roll_lines: tuple[str, ...]
+    announced_lots_next_30_days: float
+    methodology_lots_next_30_days: float
+    observed_unscheduled_lots_next_30_days: float
+    total_known_lots_next_30_days: float
+    known_lots_label: str
+
+
+@dataclass(frozen=True)
 class ProductRollPressure:
     product: str
     roll_product: str
@@ -101,6 +118,7 @@ class ProductRollPressure:
     observed_unscheduled_positions_next_30_days: tuple[ObservedUnscheduledRollNeed, ...]
     total_needed_lots_next_30_days: float
     front_three_contracts: tuple[ContractRollPosition, ...]
+    fund_roll_details: tuple[CommodityFundRollDetail, ...]
     unknown_fund_count: int
     not_applicable_fund_count: int
     unknown_fund_count_next_30_days: int
@@ -410,6 +428,180 @@ def _scheduled_contract_outflow(
     return round(announced, 6), round(methodology, 6)
 
 
+def _roll_date_label(day_texts: list[str]) -> str:
+    if not day_texts:
+        return "Date not published"
+    days = sorted(date.fromisoformat(day_text) for day_text in day_texts)
+    first = days[0]
+    last = days[-1]
+    if first == last:
+        return f"{first.strftime('%b')} {first.day}, {first.year}"
+    if first.year == last.year and first.month == last.month:
+        return f"{first.strftime('%b')} {first.day}-{last.day}, {first.year}"
+    return (
+        f"{first.strftime('%b')} {first.day} - "
+        f"{last.strftime('%b')} {last.day}, {last.year}"
+    )
+
+
+def _holding_summary_lines(fund: Any, *, product: str) -> tuple[str, ...]:
+    direct: list[str] = []
+    other: list[str] = []
+    swap_count = 0
+    for line in fund.mix:
+        if line.product != product:
+            continue
+        if line.holding_status in DIRECT_HOLDING_STATUSES and line.contracts is not None:
+            quantity = line.quantity_label or f"{float(line.contracts):,.0f} lots"
+            weight = (
+                f" ({line.weight_label})"
+                if line.weight_label and "not available" not in line.weight_label.lower()
+                else ""
+            )
+            direct.append(f"{line.contract}: {quantity}{weight}")
+            continue
+        if line.holding_status == "observed_swap_holding":
+            swap_count += 1
+            continue
+        if line.holding_status == "official_index_target_weight":
+            weight = f" {line.weight_label}" if line.weight_label else ""
+            other.append(f"{line.contract}: index target{weight}; direct lots N/A")
+            continue
+        if line.holding_status in NOT_APPLICABLE_HOLDING_STATUSES:
+            other.append("Swap, overlay, or synthetic exposure; direct lots N/A")
+            continue
+        if line.holding_status in UNKNOWN_HOLDING_STATUSES:
+            other.append("Holdings unavailable; lots not inferred")
+            continue
+        quantity = line.quantity_label or "Lots not reported"
+        other.append(f"{line.contract}: {quantity}")
+    if swap_count:
+        other.append(f"{swap_count} reported swap position{'s' if swap_count != 1 else ''}; not direct futures lots")
+    return tuple(dict.fromkeys([*direct, *other])) or ("No product holding is reported",)
+
+
+def _projection_roll_line(projection: Any) -> tuple[str, float, float, str]:
+    values = [
+        abs(float(value))
+        for value in projection.lots_by_date.values()
+        if value is not None
+    ]
+    positive_lots = round(sum(value for value in values if value > 0), 6)
+    date_label = _roll_date_label(list(projection.lots_by_date))
+    if projection.to_contract:
+        path = f"{projection.from_contract or 'Current'} > {projection.to_contract}"
+    else:
+        path = f"{projection.from_contract or 'Current'} > destination TBD"
+    if positive_lots > 0:
+        if projection.status.startswith("provider_announced"):
+            return (
+                f"{date_label} | {path} | announced {positive_lots:,.0f} lots",
+                positive_lots,
+                0.0,
+                "quantified",
+            )
+        return (
+            f"{date_label} | {path} | methodology {positive_lots:,.0f} lots",
+            0.0,
+            positive_lots,
+            "quantified",
+        )
+    if projection.lot_basis == "zero_no_effective_contract_change":
+        return f"{date_label} | {path} | no contract change", 0.0, 0.0, "zero"
+    if projection.lot_basis.startswith("not_applicable_"):
+        return f"{date_label} | {path} | direct lots N/A", 0.0, 0.0, "not_applicable"
+    return f"{date_label} | {path} | lots not quantified", 0.0, 0.0, "unknown"
+
+
+def _fund_roll_details(
+    roll_report: RollIntelligenceReport,
+    *,
+    product: str,
+    unscheduled_needs: tuple[ObservedUnscheduledRollNeed, ...],
+) -> tuple[CommodityFundRollDetail, ...]:
+    fund_by_ticker = {fund.ticker: fund for fund in roll_report.funds}
+    projections_by_ticker: dict[str, list[Any]] = {}
+    for projection in roll_report.thirty_day_lot_projections:
+        if projection.product == product:
+            projections_by_ticker.setdefault(projection.fund_ticker, []).append(projection)
+    needs_by_ticker: dict[str, list[ObservedUnscheduledRollNeed]] = {}
+    for need in unscheduled_needs:
+        needs_by_ticker.setdefault(need.fund_ticker, []).append(need)
+
+    result: list[CommodityFundRollDetail] = []
+    for ranked in roll_report.top_crude_funds:
+        fund = fund_by_ticker.get(ranked.ticker)
+        if fund is None:
+            continue
+        matching_holdings = [line for line in fund.mix if line.product == product]
+        projections = projections_by_ticker.get(fund.ticker, [])
+        fund_needs = needs_by_ticker.get(fund.ticker, [])
+        if not matching_holdings and not projections and not fund_needs:
+            continue
+
+        roll_lines: list[str] = []
+        announced = 0.0
+        methodology = 0.0
+        evidence_states: set[str] = set()
+        for projection in projections:
+            line, projection_announced, projection_methodology, evidence_state = (
+                _projection_roll_line(projection)
+            )
+            roll_lines.append(line)
+            announced += projection_announced
+            methodology += projection_methodology
+            evidence_states.add(evidence_state)
+        unscheduled = round(sum(need.residual_lots for need in fund_needs), 6)
+        for need in fund_needs:
+            roll_lines.append(
+                f"By {need.contract_expiry} | {need.contract} | {need.residual_lots:,.0f} lots; day not published"
+            )
+        if not projections:
+            roll_lines.extend(
+                line.next_roll
+                for line in matching_holdings
+                if line.next_roll
+            )
+        roll_lines = list(dict.fromkeys(roll_lines)) or ["Roll timing not published"]
+        total = round(announced + methodology + unscheduled, 6)
+        if total > 0:
+            pieces = []
+            if announced:
+                pieces.append(f"announced {announced:,.0f}")
+            if methodology:
+                pieces.append(f"method {methodology:,.0f}")
+            if unscheduled:
+                pieces.append(f"by expiry {unscheduled:,.0f}")
+            known_lots_label = f"{total:,.0f}\n" + " | ".join(pieces)
+        elif evidence_states and evidence_states <= {"zero"}:
+            known_lots_label = "0\nno change"
+        elif "not_applicable" in evidence_states or any(
+            line.holding_status in NOT_APPLICABLE_HOLDING_STATUSES
+            for line in matching_holdings
+        ):
+            known_lots_label = "N/A\ndirect lots"
+        else:
+            known_lots_label = "Not quantified"
+        result.append(
+            CommodityFundRollDetail(
+                fund_ticker=fund.ticker,
+                fund_name=fund.name,
+                management_style=fund.management_style,
+                holdings_as_of=fund.holdings_as_of,
+                holdings_status=fund.holdings_status,
+                roll_status=fund.roll_status,
+                holding_lines=_holding_summary_lines(fund, product=product),
+                roll_lines=tuple(roll_lines),
+                announced_lots_next_30_days=round(announced, 6),
+                methodology_lots_next_30_days=round(methodology, 6),
+                observed_unscheduled_lots_next_30_days=unscheduled,
+                total_known_lots_next_30_days=total,
+                known_lots_label=known_lots_label,
+            )
+        )
+    return tuple(result)
+
+
 def build_product_roll_pressure(
     reports: list[ProductRollReport],
     roll_report: RollIntelligenceReport,
@@ -540,6 +732,11 @@ def build_product_roll_pressure(
                     ),
                 )
             )
+        fund_roll_details = _fund_roll_details(
+            roll_report,
+            product=roll_product,
+            unscheduled_needs=next_30_needs,
+        )
         result.append(
             ProductRollPressure(
                 product=report.product.key,
@@ -585,6 +782,7 @@ def build_product_roll_pressure(
                 observed_unscheduled_positions_next_30_days=next_30_needs,
                 total_needed_lots_next_30_days=thirty_day_total_needed,
                 front_three_contracts=tuple(front_three_positions),
+                fund_roll_details=fund_roll_details,
                 unknown_fund_count=unknown_count,
                 not_applicable_fund_count=not_applicable_count,
                 unknown_fund_count_next_30_days=thirty_day_unknown_count,

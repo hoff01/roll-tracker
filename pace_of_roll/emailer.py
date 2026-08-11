@@ -409,10 +409,10 @@ def build_html(
             f"""
             <section style="margin:0 0 28px 0;padding:0;">
               <h2 style="margin:0 0 8px 0;font-size:20px;line-height:1.25;color:#172033;">
-                {html.escape(report.product.common_name)} Roll Inventory
+                {html.escape(report.product.common_name)} Fund Holdings and Roll Schedule
               </h2>
               <img src="{html.escape(source, quote=True)}"
-                   alt="{html.escape(report.product.common_name)} roll inventory page"
+                   alt="{html.escape(report.product.common_name)} fund holdings and roll schedule"
                    width="1400"
                    style="display:block;width:100%;max-width:1400px;height:auto;border:1px solid #d7dee8;border-radius:8px;background:#ffffff;" />
             </section>
@@ -430,7 +430,6 @@ def build_html(
     <div style="max-width:1440px;margin:0 auto;padding:20px 12px;">
       <div style="background:#ffffff;border:1px solid #d7dee8;border-radius:10px;padding:20px;">
         <h1 style="margin:0 0 22px 0;font-size:26px;line-height:1.2;">{html.escape(title)}</h1>
-        {_front_three_summary_html(reports, roll_report, product_roll_pressure)}
         {''.join(sections)}
       </div>
     </div>

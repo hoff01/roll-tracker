@@ -2,7 +2,7 @@
 
 ## Public roll intelligence
 
-Before the open-interest pages are rendered, the pipeline validates the configured evidence universe, refreshes available official sources, imports provider schedules, loads current official index targets, and calculates the next six months of methodology windows. The opening page and email show the first three unexpired contracts for every configured product, followed by known ranked-fund outflow during the next 30 calendar days.
+Before the commodity pages are rendered, the pipeline validates the configured evidence universe, refreshes available official sources, imports provider schedules, loads current official index targets, and calculates the next six months of methodology windows. The PDF and email start with WTI. Each commodity page shows every relevant ranked fund, its holdings and roll timing, the first three unexpired contracts, and known outflow during the next 30 calendar days.
 
 Standard S&P GSCI uses the fifth through ninth S&P GSCI business days, which the official commodity-index policy defines by the NYSE holiday schedule, plus the current public designated-contract table. That table is stored by publication year: after its supported boundary, the report keeps only the projected roll dates and leaves unsupported contract pairs blank until the next annual table is configured. S&P GSCI Dynamic Roll also uses its NYSE-based calculation calendar. BCOM and its Brent, heating-oil, gasoline, energy, petroleum, and three-month-forward variants use the sixth through tenth BCOM business days; the forward version shifts to the contract that would be lead or next three calendar months later. Bloomberg WTI Multi-Tenor resets three WTI sleeves equally. Its public Table 1 and worked example say business days 5-9, while nearby prose says sixth-through-tenth; the implementation follows the explicit table/example and preserves the discrepancy in warnings. Bloomberg Energy and Metals Equal-Weighted rolls 25% on each of the first four days when both NYMEX and LME are open, follows its standing contract table across year boundaries, and resets its 12 components to equal weights quarterly. The implementation intersects maintained CME energy and London full-day session calendars, with the official LME 2025-2035 trading calendar controlling. Bloomberg Balanced WTI emits all three one-third sleeves on NYMEX business days two and three at cumulative weights 50% and 100%, including explicit zero rows for unchanged sleeves. Its Table 3 contract paths control; for September 2026 the monthly sleeve is `CLX26 -> CLZ26`, the December annual sleeve is `CLZ26 -> CLZ27`, and the June annual sleeve remains `CLM27`. Benchmark-defined BCOM and DBIQ calendars remain explicitly projected where a public rule cannot be reduced to one exchange calendar; official provider calendars and disruption notices control.
 
@@ -26,7 +26,7 @@ SDCI's published SummerHaven methodology identifies the fifth-to-last-business-d
 
 ## Top-15 AUM ranking
 
-The ranked scope is U.S.-listed, commodity-focused funds with configured WTI or Brent exposure and `aum_ranking_eligible = true`. A candidate must have dated official AUM in USD. The program does not translate foreign-currency AUM, infer assets from an unsupported source, or treat missing AUM as zero. Eligible candidates are sorted by descending AUM with ticker as the deterministic tie-break, and the first 15 enter the ranked page and product roll-pressure calculations.
+The ranked scope is U.S.-listed, commodity-focused funds with configured WTI or Brent exposure and `aum_ranking_eligible = true`. A candidate must have dated official AUM in USD. The program does not translate foreign-currency AUM, infer assets from an unsupported source, or treat missing AUM as zero. Eligible candidates are sorted by descending AUM with ticker as the deterministic tie-break, and the first 15 enter the commodity-page fund tables and product roll-pressure calculations.
 
 The candidate universe intentionally extends beyond 15 funds. This dynamic buffer allows a supported fund to move into the ranked set when official AUM changes without a manual page rewrite. The output records both the requested rank count and the current supportable rank count. If fewer than 15 candidates have comparable evidence, the page leaves the unsupported ranks visible as an AUM coverage gap rather than backfilling with an estimate.
 
@@ -36,15 +36,15 @@ Provider AUM normalization is evidence-specific. USCF AUM is the median of valid
 
 ## Front-three OI and roll-pressure calculations
 
-For every configured OI product, page 1 and its dedicated product page report the exact first, second, and third unexpired dated contracts; each contract's Bloomberg `OPEN_INT`; last-trade date; and delivery month. Market OI is the outstanding market balance before last trade. It is not the quantity that must roll: positions can be closed, held, settled, or delivered, and the report makes no claim that all market OI will migrate.
+For every enabled OI product, its dedicated commodity page reports the exact first, second, and third unexpired dated contracts; each contract's Bloomberg `OPEN_INT`; last-trade date; and delivery month. Market OI is the outstanding market balance before last trade. It is not the quantity that must roll: positions can be closed, held, settled, or delivered, and the report makes no claim that all market OI will migrate.
 
 Tracked fund lots are a separate calculation. Only ranked funds and dated direct holding statuses are eligible. A holding joins to each of the front-three market contracts by normalized product plus `YYYY-MM` delivery month, which avoids breaking the match on provider aliases such as `CO`/`LCO`, `XB`/`RB`, or `QS`/`LGO`. Each contract row retains gross and signed quantities. They are not derived from market OI.
 
 Month-end pressure sums quantified scheduled outgoing lots from the report as-of date through the last calendar day of that month, inclusive. `announced_lots_to_month_end` contains only rows whose status begins with `provider_announced`; `methodology_lots_to_month_end` contains quantified published-methodology projections; and `scheduled_lots_to_month_end` is their gross sum. `observed_unscheduled_lots_to_month_end` is the residual gross dated direct inventory whose exact market contract expires in the horizon. The residual is calculated by grouping holdings by fund, product, and delivery month, then deducting already quantified A/M lots for that same book. `total_needed_lots_to_month_end` and the backward-compatible `total_lots_to_month_end` equal `A + M + U`. `total_lots_pct_front_oi` is a comparison ratio—not a statement that the market front OI must roll. Unknown dynamic paths and not-applicable overlay, swap-equivalent, or synthetic structures are counted separately.
 
-Each dedicated product page uses the 30-calendar-day window beginning on the report as-of date and ending 29 days later. It lists only dates with positive quantified lots, provides one gross total for each date, and marks provider-announced estimates as `A` and published-methodology projections as `M`. The `TOTAL KNOWN OUTFLOW` line sums the A/M daily rows and then shows `U` separately by expiry plus the all-in `A + M + U` need. U is never placed on a guessed daily execution date; its fund, contract, residual lots, and hard expiry deadline remain in the pressure JSON/CSV and the visible deadline note. Long and inverse books are not netted. A provider schedule plus a calculated current-book quantity remains an estimate, not an announced order; a methodology projection remains a projection, not proof of trading.
+Each commodity page uses the 30-calendar-day window beginning on the report as-of date and ending 29 days later. It lists only dates with positive quantified lots, provides one gross total for each date, and separates provider-announced estimates (`A`) from published-methodology projections (`M`). The `TOTAL KNOWN ROLL LOTS` line sums the dated A/M rows, shows expiry-bounded `U`, and reports all-in `A + M + U`. U is never placed on a guessed daily execution date. Long and inverse books are not netted. A provider schedule plus a calculated current-book quantity remains an estimate, not an announced order; a methodology projection remains a projection, not proof of trading.
 
-The methodology table includes every top-15-scope path for that product, including active strategies. Numeric paths are labeled `A` or `M`; unchanged direct paths are `NO CHANGE`; dynamic paths with no confirmed destination remain `TBD`; and overlay or synthetic paths remain `N/A`. The rendering logic does not truncate the ranked methodology list.
+The fund table includes every top-15-scope fund with exposure to that commodity, including active strategies. Each fund appears once with its latest holdings, roll date or window, contract path, and known 30-day lots. Numeric paths remain classified as `A`, `M`, or expiry-bounded `U`; unchanged direct paths show no contract change; dynamic paths with no confirmed destination remain unquantified; and overlay or synthetic paths remain `N/A`.
 
 ## Contract selection
 
@@ -58,7 +58,7 @@ For each configured product, the pipeline:
 6. Defines each episode as one dated front contract paired with the next dated contract, rejecting gaps that indicate a missing delivery month.
 7. Takes the first three unexpired contract identities for the visible inventory and reads each contract's OI on the validated product as-of date.
 
-Continuous generics normally support discovery only. Gulf Coast Up-Down and Gulf Coast Jet Up-Down are explicit-pair exceptions. Their current observations and the prior six completed monthly roll windows are pulled from `UDS1`/`UDS2` and `WU1`/`WU2`. Every generic observation is mapped to the dated front/second contract pair active on that date so chart labels and expiry alignment remain contract-specific.
+Continuous generics normally support discovery only. The disabled Gulf Coast diesel and jet up-down definitions retain explicit-pair handling for possible future use, but they are not enabled, pulled, or rendered by the default report.
 
 ## Daily calculations
 
@@ -88,11 +88,11 @@ An episode cannot begin before the preceding contract's last-trade date. This pr
 
 Standard futures pages compare the current episode with eight prior completed instances of the same front/deferred contract-month pair. Month codes, not generic nearby positions, define that cohort. For example, `HOU6/HOV6` is compared only with prior `HOU/HOV` rolls.
 
-The two Gulf Coast swap pages do not use annual same-month seasonality. Due to thinness in historical swap open-interest data, each page uses the six immediately preceding completed monthly front/second-month roll episodes. Those six episodes are consecutive monthly windows supplied by the configured generic pair; older months are not used as seasonal backfills.
+If a disabled explicit-pair product is enabled in a future catalog, it uses the configured recent monthly front/second-month roll episodes rather than annual same-month seasonality.
 
 A completed historical episode must have enough distinct observations, include an early roll-window observation, and reach the final five trading days. Standard products receive a conservative whole-episode check that can remove at most one path when it uniquely dominates the outer envelope by a large margin on many comparable days; an older valid instance of the same month pair is then used as a backfill when available.
 
-The dominant-envelope exclusion is disabled for `fixed_front_building_deferred` products. A legitimate up-down history can remain near 100% front share early in the window because the front position is fixed and the deferred position has not yet built. Coverage requirements still apply, all six recent monthly windows are required, and the current roll is never screened or altered.
+The dominant-envelope exclusion is disabled for any optional `fixed_front_building_deferred` product. Its front share can legitimately remain near 100% early in the window because the front position is fixed and the deferred position has not yet built.
 
 At each integer trading-day offset, the report calculates from the selected episodes:
 
@@ -103,19 +103,19 @@ At each integer trading-day offset, the report calculates from the selected epis
 - actual maximum
 - contributing episode count
 
-The outer band remains a true min/max band. No interpolation, winsorization, or percentile relabeling is used. Selected, excluded, and backfilled contract pairs are recorded in `manifest.json`; recent-roll swap histories do not backfill with older seasonal months.
+The outer band remains a true min/max band. No interpolation, winsorization, or percentile relabeling is used. Selected, excluded, and backfilled contract pairs are recorded in `manifest.json`.
 
 ## Product report page
 
-Each portrait product page has three visible sections:
+Each landscape commodity page has three visible sections:
 
 | Section | Contents | Interpretation |
 | --- | --- | --- |
-| Front three contracts | Exact contract, delivery month, expiry, market OI, tracked ranked-fund gross/signed lots, and contract-assigned A/M/U need | Market inventory and the separately evidenced fund need |
-| Known daily outflow | One row per positive dated A/M product total plus `TOTAL KNOWN OUTFLOW` | Gross dated lots; long and inverse books are not netted |
-| Roll methodologies | Every ranked fund/index path, evidence class, published path, known dates, known lots, and methodology note | Full roll-method coverage, including active, dynamic, unchanged, synthetic, and overlay rows |
+| Front-three market OI | Exact contract, delivery month, expiry, and market OI | Market inventory, not an amount asserted to roll |
+| Funds, holdings, and roll timing | Every relevant ranked fund, latest holdings, roll date/window, contract path, and known 30-day lots | Fund-level roll coverage, including active, dynamic, unchanged, synthetic, and overlay rows |
+| Daily known roll lots | One row per positive dated A/M product total plus `TOTAL KNOWN ROLL LOTS` | Gross dated lots plus separately labeled expiry-bounded U; long and inverse books are not netted |
 
-The previous four-panel historical pace-of-roll chart is not rendered. Historical pair selection and freshness logic remain internal quality controls for the current contract set. The two Gulf Coast up-down pages therefore still receive exact generic-pair validation but use the same front-three inventory layout as every other product.
+The previous four-panel historical pace-of-roll chart and the former all-product summary page are not rendered. Historical pair selection and freshness logic remain internal quality controls for the current contract set.
 
 ## Freshness and delivery gates
 
@@ -123,8 +123,8 @@ The displayed trade date is the latest date on which both selected contracts hav
 
 - no product more than two Monday-Friday business days behind the requested as-of date;
 - no more than one business day between the oldest and newest product dates;
-- exactly one readable portrait PDF with the front-three summary, every product page, and the complete fund appendix;
-- exactly three live contract identities per configured product and reconciled product A/M and A/M/U totals; and
-- one readable, high-resolution portrait PNG per product in configured order.
+- exactly one readable PDF with every enabled commodity page and the complete fund appendix;
+- exactly three live contract identities per enabled product, unique fund rows, and reconciled fund, A/M, and A/M/U totals; and
+- one readable, high-resolution landscape PNG per product in configured order.
 
 The PDF and inline email images are generated from the same figure objects. Validation results and file hashes are recorded in `manifest.json` before delivery begins.

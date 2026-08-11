@@ -38,17 +38,17 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     )
     product_count = len(settings.products)
     expected_page_count = (
-        1
-        + product_count
+        product_count
         + (manifest["public_roll"]["build"]["configured_funds"] + 1) // 2
     )
     assert len(reader.pages) == expected_page_count
-    assert all(float(page.mediabox.height) > float(page.mediabox.width) for page in reader.pages)
+    assert all(float(page.mediabox.width) > float(page.mediabox.height) for page in reader.pages[:product_count])
+    assert all(float(page.mediabox.height) > float(page.mediabox.width) for page in reader.pages[product_count:])
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
     first_page_text = reader.pages[0].extract_text() or ""
-    assert "Front Three Contracts and Known Roll Need" in first_page_text
-    assert "KNOWN 30-DAY NEED" in first_page_text
-    assert "TOTAL KNOWN 30-DAY NEED" in first_page_text
+    assert "WTI Crude - Fund Holdings and Roll Schedule" in first_page_text
+    assert "FUNDS, HOLDINGS, AND ROLL TIMING" in first_page_text
+    assert "TOTAL KNOWN ROLL LOTS" in first_page_text
     assert "Fund Holdings and Roll Detail" in text
     for retired_heading in (
         "Top 15 Crude-Exposed Commodity Funds",
@@ -88,13 +88,12 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     wrapped_text = f"\n{text}\n"
     assert "\n0 %\n" not in wrapped_text
     assert "\n100 %\n" not in wrapped_text
-    assert manifest["schema_version"] == 10
+    assert manifest["schema_version"] == 11
     assert (
         manifest["public_roll"]["summary"]["generated_at"]
         == standalone_roll_report["generated_at"]
     )
     assert "same front/deferred contract-month pair" in manifest["methodology"]["historical_reference"]
-    assert "six most recent completed monthly front/second-month" in manifest["methodology"]["historical_reference"]
     assert manifest["report_order"] == [product.key for product in settings.products]
     assert manifest["email"]["status"] == "not requested"
     assert manifest["email"]["subject"].startswith("[DEMO]")
@@ -106,8 +105,7 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     page_types = [
         page["type"] for page in manifest["asset_validation"]["pdf_page_checks"]
     ]
-    assert page_types[0] == "front_three_roll_summary"
-    assert page_types[1 : 1 + product_count] == ["commodity_roll_detail"] * product_count
+    assert page_types[:product_count] == ["commodity_fund_roll_detail"] * product_count
     assert len(manifest["public_roll"]["summary"]["funds"]) == manifest["public_roll"]["build"]["configured_funds"]
     assert len(manifest["public_roll"]["summary"]["next_trading_days"]) == 5
     assert len(manifest["public_roll"]["summary"]["projection_dates"]) == 6
@@ -117,10 +115,16 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     assert "daily_product_roll_totals" in manifest["public_roll"]["summary"]
     assert "top_crude_funds" in manifest["public_roll"]["summary"]
     assert "product_roll_pressure" in manifest["public_roll"]
-    assert manifest["public_roll"]["product_roll_pressure"]["schema_version"] == 3
+    assert manifest["public_roll"]["product_roll_pressure"]["schema_version"] == 4
     assert manifest["public_roll"]["product_roll_pressure"]["evidence_classes"]["U"]
     pressure_products = manifest["public_roll"]["product_roll_pressure"]["products"]
     assert all(len(product["front_three_contracts"]) == 3 for product in pressure_products)
+    assert all(product["fund_roll_details"] for product in pressure_products)
+    assert all(
+        len({row["fund_ticker"] for row in product["fund_roll_details"]})
+        == len(product["fund_roll_details"])
+        for product in pressure_products
+    )
     assert all(
         product["total_needed_lots_next_30_days"]
         == pytest.approx(
@@ -146,9 +150,9 @@ def test_demo_pipeline_builds_catalog_sized_pdf_and_manifest(tmp_path, settings)
     for image_path in result["image_paths"].values():
         with Image.open(image_path) as image:
             assert image.format == "PNG"
-            assert image.height > image.width
-            assert image.width >= 1500
-            assert image.height >= 2000
+            assert image.width > image.height
+            assert image.width >= 2000
+            assert image.height >= 1500
 
 
 def test_manifest_records_outlook_retry_policy_and_attempts(tmp_path, settings, monkeypatch):
@@ -259,25 +263,10 @@ def test_standard_futures_oi_axis_keeps_zero_but_avoids_excess_headroom(demo_bun
         assert upper <= observed_max * 1.10
 
 
-def test_fixed_front_swap_oi_axes_are_panel_specific_and_tight(demo_bundle):
+def test_default_report_excludes_fixed_front_swap_products(demo_bundle):
     _contracts, _observations, _warnings, reports = demo_bundle
     swaps = [report for report in reports if report.product.expects_fixed_front_open_interest]
-    assert swaps
-    for report in swaps:
-        front_limits = open_interest_axis_limits(report, "front_oi")
-        deferred_limits = open_interest_axis_limits(report, "deferred_oi")
-        assert front_limits != deferred_limits
-        for metric, (lower, upper) in (
-            ("front_oi", front_limits),
-            ("deferred_oi", deferred_limits),
-        ):
-            positive = report.current.loc[report.current[metric] > 0, metric]
-            band_max = float(report.bands[metric]["max"].max())
-            observed_max = max(float(positive.max()), band_max)
-            assert lower > 0
-            assert lower <= float(positive.min())
-            assert upper > observed_max
-            assert upper <= observed_max * 1.12
+    assert not swaps
 
 
 def test_stale_common_open_interest_blocks_delivery(settings, demo_bundle):

@@ -6,7 +6,7 @@ All product names, contract identifiers, enablement, report order, and open-inte
 config\products.toml
 ```
 
-No Python, chart, PDF, or email file needs to be edited when a product is added or reordered. The first `report_order` list is the source of truth for product-page order, inline image order, filenames, freshness checks, product roll-pressure coverage, and manifest order. The all-product front-three summary always precedes these product pages.
+No Python, chart, PDF, or email file needs to be edited when a product is added or reordered. The first `report_order` list is the source of truth for product-page order, inline image order, filenames, freshness checks, product roll-pressure coverage, and manifest order. The first enabled product is PDF page 1 and the first page embedded in the email.
 
 ## Change the PDF and email order
 
@@ -14,18 +14,16 @@ Edit only the first setting in `config\products.toml`:
 
 ```toml
 report_order = [
+  "wti",
+  "brent",
   "heating_oil",
   "gasoil",
-  "brent",
-  "gulf_coast_up_down",
-  "gulf_coast_jet_up_down",
   "rbob",
   "natural_gas",
-  "wti",
 ]
 ```
 
-The first key becomes PDF page 2 and the first product roll-inventory page embedded in Outlook; page 1 is the summary. The second key becomes product page 3, and so on. Removing a key from this list disables that product without deleting its definition. Adding it back re-enables it. Every enabled key must also appear in the generated `product_roll_pressure` artifact, even when it has no ETF/fund mapping.
+The first key becomes PDF page 1 and the first commodity page embedded in Outlook; the second key becomes page 2, and so on. Removing a key from this list disables that product without deleting its definition. The Gulf Coast diesel and jet up-down definitions remain available but are not in the default list, so they are absent from report artifacts. Every enabled key must also appear in the generated `product_roll_pressure` artifact.
 
 ## Standard contract example
 
@@ -40,7 +38,7 @@ contract_roots = ["NG"]
 
 Natural gas is enabled in the default catalog. On the next run, the pipeline automatically discovers its dated contracts, pulls open-interest history, selects the first three unexpired contracts using their exact last-trade dates, adds the PDF page and email image, includes the product in all freshness and asset checks, and writes its exact front-three OI and matched fund-roll fields to `data\product_roll_pressure.json` and `.csv`.
 
-## Add an explicit front/deferred pair
+## Optional explicit front/deferred pair
 
 Use this structure when the live report must come directly from separate `1` and `2` generics:
 
@@ -59,7 +57,7 @@ demo_open_interest_scale = 16500
 demo_expiry_rule = "same_month_end"
 ```
 
-The production run resolves the dated front and second contracts, verifies any available generic expiry fields against the current pair, and maps the direct generic open-interest observations across the current window and six immediately preceding completed monthly roll windows. The six recent rolls replace same-month seasonality due to thinness in historical swap OI data.
+This definition is disabled by default. If it is deliberately added to `report_order`, the production run resolves the dated front and second contracts, verifies any available generic expiry fields against the current pair, and maps the direct generic open-interest observations across the current window and six immediately preceding completed monthly roll windows.
 
 ## Product fields
 
@@ -126,4 +124,4 @@ The run stops before any data or Outlook work begins when:
 - a product minimum history count exceeds its target; or
 - optional demo values are invalid.
 
-After editing the catalog, double-click `Check_Complete_Roll_Pull.bat`. It validates the file and prints the exact enabled order, both configured generics, contract roots, and the OI profile without contacting the data service or Outlook. Then use `Demo_Complete_Roll_Pull.bat` to create a synthetic draft with the same front-three summary and product/image order.
+After editing the catalog, double-click `Check_Complete_Roll_Pull.bat`. It validates the file and prints the exact enabled order, configured generics, contract roots, and the OI profile without contacting the data service or Outlook. Then use `Demo_Complete_Roll_Pull.bat` to create a synthetic draft with the same commodity-page and image order.
