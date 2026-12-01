@@ -1,0 +1,544 @@
+{
+  "annual": {
+    "BCOM": {
+      "weights": {
+        "brent": 8.585569,
+        "natural_gas": 7.021738,
+        "wti": 6.414431,
+        "gasoil": 3.013251,
+        "ulsd": 2.239038,
+        "rbob": 2.095656
+      },
+      "url": "https://www.prnewswire.com/news-releases/bloomberg-commodity-index-2027-target-weights-announced-302924229.html",
+      "basis": "of benchmark",
+      "when": "Jan 11\u201315, 2027 \u00b7 estimated January roll",
+      "valid_through": "2027-12-31"
+    },
+    "GSCI": {
+      "weights": {
+        "brent": 18.37963,
+        "natural_gas": 3.229634,
+        "wti": 15.90096,
+        "gasoil": 6.10425,
+        "ulsd": 4.067858,
+        "rbob": 3.473768
+      },
+      "url": "https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261106-1485662/1485662_spgsci2027cpwindexannouncement.pdf",
+      "basis": "reference dollar weight",
+      "when": "Jan 8\u201314, 2027 \u00b7 annual production weights take effect. Actual dollar weights move with prices.",
+      "valid_through": "2027-12-31"
+    },
+    "AIGE": {
+      "weights": {
+        "brent": 29.23276,
+        "wti": 21.840314,
+        "gasoil": 10.259733,
+        "natural_gas": 23.908116,
+        "ulsd": 7.623637,
+        "rbob": 7.13544
+      },
+      "url": "https://www.prnewswire.com/news-releases/bloomberg-commodity-index-2027-target-weights-announced-302924229.html",
+      "basis": "estimated subindex weight",
+      "when": "Jan 11\u201315, 2027 \u00b7 estimated January roll",
+      "valid_through": "2027-12-31"
+    },
+    "AIGO": {
+      "weights": {
+        "brent": 38.417711,
+        "wti": 28.702554,
+        "gasoil": 13.483347,
+        "ulsd": 10.018988,
+        "rbob": 9.377399
+      },
+      "url": "https://www.prnewswire.com/news-releases/bloomberg-commodity-index-2027-target-weights-announced-302924229.html",
+      "basis": "estimated subindex weight",
+      "when": "Jan 11\u201315, 2027 \u00b7 estimated January roll",
+      "valid_through": "2027-12-31"
+    },
+    "DBC": {
+      "weights": {
+        "brent": 12.5,
+        "gasoil": 4.906,
+        "ulsd": 3.518,
+        "wti": 11.217,
+        "natural_gas": 4.748,
+        "rbob": 3.111
+      },
+      "url": "https://index.db.com/dbiq-web/rest/docsnoticesdata/file?id=3361&documentType=PUBLICATION",
+      "basis": "standing index target",
+      "when": "Last reset Nov 9, 2026. Next regular annual review in November 2027, subject to intra-year triggers.",
+      "valid_through": "2027-11-05"
+    },
+    "DBE": {
+      "weights": {
+        "brent": 31.25,
+        "gasoil": 12.265,
+        "ulsd": 8.795,
+        "wti": 28.0425,
+        "natural_gas": 11.87,
+        "rbob": 7.7775
+      },
+      "url": "https://index.db.com/dbiq-web/rest/docsnoticesdata/file?id=3361&documentType=PUBLICATION",
+      "basis": "estimated sector target",
+      "when": "Last reset Nov 9, 2026. Next regular annual review in November 2027, subject to intra-year triggers.",
+      "valid_through": "2027-11-05"
+    }
+  },
+  "funds": {
+    "BCI": {
+      "annual": "BCOM",
+      "note": "The January HO and gasoil books roll to March. Holding current commodity notional and NAV constant implies about 3.55% and 4.87% of fund NAV in the new contracts after the roll. The January allocation reset is a separate event."
+    },
+    "BCD": {
+      "annual": "BCOM",
+      "note": "May HO and May gasoil stay in place through the December window. Brent moves from May to July. The notional / NAV column is the comparable economic exposure for the fund."
+    },
+    "CMOD": {
+      "annual": "BCOM",
+      "note": "Bloomberg\u2019s October month-end constituent report supplies the full six-component energy breakdown. The fund uses swaps. The December contract paths describe its underlying index.",
+      "rows": [
+        [
+          "brent",
+          "Index component",
+          "2026-10-30",
+          12.95,
+          "Bloomberg month-end composition"
+        ],
+        [
+          "wti",
+          "Index component",
+          "2026-10-30",
+          9.94,
+          "Bloomberg month-end composition"
+        ],
+        [
+          "natural_gas",
+          "Index component",
+          "2026-10-30",
+          6.82,
+          "Bloomberg month-end composition"
+        ],
+        [
+          "gasoil",
+          "Index component",
+          "2026-10-30",
+          5.41,
+          "Bloomberg month-end composition"
+        ],
+        [
+          "ulsd",
+          "Index component",
+          "2026-10-30",
+          4.01,
+          "Bloomberg month-end composition"
+        ],
+        [
+          "rbob",
+          "Index component",
+          "2026-10-30",
+          3.18,
+          "Bloomberg month-end composition"
+        ]
+      ],
+      "sources": [
+        "https://assets.bbhub.io/professional/sites/27/BCOM-Month-End-Constituent-Weights.pdf"
+      ]
+    },
+    "CMDY": {
+      "annual": "BCOM",
+      "timing": "Dec 4 benchmark contract selection \u00b7 Dec 8\u201314 benchmark roll. The fund holds a December index future expiring Dec 16. Its actual replacement date is undisclosed.",
+      "sources": [
+        "https://data.bloomberglp.com/professional/sites/10/BCOM_Roll_Select_Supplement.pdf"
+      ]
+    },
+    "GSG": {
+      "annual": "GSCI",
+      "note": "The fund holds an index future. The table shows the annual reference weights for the underlying benchmark. The issuer\u2019s fund-level futures disclosure provides no daily percentage for individual energy contracts."
+    },
+    "USCI": {
+      "timing": "Dec 24 estimated selection \u00b7 Dec 28\u201331 rebalance",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1479247/000110465926124000/usci-20260930x10q.htm"
+      ],
+      "note": "The index selects 14 commodities. An existing position can be dropped, retained, or rolled to a different delivery month. Natural gas has no line in the dated energy book and is eligible for the next selection."
+    },
+    "SDCI": {
+      "timing": "Dec 24 estimated selection \u00b7 Dec 28\u201331 rebalance",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1479247/000110465926124000/usci-20260930x10q.htm"
+      ],
+      "note": "The index selects 14 commodities. An existing position can be dropped, retained, or rolled to a different delivery month. Natural gas has no line in the dated energy book and is eligible for the next selection."
+    },
+    "LYTR": {
+      "note": "Dec 1\u20134 is the monthly contract roll. The separate quarterly reset to 8.33% per commodity is estimated for the close of Jan 29, 2027."
+    },
+    "AIGE": {
+      "annual": "AIGE",
+      "rows": [
+        [
+          "brent",
+          "Index component",
+          "2026-11-27",
+          32.7,
+          "Issuer benchmark composition"
+        ],
+        [
+          "wti",
+          "Index component",
+          "2026-11-27",
+          23.81,
+          "Issuer benchmark composition"
+        ],
+        [
+          "gasoil",
+          "Index component",
+          "2026-11-27",
+          15.12,
+          "Issuer benchmark composition"
+        ],
+        [
+          "natural_gas",
+          "Index component",
+          "2026-11-27",
+          10.99,
+          "Issuer benchmark composition"
+        ],
+        [
+          "ulsd",
+          "Index component",
+          "2026-11-27",
+          10.03,
+          "Issuer benchmark composition"
+        ],
+        [
+          "rbob",
+          "Index component",
+          "2026-11-27",
+          7.34,
+          "Issuer benchmark composition"
+        ]
+      ],
+      "sources": [
+        "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-energy",
+        "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf"
+      ],
+      "note": "January estimates scale each 2027 BCOM target by the sum of the included commodity targets. Prices can move between multiplier determination and implementation. December changes delivery months."
+    },
+    "AIGO": {
+      "annual": "AIGO",
+      "rows": [
+        [
+          "brent",
+          "Index component",
+          "2026-11-27",
+          36.73,
+          "Issuer benchmark composition"
+        ],
+        [
+          "wti",
+          "Index component",
+          "2026-11-27",
+          26.76,
+          "Issuer benchmark composition"
+        ],
+        [
+          "gasoil",
+          "Index component",
+          "2026-11-27",
+          16.99,
+          "Issuer benchmark composition"
+        ],
+        [
+          "ulsd",
+          "Index component",
+          "2026-11-27",
+          11.26,
+          "Issuer benchmark composition"
+        ],
+        [
+          "rbob",
+          "Index component",
+          "2026-11-27",
+          8.25,
+          "Issuer benchmark composition"
+        ]
+      ],
+      "sources": [
+        "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-petroleum",
+        "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf"
+      ],
+      "note": "January estimates scale each 2027 BCOM target by the sum of the included commodity targets. Prices can move between multiplier determination and implementation. December changes delivery months."
+    },
+    "DBE": {
+      "rows": [
+        [
+          "brent",
+          "COG27",
+          "Listed Nov 29",
+          30.81,
+          "Third-party holding weight"
+        ],
+        [
+          "wti",
+          "CLG27",
+          "Listed Nov 29",
+          26.96,
+          "Third-party holding weight"
+        ],
+        [
+          "natural_gas",
+          "NGJ27",
+          "Listed Nov 29",
+          11.47,
+          "Third-party holding weight"
+        ],
+        [
+          "gasoil",
+          "QSM27",
+          "Listed Nov 29",
+          10.73,
+          "Third-party holding weight"
+        ],
+        [
+          "ulsd",
+          "HOM27",
+          "Listed Nov 29",
+          7.89,
+          "Third-party holding weight"
+        ],
+        [
+          "rbob",
+          "XBF27",
+          "Listed Nov 29",
+          7.17,
+          "Third-party holding weight"
+        ]
+      ],
+      "sources": [
+        "https://theetftracker.com/etf/DBE/holdings"
+      ],
+      "note": "The Nov 29 holding weights match the issuer\u2019s Nov 27 contract counts. The December roll review can retain existing contracts. Sector target estimates scale the six published energy weights to 100% of the DBIQ energy basket.",
+      "annual": "DBE"
+    },
+    "DBC": {
+      "rows": [
+        [
+          "brent",
+          "COG27",
+          "Listed Nov 29",
+          12.35,
+          "Third-party holding weight"
+        ],
+        [
+          "wti",
+          "CLG27",
+          "Listed Nov 29",
+          10.81,
+          "Third-party holding weight"
+        ],
+        [
+          "natural_gas",
+          "NGJ27",
+          "Listed Nov 29",
+          4.6,
+          "Third-party holding weight"
+        ],
+        [
+          "gasoil",
+          "QSM27",
+          "Listed Nov 29",
+          4.32,
+          "Third-party holding weight"
+        ],
+        [
+          "ulsd",
+          "HOM27",
+          "Listed Nov 29",
+          3.16,
+          "Third-party holding weight"
+        ],
+        [
+          "rbob",
+          "XBF27",
+          "Listed Nov 29",
+          2.87,
+          "Third-party holding weight"
+        ]
+      ],
+      "sources": [
+        "https://theetftracker.com/etf/DBC/holdings"
+      ],
+      "note": "The Nov 29 holding weights match the issuer\u2019s Nov 27 contract counts. The December roll review can retain existing contracts. The annual targets appear in Annexure 1 of the November DBIQ selection report.",
+      "annual": "DBC"
+    },
+    "DBO": {
+      "rows": [
+        [
+          "wti",
+          "CLG27",
+          "Listed Nov 29",
+          93.32,
+          "Third-party holding weight"
+        ]
+      ],
+      "sources": [
+        "https://theetftracker.com/etf/DBO/holdings"
+      ],
+      "note": "The secondary table shows 3,196 contracts on its Nov 29 listing, versus 3,131 from Invesco on Nov 27. The 100% WTI target applies to the commodity benchmark."
+    },
+    "HGER": {
+      "rows": [
+        [
+          "Swap",
+          "MQCP332E / QII",
+          "2026-11-27",
+          36.0,
+          "Issuer % of net assets"
+        ],
+        [
+          "Swap",
+          "GSEBS002 / GS Commodity Strategy",
+          "2026-11-27",
+          34.3,
+          "Issuer % of net assets"
+        ],
+        [
+          "Swap",
+          "QCIER",
+          "2026-11-27",
+          32.3,
+          "Issuer % of net assets"
+        ],
+        [
+          "brent",
+          "COH27",
+          "Viewed Nov 30",
+          17.4,
+          "Quantix benchmark daily weight"
+        ],
+        [
+          "ulsd",
+          "HOH27",
+          "Viewed Nov 30",
+          11.9,
+          "Quantix benchmark daily weight"
+        ],
+        [
+          "gasoil",
+          "QSH27",
+          "Viewed Nov 30",
+          10.7,
+          "Quantix benchmark daily weight"
+        ]
+      ],
+      "sources": [
+        "https://www.harborcapital.com/etf/hger/"
+      ],
+      "timing": "Dec 7\u201311 estimated Quantix benchmark window. Swap execution dates are undisclosed.",
+      "note": "The daily benchmark composition has no separate valuation date on the holdings page. The two sets of weights have different denominators."
+    },
+    "NBCM": {
+      "rows": [
+        [
+          "brent",
+          "COH27",
+          "Page Nov 30",
+          4.66,
+          "Third-party holding weight"
+        ],
+        [
+          "wti",
+          "CLH27",
+          "Page Nov 30",
+          2.97,
+          "Third-party holding weight"
+        ],
+        [
+          "gasoil",
+          "QSH27",
+          "Page Nov 30",
+          2.09,
+          "Third-party holding weight"
+        ],
+        [
+          "rbob",
+          "XBH27",
+          "Page Nov 30",
+          2.04,
+          "Third-party holding weight"
+        ],
+        [
+          "natural_gas",
+          "NGK27",
+          "Page Nov 30",
+          2.01,
+          "Third-party holding weight"
+        ],
+        [
+          "ulsd",
+          "HOH27",
+          "Page Nov 30",
+          1.53,
+          "Third-party holding weight"
+        ]
+      ],
+      "sources": [
+        "https://finabase.io/symbol/nbcm/holders"
+      ],
+      "note": "The source displays the Nov 30 page update. The portfolio valuation date and the manager\u2019s next target weights are unavailable."
+    },
+    "GCC": {
+      "rows": [
+        [
+          "Energy group",
+          "Issuer strategy group",
+          "2026-11-27",
+          31.56,
+          "Issuer strategy allocation"
+        ],
+        [
+          "natural_gas",
+          "Separate strategy group",
+          "2026-11-27",
+          0.92,
+          "Issuer strategy allocation"
+        ]
+      ],
+      "note": "The issuer reports energy and natural gas as separate strategy groups. Per-contract economic exposure and manager targets could not be verified."
+    },
+    "KMLM": {
+      "timing": "Dec 1 estimated monthly sizing review. Contract switches depend on index rules.",
+      "sources": [
+        "https://kraneshares.com/etf/kmlm/"
+      ],
+      "note": "Negative weights indicate short futures. New signal- and volatility-dependent weights are unavailable ahead of implementation."
+    },
+    "COM": {
+      "timing": "Following Nov 30 month-end, estimated early December sizing review. Long / flat signals can change daily.",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1424958/000119312518061251/d537086d497k.htm"
+      ]
+    },
+    "COMT": {
+      "note": "The third-business-day selection is estimated for Dec 3. The destination contracts and exact fund allocation depend on the dynamic-roll selection and implementation."
+    },
+    "PDBC": {
+      "note": "Disclosed futures are a partial look-through into the subsidiary. The NAV percentages use its reported exposure and implied parent fund assets. Other derivatives can add exposure. The manager has no committed public rebalance schedule. Its DBIQ comparator set 3.518% HO and 4.906% gasoil in November. PDBC can deviate from those weights.",
+      "sources": [
+        "https://index.db.com/dbiq-web/rest/docsnoticesdata/file?id=3361&documentType=PUBLICATION"
+      ]
+    },
+    "SCO": {
+      "note": "The fund targets \u22122\u00d7 the daily benchmark return. The 33.33% allocations refer to the three WTI benchmark tenors. The individual fund instrument weights can differ, including through swaps."
+    },
+    "UCO": {
+      "note": "The fund targets +2\u00d7 the daily benchmark return. The 33.33% allocations refer to the three WTI benchmark tenors. The individual fund instrument weights can differ, including through swaps."
+    },
+    "USL": {
+      "note": "The near January 2027 leg drops out. January 2028 enters a benchmark with twelve equally weighted delivery months."
+    },
+    "UNL": {
+      "note": "The near January 2027 leg drops out. January 2028 enters a benchmark with twelve equally weighted delivery months."
+    }
+  }
+}
