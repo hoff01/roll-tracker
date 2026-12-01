@@ -433,7 +433,13 @@
     "https://whittakertec.com/futures/soybeans/": "March soybeans, Nov 27 curve",
     "https://whittakertec.com/futures/soybean-meal/": "March soybean meal, Nov 27 curve",
     "https://whittakertec.com/futures/soybean-oil/": "March soybean oil, Nov 27 curve",
-    "https://whittakertec.com/futures/natural-gas/": "March gas, Nov 27 curve"
+    "https://whittakertec.com/futures/natural-gas/": "March gas, Nov 27 curve",
+    "https://www.cmegroup.com/daily_bulletin/current/Section61_Energy_Futures_Products.pdf": "CME Bulletin 229, Nov 27 final, Section 61",
+    "https://www.ice.com/cot-report-links": "ICE futures-only COT, Nov 24 (Gasoil Futures row)",
+    "https://www.tradingview.com/symbols/ICEEUR-ULSH2027/": "March gasoil OI observed Nov 30",
+    "https://ycharts.com/companies/PDBC/total_assets_under_management": "PDBC dated fund assets",
+    "https://www.ubs.com/global/en/investment-bank/cmci.html": "UBS CMCI index family",
+    "https://www.fundslibrary.co.uk/FundsLibrary.dataretrieval/Documents.aspx/?id=340edaa9-3c35-44ad-ae42-1845f63258d7&r=1&type=packet_fund_class_doc_factsheet_private&user=MwVGaUyeJhc5EhuJlHMFwWIVo8HUfMh2BxJfyC4ZovSTLF%2Fts01jmgNQD8Oj7aYP": "UBS CMCI October factsheet"
   },
   "standing": [
     {
@@ -938,6 +944,20 @@
         "cim": 0.02754751,
         "provider": "First Trust FTGC"
       }
-    ]
+    ],
+    "open_interest": {
+      "ulsd": {
+        "march": 30663,
+        "all": 245752,
+        "march_date": "Nov 27",
+        "all_date": "Nov 27"
+      },
+      "gasoil": {
+        "march": 70978,
+        "all": 698056,
+        "march_date": "Nov 30 snapshot",
+        "all_date": "Nov 24"
+      }
+    }
   }
 }

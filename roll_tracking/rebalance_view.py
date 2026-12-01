@@ -55,6 +55,30 @@ def _january_curve_check(data: dict) -> str:
              *(f"{v/march[p]:,.0f}" for v, p in zip(values, products)), f"${sum(values)/1e9:,.2f}bn")
             for index, values in sales.items()]
     table = _table(("Benchmark", "HO reduction", "ICE gasoil reduction", "March HO equivalent lots", "March gasoil equivalent lots", "Net sale"), rows, "")
+    oi_section = ""
+    if audit.get("open_interest"):
+        oi_rows = []
+        for p, sale in zip(products, sales["Combined"]):
+            oi = audit["open_interest"][p]
+            equivalent = sale / march[p]
+            oi_rows.append((MARKETS[p], f"{equivalent:,.0f}", f"{oi['march']:,} ({oi['march_date']})",
+                            f"{equivalent / oi['march']:.1%}", f"{oi['all']:,} ({oi['all_date']})",
+                            f"{equivalent / oi['all']:.1%}", f"{equivalent / 5:,.0f}"))
+        oi_section = ("<h3>January sale as a share of late-November open interest</h3>" +
+                      _table(("Market", "March-equivalent lots", "March OI", "% of March OI", "All futures OI",
+                              "% of all OI", "Lots/day at 20%"), oi_rows, "") +
+                      "<p>March open interest will change as December rolls bring positions forward. These percentages scale the "
+                      "five-day net reduction. Open interest measures outstanding positions, while volume measures trading. "
+                      "GSCI also rolls February into March, so its outright reduction can appear as fewer March purchases. "
+                      "The percentage of dealer trades that will actually print in the January window is unknown.</p>"
+                      "<p><b>January 8–14.</b> Both benchmark hedge windows normally cover five sessions. BCOM holds its "
+                      "annual multipliers fixed as commodity percentages drift. GSCI resets its production weights in January "
+                      "and reviews eligibility quarterly. Fund flows and manager or dealer hedges can change positions throughout the year.</p>"
+                      "<p><b>Other mandates.</b> UBS CMCI Composite SF UCITS ETF reported $2.61bn on October 30 and target weights of "
+                      "3.1% HO and 3.8% gasoil. It rolls daily and rebalances over the last three CMCI business days each month. "
+                      "Invesco PDBC ($7.0bn) and First Trust FTGC ($3.1bn) are active. FTGC held 980 March HO and "
+                      "899 March gasoil lots on November 27. These holdings do not establish a scheduled January sale. "
+                      "USCI and SDCI select a new basket monthly. Their December scenarios appear below.</p>")
     inputs = _table(("Commodity", "January lead contract", "USD price", "2026 multiplier", "Mark source"),
                     [(r["name"], r["month"], f"{r['price']:.6f}", f"{r['cim']:.8f}", r["provider"]) for r in curve], "")
     return (f'<h3>January rebalance · contract-month check</h3><p class="estimate"><strong>'
@@ -63,7 +87,7 @@ def _january_curve_check(data: dict) -> str:
             'March HO is $3.5658/gal and March gasoil $1,058/tonne. GSCI retains the constant-price production-weight estimate. '
             'Both lot columns express dollar exposure at March prices. Linked assets are estimated at $112bn for BCOM and $47bn for GSCI. '
             'Asset flows, prices at the January fix, the index variants actually tracked and dealer netting can change realized trades.</p>'
-            + table + '<details><summary>January lead contracts and source marks</summary>' + inputs +
+            + table + oi_section + '<details><summary>January lead contracts and source marks</summary>' + inputs +
             '<p>BCI and FTGC marks align with November 27. The GSCI estimate uses 24 prices, including proxy tenors, to isolate the production-weight change. '
             'As a separate check, using S&amp;P’s annual reference-price mix implies about $164m of HO and $28m of gasoil selling for GSCI. '
             'The named-fund tables below retain their original disclosed-book basis and overlap these benchmark estimates.</p></details>')
