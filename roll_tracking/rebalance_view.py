@@ -33,6 +33,83 @@ def _trade_row(fund: dict) -> tuple:
     return fund["ticker"], _money(ho), _money(gasoil), _money(ho + gasoil), fund["window"], fund["basis"]
 
 
+def _coverage_audit(data: dict) -> str:
+    audit = data.get("scope_audit")
+    if not audit:
+        return ""
+    added = audit["additional"]
+    funds = data["jan"] + added
+    products = ("ulsd", "gasoil")
+    lots = data["lot_value"]
+    ho, go = (sum(_sale(f, p) for f in funds) for p in products)
+    weights = {r["commodity"]: r["price"] * r["multiplier"] for r in audit["constituents"]}
+    basket = sum(weights.values())
+    current = [100 * weights[name] / basket for name in ("ULS Diesel", "Low Sulphur Gas Oil")]
+    bci = next(f for f in data["jan"] if f["ticker"] == "BCI")
+    targets = [bci["weights"][p][1] for p in products]
+    march = audit["march_lot_values"]
+    gaps = [(weight - target) / 100 for weight, target in zip(current, targets)]
+    market_rows = []
+    for base in (50e9, 75e9, 100e9, audit["historical_assets_usd"]):
+        sales = [base * gap for gap in gaps]
+        market_rows.append((f"${base / 1e9:g}bn", *(f"{sale / lots[p]:,.0f}" for p, sale in zip(products, sales)),
+                            f"${sum(sales) / 1e9:.2f}bn"))
+    fund_lot_rows = []
+    for f in sorted(funds, key=lambda fund: sum(_sale(fund, p) for p in products), reverse=True):
+        sales = [_sale(f, p) for p in products]
+        fund_lot_rows.append((f["ticker"], *(f"{v / lots[p]:,.0f}" for p, v in zip(products, sales)),
+                              _money(sum(sales)), f.get("window", "Jan 11–15")))
+    fund_lot_table = _table(("Fund", "HO equivalent lots sold", "Gasoil equivalent lots sold", "Combined sell", "January window"),
+                            fund_lot_rows, "")
+    rows = []
+    for f in added:
+        sale = [_sale(f, p) for p in products]
+        rows.append(((f["ticker"], f["url"]), f["base_date"], _money(f["exposure_usd"], direction=False),
+                     f["basis"], *(f"{a:.2f}% → {b:.2f}%" for a, b in (f["weights"][p] for p in products)),
+                     *(f"{v / lots[p]:,.0f}" for p, v in zip(products, sale)), _money(sum(sale))))
+    additions = _table(("Additional fund", "Base date", "Exposure base", "Weight source", "HO current → target",
+                        "Gasoil current → target", "HO lots sold", "Gasoil lots sold", "Reduction"), rows, "")
+    evidence = "".join(f"<p><b>{escape(f['ticker'])}.</b> {escape(f['detail'])}</p>" for f in added)
+    inputs = _table(("Commodity", "Contract", "Quoted USD price", "2026 multiplier"),
+                    [(r["commodity"], r["contract"], f"{r['price']:.6f}", f"{r['multiplier']:.8f}")
+                     for r in audit["constituents"]], "")
+    scenarios = _table(("Assets following standard BCOM", "HO equivalent lots sold", "Gasoil equivalent lots sold",
+                        "Combined reduction"), market_rows, "")
+    roll = [100e9 * w / 100 / lots[p] for p, w in zip(products, current)]
+    incremental = sum(_sale(f, p) for f in added for p in products)
+    etn = audit["etn_linked_usd"] * sum(gaps)
+    return f"""<h3>January exposure reduction · coverage check</h3>
+<p class="estimate"><strong>{_money(ho + go, direction=False)} across {len(funds)} named funds</strong> ·
+{ho / lots['ulsd']:,.0f} HO and {go / lots['gasoil']:,.0f} ICE gasoil equivalent lots.</p>
+<p>The seven additions contribute {_money(incremental, direction=False)}. Fund disclosures establish positions or asset size.
+The reductions are estimates at constant exposure and prices. Only the relevant benchmark and contract month determine which weights to apply.</p>
+<h3>How large could the broader BCOM trade be?</h3>
+<p>From the 25 constituents in BCI’s Nov 30 report, the standard index has {current[0]:.2f}% in HO and {current[1]:.2f}% in gasoil.
+The published 2027 targets are {targets[0]:.2f}% and {targets[1]:.2f}%. That implies cutting {100*gaps[0]/(current[0]/100):.1f}% of the HO position
+and {100*gaps[1]/(current[1]/100):.1f}% of gasoil. Every $10bn following those weights implies {10e9*gaps[0]/lots['ulsd']:,.0f} HO and
+{10e9*gaps[1]/lots['gasoil']:,.0f} gasoil equivalent lots of selling.</p>{scenarios}
+<p>Bloomberg reported $108.8bn in October 2025. Its undated product page cites $120bn+ across the flagship and its family.
+The amount tracking the standard basket one-for-one in January is unknown. Each scenario includes any qualifying named funds.
+OTC swaps, structured notes, and institutional mandates can add exposure, while dealers can offset hedges across clients. Active funds and forward-tenor indices can differ.</p>
+<p><b>December 8–14, 2026.</b> Under the $100bn standard-index scenario, rolling the January 2027 holdings implies selling
+{roll[0]:,.0f} HO and {roll[1]:,.0f} gasoil lots and buying March exposure. <b>January 11–15, 2027.</b> The annual reset changes outright exposure,
+principally in March for standard BCOM. January 7 prices determine the new multipliers. This snapshot uses the fund’s marks, which can lag the report date.
+The January HO mark matches the Nov 27 close. The same dollar cut in the $100bn scenario translates to
+{100e9*gaps[0]/march['ulsd']:,.0f} March HO lots and {100e9*gaps[1]/march['gasoil']:,.0f} March gasoil lots using FTGC’s November 27 book
+(${march['ulsd']:,.0f} and ${march['gasoil']:,.0f} per contract). This changes only the units. Repricing the full basket after the December roll can change the dollar cut as well.</p>
+<details><summary>All {len(funds)} funds ranked by estimated January selling</summary>{fund_lot_table}
+<p>Figures use January contract-equivalent units for comparability across mandates. Each lot column is rounded independently.</p></details>
+<h3>Seven additions to the January estimate</h3><p>Estimated implementation January 11–15 for all seven. Current weights on synthetic funds represent economic exposure through the index.</p>{additions}
+<details><summary>Additional fund evidence, index marks and exclusions</summary>{evidence}
+<p>DJP had an estimated $908.8m of linked notes on November 30, equivalent to a further {_money(etn, direction=False)} of investor-side allocation change
+under standard BCOM. Its issuer’s net hedge is unknown, so the fund subtotal excludes it. The market scenarios cover standard BCOM only.
+PIMCO’s CommodityRealReturn disclosures include several index swap variants with different maturities. Its total NAV cannot establish the January hedge. GSCI uses separate contract production weights. In the GSG model, each $10bn tracking standard GSCI implies about 250 HO and 47 gasoil equivalent lots at the same marks.</p>
+<p>Reconstruct each weight by dividing price times Bloomberg’s 2026 multiplier by the sum for all 25 commodities. Compare with exposure as a percentage of the whole futures book.
+For futures, contract notional divided by fund NAV measures exposure against shareholder capital. Variation margin, collateral and derivative fair value measure different things.
+Use whole-index notional for a swap when available, or fund NAV as a proxy for a fully invested tracker.</p>{inputs}</details>
+<h3>Original eight-fund subtotal</h3>"""
+
+
 def rebalance_section(root: Path, as_of: str) -> str:
     path = root / "config" / "rebalance_estimates" / f"{as_of}.json"
     if not path.is_file():
@@ -69,6 +146,7 @@ def rebalance_section(root: Path, as_of: str) -> str:
     kept = sum(_sale(f, p) for f in summerhaven for p in ("ulsd", "gasoil"))
     dropped = sum(_sale(f, p, dropped=True) for f in summerhaven for p in ("ulsd", "gasoil"))
     return f"""<section id="selling"><h2>How much distillate could funds sell?</h2>
+{_coverage_audit(data)}
 <p class="estimate"><strong>About ${round((ho + gasoil) / 1e7) * 10:,}m</strong> of implied exposure reduction across eight funds during the Jan 8–15 resets.</p>
 <p><b>HO</b> {_money(ho, direction=False)} · {ho / data['lot_value']['ulsd']:,.0f} equivalent lots &nbsp; | &nbsp;
 <b>ICE gasoil</b> {_money(gasoil, direction=False)} · {gasoil / data['lot_value']['gasoil']:,.0f} equivalent lots.</p>

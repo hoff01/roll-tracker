@@ -416,7 +416,18 @@
     "https://data.bloomberglp.com/professional/sites/10/Bloomberg-Energy-and-Metals-EW-Index-Methodology-Document.pdf": "LYTR quarterly rule",
     "https://theetftracker.com/etf/DBE/holdings": "DBE portfolio weights",
     "https://theetftracker.com/etf/DBC/holdings": "DBC portfolio weights",
-    "https://index.db.com/dbiq-web/rest/docsnoticesdata/file?id=3361&documentType=PUBLICATION": "DBIQ November selection weights"
+    "https://index.db.com/dbiq-web/rest/docsnoticesdata/file?id=3361&documentType=PUBLICATION": "DBIQ November selection weights",
+    "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf": "Bloomberg methodology and 2026 multipliers, table 8",
+    "https://www.prnewswire.com/news-releases/bloomberg-commodity-index-2026-target-weights-announced-302600263.html": "Bloomberg October 2025 AUM estimate",
+    "https://etfexplorer.com/etf/DJP?lang=en": "DJP November 30 note size, secondary estimate",
+    "https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/10/20261030.pdf": "ECB October 30 FX",
+    "https://www.ice.com/products/34361119/Low-Sulphur-Gasoil-Futures/specs": "ICE gasoil contract size",
+    "https://www.cmegroup.com/markets/energy/refined-products/heating-oil.contractSpecs.html": "CME ULSD contract size",
+    "https://institutional.fidelity.com/app/proxy/content?literatureURL=%2FB-CSCR-S.PDF": "Fidelity index objective",
+    "https://professional.bloomberg.com/products/indices/commodities/": "Bloomberg flagship and family scale",
+    "https://www.ftportfolios.com/Retail/Etf/EtfHoldings.aspx?Ticker=FTGC&asof=11/27/2026": "FTGC November 27 March contract values",
+    "https://www.sec.gov/Archives/edgar/data/810893/000141036826090101/NPORT_PC2X_78161944_0626.htm": "PIMCO example of multi-index swaps",
+    "https://www.sec.gov/Archives/edgar/data/1719812/000199937126019194/bcom-485bpos_082826.htm": "Rareview fund mandate"
   },
   "standing": [
     {
@@ -453,5 +464,293 @@
       },
       "detail": "Uses reported holdings relative to the approximately $1.72bn portfolio and assumes fully invested commodity exposure. The secondary holdings listing omits some issuer futures. Values use the Nov 29 listing. The annual commodity reset took place on Nov 9."
     }
-  ]
+  ],
+  "scope_audit": {
+    "additional": [
+      {
+        "ticker": "iShares ICOM",
+        "base_date": "Nov 27",
+        "exposure_usd": 2286721595,
+        "weights": {
+          "gasoil": [
+            4.833113909825961,
+            3.013251
+          ],
+          "ulsd": [
+            3.530582098398127,
+            2.239038
+          ]
+        },
+        "basis": "Standard BCOM",
+        "detail": "Issuer reports $2.287bn of net assets and index exposure via swaps.",
+        "url": "https://www.ishares.com/uk/individual/en/products/287254/ishares-diversified-commodity-swap-ucits-etf-icom"
+      },
+      {
+        "ticker": "L&G Longer Dated All Commodities",
+        "base_date": "Nov 27",
+        "exposure_usd": 844864251.15,
+        "weights": {
+          "gasoil": [
+            4.49269991,
+            3.013251
+          ],
+          "ulsd": [
+            3.39718184,
+            2.239038
+          ]
+        },
+        "basis": "3-month forward",
+        "detail": "Uses BCD as a same-benchmark proxy for the forward curve.",
+        "url": "https://www.ticker.app/news/rns/2026-11-30/Net-Asset-Value(s)/2210F"
+      },
+      {
+        "ticker": "Fidelity Series Commodity Strategy (FCSSX)",
+        "base_date": "Oct 30",
+        "exposure_usd": 594312131.1515538,
+        "weights": {
+          "gasoil": [
+            4.49269991,
+            3.013251
+          ],
+          "ulsd": [
+            3.39718184,
+            2.239038
+          ]
+        },
+        "basis": "3-month forward",
+        "detail": "October report discloses HO and gasoil futures plus three-month-forward BCOM swaps. Net assets inferred from the $485.595m cash-fund position at 81.707% of NAV. Uses BCD weights and assumes fully invested exposure.",
+        "url": "https://institutional.fidelity.com/app/proxy/content?literatureURL=%2FCMSER-HRMNTH.PDF"
+      },
+      {
+        "ticker": "L&G All Commodities",
+        "base_date": "Nov 27",
+        "exposure_usd": 477316745.3,
+        "weights": {
+          "gasoil": [
+            4.833113909825961,
+            3.013251
+          ],
+          "ulsd": [
+            3.530582098398127,
+            2.239038
+          ]
+        },
+        "basis": "Standard BCOM",
+        "detail": "USD fund assets from the issuer\u2019s exchange notice.",
+        "url": "https://www.ticker.app/news/rns/2026-11-30/Net-Asset-Value(s)/2210F"
+      },
+      {
+        "ticker": "UBS BBG Commodity Index SF",
+        "base_date": "Oct 30",
+        "exposure_usd": 318160187.0785295,
+        "weights": {
+          "gasoil": [
+            4.833113909825961,
+            3.013251
+          ],
+          "ulsd": [
+            3.530582098398127,
+            2.239038
+          ]
+        },
+        "basis": "Standard BCOM",
+        "detail": "All share classes counted once. CHF261.83m converted using ECB reference rates of 1.1172 USD and 0.9194 CHF per euro.",
+        "url": "https://swisslife-ch.tools.factsheetslive.com/fonds/en/product/IE00B598DX38/documents/factsheet/"
+      },
+      {
+        "ticker": "GraniteShares COMB",
+        "base_date": "Nov 27",
+        "exposure_usd": 122247303.72,
+        "weights": {
+          "ulsd": [
+            3.5354850933149073,
+            2.239038
+          ],
+          "gasoil": [
+            4.82538249965093,
+            3.013251
+          ]
+        },
+        "basis": "Observed futures",
+        "detail": "Issuer\u2019s 25 futures positions include 28 January HO and 53 January gasoil contracts. Weights use total futures notional.",
+        "url": "https://graniteshares.com/media/y25gzhwo/comb_holdings_file_20261127.xls"
+      },
+      {
+        "ticker": "Rareview BCOM",
+        "base_date": "Nov 9",
+        "exposure_usd": 7067000,
+        "weights": {
+          "gasoil": [
+            4.833113909825961,
+            3.013251
+          ],
+          "ulsd": [
+            3.530582098398127,
+            2.239038
+          ]
+        },
+        "basis": "Standard BCOM",
+        "detail": "Older secondary AUM observation. Uses the standard index as a holdings proxy.",
+        "url": "https://ycharts.com/companies/BCOM/total_assets_under_management"
+      }
+    ],
+    "constituents": [
+      {
+        "commodity": "Brent Crude Oil",
+        "contract": "BRENT CRUDE FUTR  MAR27 IFEU 20270129",
+        "price": 88.05,
+        "multiplier": 8.30498409
+      },
+      {
+        "commodity": "Gold",
+        "contract": "GOLD 100 OZ FUTR  FEB27 XCEC 20270224",
+        "price": 3668.5,
+        "multiplier": 0.19882435
+      },
+      {
+        "commodity": "WTI Crude Oil",
+        "contract": "WTI CRUDE FUTURE  JAN27 XNYM 20261221",
+        "price": 83.08,
+        "multiplier": 7.07509239
+      },
+      {
+        "commodity": "Natural Gas",
+        "contract": "NATURAL GAS FUTR  JAN27 XNYM 20261229",
+        "price": 3.491,
+        "multiplier": 147.1816694
+      },
+      {
+        "commodity": "Soybeans",
+        "contract": "SOYBEAN FUTURE    JAN27 XCBT 20270114",
+        "price": 12.6625,
+        "multiplier": 29.89564629
+      },
+      {
+        "commodity": "Copper",
+        "contract": "COPPER FUTURE     MAR27 XCEC 20270329",
+        "price": 5.6005,
+        "multiplier": 64.66118756
+      },
+      {
+        "commodity": "Corn",
+        "contract": "CORN FUTURE       MAR27 XCBT 20270312",
+        "price": 4.63,
+        "multiplier": 73.70641894
+      },
+      {
+        "commodity": "Low Sulphur Gas Oil",
+        "contract": "LOW SU GASOIL G   JAN27 IFEU 20270112",
+        "price": 1113.0,
+        "multiplier": 0.2879172
+      },
+      {
+        "commodity": "ULS Diesel",
+        "contract": "NY HARB ULSD FUT  JAN27 XNYM 20261231",
+        "price": 3.6752,
+        "multiplier": 63.694375
+      },
+      {
+        "commodity": "Live Cattle",
+        "contract": "LIVE CATTLE FUTR  FEB27 XCME 20270226",
+        "price": 2.28125,
+        "multiplier": 97.98527471
+      },
+      {
+        "commodity": "Sugar",
+        "contract": "SUGAR  11 (WORLD) MAR27 IFUS 20270226",
+        "price": 0.18769999999999998,
+        "multiplier": 1173.561062
+      },
+      {
+        "commodity": "Aluminum",
+        "contract": "LME PRI ALUM FUTR JAN27 XLME 20270118",
+        "price": 2813.3,
+        "multiplier": 0.07669236
+      },
+      {
+        "commodity": "Soybean Meal",
+        "contract": "SOYBEAN MEAL FUTR JAN27 XCBT 20270114",
+        "price": 362.3,
+        "multiplier": 0.57213578
+      },
+      {
+        "commodity": "Soybean Oil",
+        "contract": "SOYBEAN OIL FUTR  JAN27 XCBT 20270114",
+        "price": 0.5929,
+        "multiplier": 341.1077541
+      },
+      {
+        "commodity": "Wheat (Chicago)",
+        "contract": "WHEAT FUTURE(CBT) MAR27 XCBT 20270312",
+        "price": 5.91,
+        "multiplier": 31.29661293
+      },
+      {
+        "commodity": "Unleaded Gas",
+        "contract": "GASOLINE RBOB FUT JAN27 XNYM 20261231",
+        "price": 2.443,
+        "multiplier": 74.65793121
+      },
+      {
+        "commodity": "Zinc",
+        "contract": "LME ZINC FUTURE   JAN27 XLME 20270118",
+        "price": 3570.57,
+        "multiplier": 0.04237981
+      },
+      {
+        "commodity": "Silver",
+        "contract": "SILVER FUTURE     MAR27 XCEC 20270329",
+        "price": 43.702,
+        "multiplier": 3.02655995
+      },
+      {
+        "commodity": "Wheat (KC HRW)",
+        "contract": "KC HRW WHEAT FUT  MAR27 XCBT 20270312",
+        "price": 6.36,
+        "multiplier": 20.07302364
+      },
+      {
+        "commodity": "Coffee",
+        "contract": "COFFEE 'C' FUTURE MAR27 IFUS 20270318",
+        "price": 2.7555,
+        "multiplier": 46.23869813
+      },
+      {
+        "commodity": "Cotton",
+        "contract": "COTTON NO.2 FUTR  MAR27 IFUS 20270308",
+        "price": 0.8424,
+        "multiplier": 146.4977776
+      },
+      {
+        "commodity": "Nickel",
+        "contract": "LME NICKEL FUTURE JAN27 XLME 20270118",
+        "price": 15778.89,
+        "multiplier": 0.00743382
+      },
+      {
+        "commodity": "Cocoa",
+        "contract": "COCOA FUTURE      MAR27 IFUS 20270315",
+        "price": 5499.0,
+        "multiplier": 0.01725702
+      },
+      {
+        "commodity": "Lean Hogs",
+        "contract": "LEAN HOGS FUTURE  FEB27 XCME 20270212",
+        "price": 0.56,
+        "multiplier": 124.9333111
+      },
+      {
+        "commodity": "Lead",
+        "contract": "LME LEAD FUTURE   JAN27 XLME 20270118",
+        "price": 1848.61,
+        "multiplier": 0.02754751
+      }
+    ],
+    "historical_assets_usd": 108800000000,
+    "etn_linked_usd": 908800000,
+    "march_lot_values": {
+      "gasoil": 105800.0,
+      "ulsd": 149763.6
+    }
+  }
 }
