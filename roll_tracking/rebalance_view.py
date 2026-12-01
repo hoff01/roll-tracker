@@ -77,15 +77,15 @@ def _coverage_audit(data: dict) -> str:
                         "Combined reduction"), market_rows, "")
     roll = [100e9 * w / 100 / lots[p] for p, w in zip(products, current)]
     comparison = ""
-    if "combined_assets_usd" in audit:
-        capital = audit["combined_assets_usd"]
-        bloomberg = audit["assumed_bcom_usd"]
+    if "linked_assets_usd" in audit:
+        assets = audit["linked_assets_usd"]
+        capital = assets["bcom"] + assets["gsci"]
         gsci = next(f for f in data["jan"] if f["ticker"] == "GSG")
         gsci_gaps = [(gsci["weights"][p][0] - gsci["weights"][p][1]) / 100 for p in products]
         rows = []
         totals = [0.0, 0.0]
-        for label, base, changes in (("Bloomberg BCOM", bloomberg, gaps),
-                                     ("S&P GSCI", capital - bloomberg, gsci_gaps)):
+        for label, base, changes in (("Bloomberg BCOM", assets["bcom"], gaps),
+                                     ("S&P GSCI", assets["gsci"], gsci_gaps)):
             amounts = [base * change for change in changes]
             totals = [old + new for old, new in zip(totals, amounts)]
             rows.append((label, f"${base/1e9:g}bn", *(f"{v/lots[p]:,.0f}" for p,v in zip(products, amounts)),
@@ -93,10 +93,10 @@ def _coverage_audit(data: dict) -> str:
         rows.append(("Combined", f"${capital/1e9:g}bn", *(f"{v/lots[p]:,.0f}" for p,v in zip(products, totals)),
                      f"${sum(totals)/1e9:.2f}bn"))
         comparison = ("<h3>January 2027 · Bloomberg and S&amp;P GSCI combined</h3>"
-                      "<p>Société Générale estimated $160bn tracking the pair in November. The split below is assumed. "
+                      "<p>Société Générale estimated $112bn tracking BCOM and $47bn tracking GSCI in November. "
                       "Amounts represent net exposure reductions if all those assets follow the standard rules at these marks. "
                       "The 15 named funds overlap this scenario.</p>" +
-                      _table(("Benchmark", "Assumed assets", "HO equivalent lots sold", "ICE gasoil equivalent lots sold", "Net sale"), rows, "") +
+                      _table(("Benchmark", "Estimated linked assets", "HO equivalent lots sold", "ICE gasoil equivalent lots sold", "Net sale"), rows, "") +
                       "<p>HO moves from an estimated 5.03% to 4.65% under GSCI and gasoil from 7.26% to 7.20%. "
                       "These figures reprice both annual sets of production weights at the same futures marks. S&amp;P’s published "
                       "4.07% and 6.10% are reference weights based on historical average prices.</p>")

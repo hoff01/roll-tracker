@@ -754,7 +754,9 @@
       "gasoil": 105800.0,
       "ulsd": 149763.6
     },
-    "combined_assets_usd": 160000000000,
-    "assumed_bcom_usd": 100000000000
+    "linked_assets_usd": {
+      "bcom": 112000000000,
+      "gsci": 47000000000
+    }
   }
 }
