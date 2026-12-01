@@ -11,6 +11,7 @@ from .lots import nearest_lot
 from .models import DIRECT_HOLDING_STATUSES
 from .pipeline import _write_json, build
 from .public_sources import refresh_public_documents
+from .rebalance_view import rebalance_section
 from .reporting import ROLL_FOCUS_LABELS, RollIntelligenceReport, build_roll_intelligence
 
 PRODUCTS = ("ulsd", "gasoil", "wti", "brent", "rbob", "natural_gas")
@@ -24,7 +25,7 @@ DISTILLATE_INDEXES = {
 }
 
 
-def render_positions(report: RollIntelligenceReport, *, fund_section: str = "") -> str:
+def render_positions(report: RollIntelligenceReport, *, fund_section: str = "", selling_section: str = "") -> str:
     funds = {fund.ticker: fund for fund in report.funds}
     ranks = {fund.ticker: fund.rank for fund in report.top_crude_funds}
     sections = []
@@ -124,18 +125,20 @@ def render_positions(report: RollIntelligenceReport, *, fund_section: str = "") 
 h1{{font-size:clamp(2rem,4vw,3.2rem);line-height:1.08;margin:8px 0}}h2{{font-size:1.8rem;color:#153d50;margin:0}}
 h3,summary{{font-size:1rem;margin:18px 0 6px}}summary{{cursor:pointer;color:#075968;font-weight:650}}
 .date{{color:#44636b;font-weight:650}}a{{color:#086070;text-underline-offset:3px}}nav{{display:flex;flex-wrap:wrap;gap:6px 20px;margin:18px 0}}p{{max-width:96ch}}
-article{{border-bottom:1px solid #b4cacc;padding:10px 0 15px}}article h3{{font-size:1.24rem;color:#153d50}}.sources{{font-size:.85rem}}section{{border-top:2px solid #246776;margin:28px 0;padding-top:16px}}.scroll{{overflow-x:auto}}table{{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}}
+.estimate{{font-size:1.15rem;margin-bottom:7px}}.estimate strong{{font-size:1.5rem;color:#124d54}}article{{border-bottom:1px solid #b4cacc;padding:10px 0 15px}}article h3{{font-size:1.24rem;color:#153d50}}.sources{{font-size:.85rem}}section{{border-top:2px solid #246776;margin:28px 0;padding-top:16px}}.scroll{{overflow-x:auto}}table{{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}}
 th,td{{text-align:left;padding:7px 8px;vertical-align:top;border-bottom:1px solid #dce6e9}}th{{background:#eaf2f3;color:#193b46}}tr:nth-child(even) td{{background:#f8fafb}}
 @media print{{body{{padding:0}}nav{{display:none}}tr{{break-inside:avoid}}.scroll{{overflow:visible}}}}
 </style><body><header><div class="date">As of {report.as_of}</div><h1>Energy fund positioning</h1>
+{'<details><summary>Roll calendar coverage and definitions</summary>' if selling_section else ''}
 <p>Signed lots show the latest disclosed direct futures book for each fund. Scheduled flow uses the outgoing book
 and the published roll rule or provider dates. Positive positions sell the outgoing contract. Negative positions buy it back.
 Actual execution and swap dealers’ hedge quantities are undisclosed.</p>
 <p>Estimated lots cover {report.thirty_day_projection_dates[0]} through {report.thirty_day_projection_dates[-1]} on the tracker’s trading calendar.
 The calendar also shows windows through {report.horizon_end}. The tables include all covered funds.
 AUM rank identifies members of the tracker’s top {report.top_crude_fund_target} crude-exposed funds using the dated USD assets shown below.</p>
-<nav>{'<a href="#by-fund">Fund allocations and dates</a>' if fund_section else ''} {nav} <a href="#coverage">Fund coverage</a></nav></header>
-{fund_section}<section><h2>Distillate positions by delivery</h2>
+{'</details>' if selling_section else ''}
+<nav>{'<a href="#selling">Implied selling</a>' if selling_section else ''} {'<a href="#by-fund">Fund allocations and dates</a>' if fund_section else ''} {nav} <a href="#coverage">Fund coverage</a></nav></header>
+{selling_section}{fund_section}<section><h2>Distillate positions by delivery</h2>
 <p>Gross futures lots across the disclosed books below. A dash marks a delivery month with no reported position in that market.
 Holdings can stay in the same contract through a scheduled index window.</p>{curve}</section>
 <section><h2>Distillate index calendar</h2><p>Contract paths apply to each benchmark.
@@ -157,5 +160,6 @@ def refresh_positions(root: Path, *, as_of: date, run_dir: Path) -> Path:
     report = build_roll_intelligence(data, as_of=as_of)
     _write_json(data / "roll_intelligence_report.json", report.as_dict())
     path = run_dir / f"Fund_Roll_Tracker_{as_of.isoformat()}.html"
-    path.write_text(render_positions(report, fund_section=allocation_section(data, root)), encoding="utf-8")
+    path.write_text(render_positions(report, fund_section=allocation_section(data, root),
+                                     selling_section=rebalance_section(root, as_of.isoformat())), encoding="utf-8")
     return path
