@@ -140,6 +140,21 @@ The current front/deferred pair still drives the freshness and contract-selectio
 
 ## Command-line use
 
+On Windows, choose option 6 in `Complete_Roll_Pull.bat` for live public fund positioning.
+The equivalent command with an explicit output directory is:
+
+```powershell
+python -m roll_tracking.cli positions --output-dir output/fund_positions
+```
+
+This writes a timestamped standalone HTML report and the underlying CSV and JSON files.
+It works without Bloomberg or Outlook. The first table shows gross HO and gasoil lots by
+delivery. Each of the six markets has signed fund holdings, sized roll paths with daily
+allocations, and index and provider calendars. Every disclosed book is eligible for
+display, and a separate rank identifies the existing top-15 crude-fund universe.
+To set the report date explicitly, pass `--as-of YYYY-MM-DD`. Public endpoints usually
+serve their latest disclosure, so historical coverage depends on dated inputs.
+
 ```powershell
 python -m pace_of_roll.cli --email-mode display
 python -m pace_of_roll.cli --email-mode send

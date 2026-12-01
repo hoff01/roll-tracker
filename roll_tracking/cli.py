@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Sequence
 
@@ -31,6 +31,10 @@ def _parser() -> argparse.ArgumentParser:
     build_parser.add_argument("--as-of", type=_iso_date, default=date.today())
     build_parser.add_argument("--months", type=int, default=18)
 
+    positions = subparsers.add_parser("positions", help="Refresh public fund positions and index rolls")
+    positions.add_argument("--as-of", type=_iso_date, default=date.today())
+    positions.add_argument("--output-dir", type=Path, help="Parent directory for timestamped runs")
+
     subparsers.add_parser("validate-inputs", help="Validate provider files without writing outputs")
     subparsers.add_parser("list-funds", help="Print configured fund coverage")
     return parser
@@ -40,6 +44,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     root = args.root.expanduser().resolve()
     try:
+        if args.command == "positions":
+            from .position_view import refresh_positions
+
+            parent = args.output_dir or root / "outputs"
+            run_dir = parent / datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+            print(refresh_positions(root, as_of=args.as_of, run_dir=run_dir.resolve()))
+            return 0
         if args.command == "build":
             payload = build(root, as_of=args.as_of, months=args.months)
             print(json.dumps(payload, indent=2))
@@ -62,3 +73,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Roll Tracking error: {exc}", file=sys.stderr)
         return 1
     return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -606,7 +606,7 @@ def build(
         manual_rolls.extend(records)
         audits.append(audit)
 
-    holdings = _latest_holdings(all_holdings)
+    holdings = _latest_holdings([record for record in all_holdings if record.as_of <= as_of.isoformat()])
     _enrich_provider_contract_paths(manual_rolls, holdings, as_of=as_of)
     methodology_rolls = generate_methodology_events(indexes, as_of=as_of, months=months)
     roll_events = sorted(

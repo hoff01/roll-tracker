@@ -35,6 +35,7 @@ from roll_tracking.public_sources import (
     refresh_public_documents,
 )
 from roll_tracking.reporting import aggregate_five_day_lot_projections, build_roll_intelligence
+from roll_tracking.position_view import render_positions
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -230,6 +231,10 @@ def test_dated_official_input_overrides_gap_without_touching_source_project(tmp_
         root / "inputs" / "holdings" / "UCO__2026-08-05__holdings.csv",
     )
     shutil.copy2(
+        ROOT / "tests" / "fixtures" / "UCO__2026-08-05__holdings.csv",
+        root / "inputs" / "holdings" / "UCO__2026-08-06__holdings.csv",
+    )
+    shutil.copy2(
         ROOT / "tests" / "fixtures" / "USO__2026-08-05__rolls.csv",
         root / "inputs" / "roll_schedules" / "USO__2026-08-05__rolls.csv",
     )
@@ -240,6 +245,10 @@ def test_dated_official_input_overrides_gap_without_touching_source_project(tmp_
     uso = next(fund for fund in report.funds if fund.ticker == "USO")
     assert uco.holdings_status == "observed_holdings"
     assert len(uco.mix) == 2
+    assert uco.holdings_as_of == "2026-08-05"
+    html_report = render_positions(report)
+    assert "+919" in html_report and "+851" in html_report
+    assert '<section id="gasoil">' in html_report
     assert uso.roll_status == "provider_announced"
     assert "Provider announced" in uso.mix[0].next_roll
 
@@ -464,6 +473,10 @@ def test_abrdn_page_and_daily_holdings_preserve_aum_weight_value_and_lots():
     }
     html = f'<script id="__NEXT_DATA__" type="application/json">{json.dumps(next_data)}</script>'
     request_body, metrics = parse_abrdn_fund_page("BCI", html)
+    previous = next_data["props"]["pageProps"]
+    current = {"page": {"pageData": previous["pageData"], "layout": previous["layoutData"]}}
+    current_html = html.replace(json.dumps(next_data), json.dumps({"props": {"pageProps": current}}))
+    assert parse_abrdn_fund_page("BCI", current_html) == (request_body, metrics)
     assert request_body["holdingType"] == 2
     assert request_body["take"] == 1000
     assert metrics == {
@@ -520,6 +533,16 @@ def test_amundi_factsheet_keeps_current_benchmark_mix_and_marks_synthetic_lots()
         "7.53000000%", "7.54000000%", "8.19000000%", "11.02000000%",
     ]
     assert all(row["contracts"] == "" for row in rows)
+
+
+def test_amundi_month_end_factsheet_has_a_separate_valuation_date():
+    report_date, rows, metrics = normalize_amundi_factsheet_text(
+        "LYTR", "FACTSHEET 31/10/2026 Assets Under Management (AUM) 1,912.20 "
+        "( million EUR ; 30/10/2026 ) Brent Oil 11.36% Crude Oil 10.85% Gasoil 10.28% Natural Gas 9.18%"
+    )
+    assert report_date == "2026-10-31"
+    assert metrics["fund_assets_as_of"] == "2026-10-30"
+    assert all(row["fund_assets_as_of"] == "2026-10-30" for row in rows)
 
 
 def test_ishares_and_wisdomtree_product_metrics_remain_dated_and_semantically_separate():
