@@ -429,7 +429,11 @@
     "https://www.sec.gov/Archives/edgar/data/810893/000141036826090101/NPORT_PC2X_78161944_0626.htm": "PIMCO example of multi-index swaps",
     "https://www.sec.gov/Archives/edgar/data/1719812/000199937126019194/bcom-485bpos_082826.htm": "Rareview fund mandate",
     "https://www.kitco.com/news/article/2026-11-12/gold-could-see-33-billion-buying-index-rebalancing-after-13-decline-societe": "Soci\u00e9t\u00e9 G\u00e9n\u00e9rale combined asset estimate, Nov 12, via Kitco",
-    "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-gsci.pdf": "Standard GSCI methodology"
+    "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-gsci.pdf": "Standard GSCI methodology",
+    "https://whittakertec.com/futures/soybeans/": "March soybeans, Nov 27 curve",
+    "https://whittakertec.com/futures/soybean-meal/": "March soybean meal, Nov 27 curve",
+    "https://whittakertec.com/futures/soybean-oil/": "March soybean oil, Nov 27 curve",
+    "https://whittakertec.com/futures/natural-gas/": "March gas, Nov 27 curve"
   },
   "standing": [
     {
@@ -757,6 +761,183 @@
     "linked_assets_usd": {
       "bcom": 112000000000,
       "gsci": 47000000000
-    }
+    },
+    "january_leads": [
+      {
+        "name": "Brent Crude Oil",
+        "month": "MAR27",
+        "price": 88.05,
+        "cim": 8.30498409,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Gold",
+        "month": "FEB27",
+        "price": 3668.5,
+        "cim": 0.19882435,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "WTI Crude Oil",
+        "month": "MAR27",
+        "price": 80.81,
+        "cim": 7.07509239,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "Natural Gas",
+        "month": "MAR27",
+        "price": 2.361,
+        "cim": 147.1816694,
+        "provider": "WQAT curve"
+      },
+      {
+        "name": "Soybeans",
+        "month": "MAR27",
+        "price": 12.6775,
+        "cim": 29.89564629,
+        "provider": "WQAT curve"
+      },
+      {
+        "name": "Copper",
+        "month": "MAR27",
+        "price": 5.6005,
+        "cim": 64.66118756,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Corn",
+        "month": "MAR27",
+        "price": 4.63,
+        "cim": 73.70641894,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Low Sulphur Gas Oil",
+        "month": "MAR27",
+        "price": 1058.0,
+        "cim": 0.2879172,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "ULS Diesel",
+        "month": "MAR27",
+        "price": 3.5658,
+        "cim": 63.694375,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "Live Cattle",
+        "month": "FEB27",
+        "price": 2.28125,
+        "cim": 97.98527471,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Sugar",
+        "month": "MAR27",
+        "price": 0.18769999999999998,
+        "cim": 1173.561062,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Aluminum",
+        "month": "MAR27",
+        "price": 2778.49,
+        "cim": 0.07669236,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "Soybean Meal",
+        "month": "MAR27",
+        "price": 360.8,
+        "cim": 0.57213578,
+        "provider": "WQAT curve"
+      },
+      {
+        "name": "Soybean Oil",
+        "month": "MAR27",
+        "price": 0.5981,
+        "cim": 341.1077541,
+        "provider": "WQAT curve"
+      },
+      {
+        "name": "Wheat (Chicago)",
+        "month": "MAR27",
+        "price": 5.91,
+        "cim": 31.29661293,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Unleaded Gas",
+        "month": "MAR27",
+        "price": 2.4618,
+        "cim": 74.65793121,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "Zinc",
+        "month": "MAR27",
+        "price": 3535.85,
+        "cim": 0.04237981,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "Silver",
+        "month": "MAR27",
+        "price": 43.702,
+        "cim": 3.02655995,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Wheat (KC HRW)",
+        "month": "MAR27",
+        "price": 6.36,
+        "cim": 20.07302364,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Coffee",
+        "month": "MAR27",
+        "price": 2.7555,
+        "cim": 46.23869813,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Cotton",
+        "month": "MAR27",
+        "price": 0.8424,
+        "cim": 146.4977776,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Nickel",
+        "month": "MAR27",
+        "price": 15881.17,
+        "cim": 0.00743382,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "Cocoa",
+        "month": "MAR27",
+        "price": 5499.0,
+        "cim": 0.01725702,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Lean Hogs",
+        "month": "FEB27",
+        "price": 0.56,
+        "cim": 124.9333111,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Lead",
+        "month": "MAR27",
+        "price": 1862.46,
+        "cim": 0.02754751,
+        "provider": "First Trust FTGC"
+      }
+    ]
   }
 }

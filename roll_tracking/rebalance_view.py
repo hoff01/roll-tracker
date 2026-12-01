@@ -33,6 +33,42 @@ def _trade_row(fund: dict) -> tuple:
     return fund["ticker"], _money(ho), _money(gasoil), _money(ho + gasoil), fund["window"], fund["basis"]
 
 
+def _january_curve_check(data: dict) -> str:
+    audit = data["scope_audit"]
+    curve = audit.get("january_leads")
+    if not curve:
+        return ""
+    assets = audit["linked_assets_usd"]
+    products = ("ulsd", "gasoil")
+    march = audit["march_lot_values"]
+    weighted = {r["name"]: r["price"] * r["cim"] for r in curve}
+    total = sum(weighted.values())
+    funds = {f["ticker"]: f for f in data["jan"]}
+    sales = {"BCOM": [], "GSCI": []}
+    for p, name in zip(products, ("ULS Diesel", "Low Sulphur Gas Oil")):
+        target = funds["BCI"]["weights"][p][1] / 100
+        sales["BCOM"].append(assets["bcom"] * (weighted[name] / total - target))
+        current, revised = funds["GSG"]["weights"][p]
+        sales["GSCI"].append(assets["gsci"] * (current - revised) / 100)
+    sales["Combined"] = [sum(values) for values in zip(sales["BCOM"], sales["GSCI"])]
+    rows = [(index, *(_money(v, direction=False) for v in values),
+             *(f"{v/march[p]:,.0f}" for v, p in zip(values, products)), f"${sum(values)/1e9:,.2f}bn")
+            for index, values in sales.items()]
+    table = _table(("Benchmark", "HO reduction", "ICE gasoil reduction", "March HO equivalent lots", "March gasoil equivalent lots", "Net sale"), rows, "")
+    inputs = _table(("Commodity", "January lead contract", "USD price", "2026 multiplier", "Mark source"),
+                    [(r["name"], r["month"], f"{r['price']:.6f}", f"{r['cim']:.8f}", r["provider"]) for r in curve], "")
+    return (f'<h3>January rebalance · contract-month check</h3><p class="estimate"><strong>'
+            f'${sum(sales["Combined"])/1e9:.2f}bn of estimated net selling</strong> in HO and ICE gasoil.</p>'
+            '<p>BCOM is sized on the 25 lead contracts it will hold when the January multipliers are set, valued at late-November marks. '
+            'March HO is $3.5658/gal and March gasoil $1,058/tonne. GSCI retains the constant-price production-weight estimate. '
+            'Both lot columns express dollar exposure at March prices. Linked assets are estimated at $112bn for BCOM and $47bn for GSCI. '
+            'Asset flows, prices at the January fix, the index variants actually tracked and dealer netting can change realized trades.</p>'
+            + table + '<details><summary>January lead contracts and source marks</summary>' + inputs +
+            '<p>BCI and FTGC marks align with November 27. The GSCI estimate uses 24 prices, including proxy tenors, to isolate the production-weight change. '
+            'As a separate check, using S&amp;P’s annual reference-price mix implies about $164m of HO and $28m of gasoil selling for GSCI. '
+            'The named-fund tables below retain their original disclosed-book basis and overlap these benchmark estimates.</p></details>')
+
+
 def _coverage_audit(data: dict) -> str:
     audit = data.get("scope_audit")
     if not audit:
@@ -92,7 +128,7 @@ def _coverage_audit(data: dict) -> str:
                          f"${sum(amounts)/1e9:.2f}bn"))
         rows.append(("Combined", f"${capital/1e9:g}bn", *(f"{v/lots[p]:,.0f}" for p,v in zip(products, totals)),
                      f"${sum(totals)/1e9:.2f}bn"))
-        comparison = ("<h3>January 2027 · Bloomberg and S&amp;P GSCI combined</h3>"
+        comparison = ("<h3>Prior estimate using the late-November holdings mix</h3>"
                       "<p>Société Générale estimated $112bn tracking BCOM and $47bn tracking GSCI in November. "
                       "Amounts represent net exposure reductions if all those assets follow the standard rules at these marks. "
                       "The 15 named funds overlap this scenario.</p>" +
@@ -102,7 +138,7 @@ def _coverage_audit(data: dict) -> str:
                       "4.07% and 6.10% are reference weights based on historical average prices.</p>")
     incremental = sum(_sale(f, p) for f in added for p in products)
     etn = audit["etn_linked_usd"] * sum(gaps)
-    return f"""<h3>January exposure reduction · coverage check</h3>
+    return f"""{_january_curve_check(data)}<h3>January exposure reduction · named funds</h3>
 <p class="estimate"><strong>{_money(ho + go, direction=False)} across {len(funds)} named funds</strong> ·
 {ho / lots['ulsd']:,.0f} HO and {go / lots['gasoil']:,.0f} ICE gasoil equivalent lots.</p>
 <p>The seven additions contribute {_money(incremental, direction=False)}. Fund disclosures establish positions or asset size.
