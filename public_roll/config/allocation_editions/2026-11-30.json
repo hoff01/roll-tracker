@@ -11,7 +11,7 @@
       },
       "url": "https://www.prnewswire.com/news-releases/bloomberg-commodity-index-2027-target-weights-announced-302924229.html",
       "basis": "of benchmark",
-      "when": "Jan 11\u201315, 2027 \u00b7 estimated January roll",
+      "when": "Jan 8\u201314, 2027 hedge window \u00b7 Jan 11\u201315 index calculation",
       "valid_through": "2027-12-31"
     },
     "GSCI": {
@@ -39,7 +39,7 @@
       },
       "url": "https://www.prnewswire.com/news-releases/bloomberg-commodity-index-2027-target-weights-announced-302924229.html",
       "basis": "estimated subindex weight",
-      "when": "Jan 11\u201315, 2027 \u00b7 estimated January roll",
+      "when": "Jan 8\u201314, 2027 hedge window \u00b7 Jan 11\u201315 index calculation",
       "valid_through": "2027-12-31"
     },
     "AIGO": {
@@ -52,7 +52,7 @@
       },
       "url": "https://www.prnewswire.com/news-releases/bloomberg-commodity-index-2027-target-weights-announced-302924229.html",
       "basis": "estimated subindex weight",
-      "when": "Jan 11\u201315, 2027 \u00b7 estimated January roll",
+      "when": "Jan 8\u201314, 2027 hedge window \u00b7 Jan 11\u201315 index calculation",
       "valid_through": "2027-12-31"
     },
     "DBC": {

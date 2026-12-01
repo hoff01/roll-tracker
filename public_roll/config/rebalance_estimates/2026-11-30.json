@@ -3,7 +3,7 @@
   "jan": [
     {
       "ticker": "BCI",
-      "window": "Jan 11\u201315",
+      "window": "Jan 8\u201314 hedge / Jan 11\u201315 index",
       "basis": "Observed futures",
       "detail": "All 25 Nov 30 futures total $3.1785bn. Each target is applied to gross futures notional.",
       "exposure_usd": 3178497014.86,
@@ -36,7 +36,7 @@
     },
     {
       "ticker": "BCD",
-      "window": "Jan 11\u201315",
+      "window": "Jan 8\u201314 hedge / Jan 11\u201315 index",
       "basis": "Observed futures",
       "detail": "All 25 Nov 30 futures total $395.6m. Uses the BCOM three-month-forward benchmark.",
       "exposure_usd": 395603987.32,
@@ -69,7 +69,7 @@
     },
     {
       "ticker": "CMOD",
-      "window": "Jan 11\u201315",
+      "window": "Jan 8\u201314 hedge / Jan 11\u201315 index",
       "basis": "Same-index proxy",
       "detail": "Nov 27 AUM of $3.774bn. BCI\u2019s Nov 30 futures mix estimates current BCOM weights. CMOD holds swaps. Using the older Oct 30 index weights instead would imply about $157m combined.",
       "exposure_usd": 3773579410.88,
@@ -102,7 +102,7 @@
     },
     {
       "ticker": "AIGE",
-      "window": "Jan 11\u201315",
+      "window": "Jan 8\u201314 hedge / Jan 11\u201315 index",
       "basis": "Benchmark exposure",
       "detail": "Nov 27 issuer weights and assets. The 2027 BCOM weights are scaled to the six energy constituents.",
       "exposure_usd": 108638727.0,
@@ -135,7 +135,7 @@
     },
     {
       "ticker": "AIGO",
-      "window": "Jan 11\u201315",
+      "window": "Jan 8\u201314 hedge / Jan 11\u201315 index",
       "basis": "Benchmark exposure",
       "detail": "Nov 27 issuer weights and assets. The 2027 BCOM weights are scaled to the five petroleum constituents.",
       "exposure_usd": 6653285.0,
@@ -164,7 +164,7 @@
     },
     {
       "ticker": "CMDY",
-      "window": "Jan 11\u201315",
+      "window": "Jan 8\u201314 hedge / Jan 11\u201315 index",
       "basis": "Older index weights",
       "detail": "Nov 27 index future notional and Oct 30 Bloomberg constituent matrix. The matrix gives 5.27% gasoil. The separate Roll Select sheet gives 5.01%, which reduces estimated gasoil selling by $1.7m.",
       "exposure_usd": 665731540.95,
@@ -427,7 +427,9 @@
     "https://professional.bloomberg.com/products/indices/commodities/": "Bloomberg flagship and family scale",
     "https://www.ftportfolios.com/Retail/Etf/EtfHoldings.aspx?Ticker=FTGC&asof=11/27/2026": "FTGC November 27 March contract values",
     "https://www.sec.gov/Archives/edgar/data/810893/000141036826090101/NPORT_PC2X_78161944_0626.htm": "PIMCO example of multi-index swaps",
-    "https://www.sec.gov/Archives/edgar/data/1719812/000199937126019194/bcom-485bpos_082826.htm": "Rareview fund mandate"
+    "https://www.sec.gov/Archives/edgar/data/1719812/000199937126019194/bcom-485bpos_082826.htm": "Rareview fund mandate",
+    "https://www.kitco.com/news/article/2026-11-12/gold-could-see-33-billion-buying-index-rebalancing-after-13-decline-societe": "Soci\u00e9t\u00e9 G\u00e9n\u00e9rale combined asset estimate, Nov 12, via Kitco",
+    "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-gsci.pdf": "Standard GSCI methodology"
   },
   "standing": [
     {
@@ -751,6 +753,8 @@
     "march_lot_values": {
       "gasoil": 105800.0,
       "ulsd": 149763.6
-    }
+    },
+    "combined_assets_usd": 160000000000,
+    "assumed_bcom_usd": 100000000000
   }
 }

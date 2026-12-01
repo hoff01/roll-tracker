@@ -141,7 +141,7 @@ AUM rank identifies members of the tracker’s top {report.top_crude_fund_target
 {selling_section}{fund_section}<section><h2>Distillate positions by delivery</h2>
 <p>Gross futures lots across the disclosed books below. A dash marks a delivery month with no reported position in that market.
 Holdings can stay in the same contract through a scheduled index window.</p>{curve}</section>
-<section><h2>Distillate index calendar</h2><p>Contract paths apply to each benchmark.
+<section><h2>Distillate index calendar</h2><p>Contract paths apply to each benchmark. Standard BCOM calendar dates show when the index return changes. Its corresponding hedge closes fall one benchmark business day earlier.
 Pending legs require a published designation or a confirmed dynamic selection.</p>{calendar}</section>
 {''.join(sections)}<section id="coverage"><h2>Fund coverage</h2>
 <p>Fund assets and portfolio disclosures can have different dates. Swap and index-future holdings provide benchmark exposure only.

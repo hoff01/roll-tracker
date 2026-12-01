@@ -58,7 +58,7 @@ def _coverage_audit(data: dict) -> str:
     for f in sorted(funds, key=lambda fund: sum(_sale(fund, p) for p in products), reverse=True):
         sales = [_sale(f, p) for p in products]
         fund_lot_rows.append((f["ticker"], *(f"{v / lots[p]:,.0f}" for p, v in zip(products, sales)),
-                              _money(sum(sales)), f.get("window", "Jan 11–15")))
+                              _money(sum(sales)), f.get("window", "Jan 8–14 hedge / Jan 11–15 index")))
     fund_lot_table = _table(("Fund", "HO equivalent lots sold", "Gasoil equivalent lots sold", "Combined sell", "January window"),
                             fund_lot_rows, "")
     rows = []
@@ -76,6 +76,30 @@ def _coverage_audit(data: dict) -> str:
     scenarios = _table(("Assets following standard BCOM", "HO equivalent lots sold", "Gasoil equivalent lots sold",
                         "Combined reduction"), market_rows, "")
     roll = [100e9 * w / 100 / lots[p] for p, w in zip(products, current)]
+    comparison = ""
+    if "combined_assets_usd" in audit:
+        capital = audit["combined_assets_usd"]
+        bloomberg = audit["assumed_bcom_usd"]
+        gsci = next(f for f in data["jan"] if f["ticker"] == "GSG")
+        gsci_gaps = [(gsci["weights"][p][0] - gsci["weights"][p][1]) / 100 for p in products]
+        rows = []
+        totals = [0.0, 0.0]
+        for label, base, changes in (("Bloomberg BCOM", bloomberg, gaps),
+                                     ("S&P GSCI", capital - bloomberg, gsci_gaps)):
+            amounts = [base * change for change in changes]
+            totals = [old + new for old, new in zip(totals, amounts)]
+            rows.append((label, f"${base/1e9:g}bn", *(f"{v/lots[p]:,.0f}" for p,v in zip(products, amounts)),
+                         f"${sum(amounts)/1e9:.2f}bn"))
+        rows.append(("Combined", f"${capital/1e9:g}bn", *(f"{v/lots[p]:,.0f}" for p,v in zip(products, totals)),
+                     f"${sum(totals)/1e9:.2f}bn"))
+        comparison = ("<h3>January 2027 · Bloomberg and S&amp;P GSCI combined</h3>"
+                      "<p>Société Générale estimated $160bn tracking the pair in November. The split below is assumed. "
+                      "Amounts represent net exposure reductions if all those assets follow the standard rules at these marks. "
+                      "The 15 named funds overlap this scenario.</p>" +
+                      _table(("Benchmark", "Assumed assets", "HO equivalent lots sold", "ICE gasoil equivalent lots sold", "Net sale"), rows, "") +
+                      "<p>HO moves from an estimated 5.03% to 4.65% under GSCI and gasoil from 7.26% to 7.20%. "
+                      "These figures reprice both annual sets of production weights at the same futures marks. S&amp;P’s published "
+                      "4.07% and 6.10% are reference weights based on historical average prices.</p>")
     incremental = sum(_sale(f, p) for f in added for p in products)
     etn = audit["etn_linked_usd"] * sum(gaps)
     return f"""<h3>January exposure reduction · coverage check</h3>
@@ -83,6 +107,7 @@ def _coverage_audit(data: dict) -> str:
 {ho / lots['ulsd']:,.0f} HO and {go / lots['gasoil']:,.0f} ICE gasoil equivalent lots.</p>
 <p>The seven additions contribute {_money(incremental, direction=False)}. Fund disclosures establish positions or asset size.
 The reductions are estimates at constant exposure and prices. Only the relevant benchmark and contract month determine which weights to apply.</p>
+{comparison}
 <h3>How large could the broader BCOM trade be?</h3>
 <p>From the 25 constituents in BCI’s Nov 30 report, the standard index has {current[0]:.2f}% in HO and {current[1]:.2f}% in gasoil.
 The published 2027 targets are {targets[0]:.2f}% and {targets[1]:.2f}%. That implies cutting {100*gaps[0]/(current[0]/100):.1f}% of the HO position
@@ -91,18 +116,18 @@ and {100*gaps[1]/(current[1]/100):.1f}% of gasoil. Every $10bn following those w
 <p>Bloomberg reported $108.8bn in October 2025. Its undated product page cites $120bn+ across the flagship and its family.
 The amount tracking the standard basket one-for-one in January is unknown. Each scenario includes any qualifying named funds.
 OTC swaps, structured notes, and institutional mandates can add exposure, while dealers can offset hedges across clients. Active funds and forward-tenor indices can differ.</p>
-<p><b>December 8–14, 2026.</b> Under the $100bn standard-index scenario, rolling the January 2027 holdings implies selling
-{roll[0]:,.0f} HO and {roll[1]:,.0f} gasoil lots and buying March exposure. <b>January 11–15, 2027.</b> The annual reset changes outright exposure,
+<p><b>December 7–11 hedge window (December 8–14 index calculation), 2026.</b> Under the $100bn standard-index scenario, rolling the January 2027 holdings implies selling
+{roll[0]:,.0f} HO and {roll[1]:,.0f} gasoil lots and buying March exposure. <b>January 8–14 hedge window (January 11–15 BCOM index calculation), 2027.</b> The annual reset changes outright exposure,
 principally in March for standard BCOM. January 7 prices determine the new multipliers. This snapshot uses the fund’s marks, which can lag the report date.
 The January HO mark matches the Nov 27 close. The same dollar cut in the $100bn scenario translates to
 {100e9*gaps[0]/march['ulsd']:,.0f} March HO lots and {100e9*gaps[1]/march['gasoil']:,.0f} March gasoil lots using FTGC’s November 27 book
 (${march['ulsd']:,.0f} and ${march['gasoil']:,.0f} per contract). This changes only the units. Repricing the full basket after the December roll can change the dollar cut as well.</p>
 <details><summary>All {len(funds)} funds ranked by estimated January selling</summary>{fund_lot_table}
 <p>Figures use January contract-equivalent units for comparability across mandates. Each lot column is rounded independently.</p></details>
-<h3>Seven additions to the January estimate</h3><p>Estimated implementation January 11–15 for all seven. Current weights on synthetic funds represent economic exposure through the index.</p>{additions}
+<h3>Seven additions to the January estimate</h3><p>Expected benchmark hedge window January 8–14. BCOM index returns reflect the new positions January 11–15. Current weights on synthetic funds represent economic exposure through the index.</p>{additions}
 <details><summary>Additional fund evidence, index marks and exclusions</summary>{evidence}
 <p>DJP had an estimated $908.8m of linked notes on November 30, equivalent to a further {_money(etn, direction=False)} of investor-side allocation change
-under standard BCOM. Its issuer’s net hedge is unknown, so the fund subtotal excludes it. The market scenarios cover standard BCOM only.
+under standard BCOM. Its issuer’s net hedge is unknown, so the fund subtotal excludes it. The BCOM-only sensitivity table excludes GSCI.
 PIMCO’s CommodityRealReturn disclosures include several index swap variants with different maturities. Its total NAV cannot establish the January hedge. GSCI uses separate contract production weights. In the GSG model, each $10bn tracking standard GSCI implies about 250 HO and 47 gasoil equivalent lots at the same marks.</p>
 <p>Reconstruct each weight by dividing price times Bloomberg’s 2026 multiplier by the sum for all 25 commodities. Compare with exposure as a percentage of the whole futures book.
 For futures, contract notional divided by fund NAV measures exposure against shareholder capital. Variation margin, collateral and derivative fair value measure different things.
@@ -122,7 +147,7 @@ def rebalance_section(root: Path, as_of: str) -> str:
                  for p in ("ulsd", "gasoil"))
     headers = ("Fund", "HO", "ICE gasoil", "Combined", "Window", "Evidence")
     table = _table(headers, [_trade_row(f) for f in january] +
-                   [("Total", _money(ho), _money(gasoil), _money(ho + gasoil), "Jan 8–15", "")], "")
+                   [("Total", _money(ho), _money(gasoil), _money(ho + gasoil), "Jan 8–14 hedge", "")], "")
     select_rows = []
     for fund in summerhaven:
         select_rows.append((fund["ticker"], *[_money(_sale(fund, p)) for p in ("ulsd", "gasoil")],
@@ -147,7 +172,7 @@ def rebalance_section(root: Path, as_of: str) -> str:
     dropped = sum(_sale(f, p, dropped=True) for f in summerhaven for p in ("ulsd", "gasoil"))
     return f"""<section id="selling"><h2>How much distillate could funds sell?</h2>
 {_coverage_audit(data)}
-<p class="estimate"><strong>About ${round((ho + gasoil) / 1e7) * 10:,}m</strong> of implied exposure reduction across eight funds during the Jan 8–15 resets.</p>
+<p class="estimate"><strong>About ${round((ho + gasoil) / 1e7) * 10:,}m</strong> of implied exposure reduction across eight funds during the Jan 8–14 hedge window.</p>
 <p><b>HO</b> {_money(ho, direction=False)} · {ho / data['lot_value']['ulsd']:,.0f} equivalent lots &nbsp; | &nbsp;
 <b>ICE gasoil</b> {_money(gasoil, direction=False)} · {gasoil / data['lot_value']['gasoil']:,.0f} equivalent lots.</p>
 <p>BCI and BCD account for {_money(direct, direction=False)} using their disclosed futures books. The balance uses index exposures, older weights or modeled allocations.
@@ -156,7 +181,7 @@ The December contract rolls sell one delivery and buy another. Only changes in t
 <p>USCI and SDCI each target 1/14 of their futures book per selected commodity. If both commodities stay in both funds, the combined change is {_money(kept).lower()} on a net basis.
 If both drop out of both funds, the two funds would {_money(dropped).lower()}. Each commodity can be selected independently.</p>{selection}
 <h3>January 29 · Separate quarterly reset</h3>{_table(headers, [_trade_row(f) for f in data['later']], '')}
-<p>LYTR’s gasoil estimate uses its October factsheet. The report date coincides with the October reset and the November weight is unverified. This scenario is separate from the Jan 8–15 total.</p>
+<p>LYTR’s gasoil estimate uses its October factsheet. The report date coincides with the October reset and the November weight is unverified. This scenario is separate from the Jan 8–14 hedge estimate.</p>
 <h3>DBE and DBC · November reset already completed</h3>
 <p>These figures show the trades that would close today’s gap to the standing targets. December is a contract selection review. Neither fund has announced a new commodity-weight reset.</p>
 {_table(headers, [_trade_row(f) for f in data.get("standing", [])], "")}
