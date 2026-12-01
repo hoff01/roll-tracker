@@ -161,6 +161,8 @@ def allocation_section(data: Path, root: Path):
         extra = edition.get("funds", {}).get(ticker, {})
         annual = targets.get(ticker, {})
         events = calendar(f, schedule, as_of)
+        if extra.get("supersede_roll_events"):
+            events = []
         holdings = current_rows(f, extra)
         seen = {r[0] for r in holdings}
         for product in annual.get("weights", {}):
@@ -180,7 +182,7 @@ def allocation_section(data: Path, root: Path):
                             end_mix(ticker,e),date_span(a,b),
                             "Provider dates · mapped contracts" if e["status"].startswith("provider") else "Index calendar"))
         current = [(MARKETS.get(p, p if p != "unknown" else "Index future"), label, dt, pct(w), basis,
-                    pct(nav) if nav is not None else "—",target(f,p,annual,label,events)) for p,label,dt,w,basis,nav in holdings]
+                    pct(nav) if nav is not None else "—",extra.get("allocation_target_override") or target(f,p,annual,label,events)) for p,label,dt,w,basis,nav in holdings]
         sources = " · ".join(f'<a href="{escape(u, quote=True)}">{escape(label)}</a>'
                              for label,u in {u:(l,u) for l,u in source_links if u}.values())
         title = f'<h3 id="fund-{escape(ticker)}">{escape(ticker)} · {escape(f["name"])}</h3>'
@@ -202,8 +204,8 @@ def allocation_section(data: Path, root: Path):
             lines = [r for r in holdings if r[0] == product and r[3] is not None]
             distillates.append(" / ".join(pct(r[3]) for r in lines) if lines else "—")
         if any(value != "—" for value in distillates):
-            ho_target = target(f, "ulsd", annual, "", events) if any(r[0] == "ulsd" for r in holdings) else "—"
-            go_target = target(f, "gasoil", annual, "", events) if any(r[0] == "gasoil" for r in holdings) else "—"
+            ho_target = extra.get("allocation_target_override") or target(f, "ulsd", annual, "", events) if any(r[0] == "ulsd" for r in holdings) else "—"
+            go_target = extra.get("allocation_target_override") or target(f, "gasoil", annual, "", events) if any(r[0] == "gasoil" for r in holdings) else "—"
             brief_timing = timing.split(". ")[0]
             quick_rows.append((ticker, *distillates, ho_target, go_target, brief_timing))
         sections.append('<article>' + ''.join(blocks) + '</article>')

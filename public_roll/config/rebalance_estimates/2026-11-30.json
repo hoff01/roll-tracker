@@ -163,39 +163,6 @@
       }
     },
     {
-      "ticker": "CMDY",
-      "window": "Jan 8\u201314 hedge / Jan 11\u201315 index",
-      "basis": "Older index weights",
-      "detail": "Nov 27 index future notional and Oct 30 Bloomberg constituent matrix. The matrix gives 5.27% gasoil. The separate Roll Select sheet gives 5.01%, which reduces estimated gasoil selling by $1.7m.",
-      "exposure_usd": 665731540.95,
-      "weights": {
-        "rbob": [
-          3.27,
-          2.095656
-        ],
-        "natural_gas": [
-          5.01,
-          7.021738
-        ],
-        "gasoil": [
-          5.27,
-          3.013251
-        ],
-        "wti": [
-          9.31,
-          6.414431
-        ],
-        "brent": [
-          13.34,
-          8.585569
-        ],
-        "ulsd": [
-          3.94,
-          2.239038
-        ]
-      }
-    },
-    {
       "ticker": "COMT",
       "window": "Jan 8\u201314",
       "basis": "Production-weight scenario",
@@ -352,6 +319,12 @@
   "other": [
     {
       "tickers": [
+        "CMDY"
+      ],
+      "reason": "Benchmark transition expected around Dec 11. The previous $26.35m January estimate used the outgoing benchmark and has been withdrawn. New-benchmark dollar exposure is unknown."
+    },
+    {
+      "tickers": [
         "FTGC",
         "PDBC",
         "NBCM",
@@ -439,7 +412,11 @@
     "https://www.tradingview.com/symbols/ICEEUR-ULSH2027/": "March gasoil OI observed Nov 30",
     "https://ycharts.com/companies/PDBC/total_assets_under_management": "PDBC dated fund assets",
     "https://www.ubs.com/global/en/investment-bank/cmci.html": "UBS CMCI index family",
-    "https://www.fundslibrary.co.uk/FundsLibrary.dataretrieval/Documents.aspx/?id=340edaa9-3c35-44ad-ae42-1845f63258d7&r=1&type=packet_fund_class_doc_factsheet_private&user=MwVGaUyeJhc5EhuJlHMFwWIVo8HUfMh2BxJfyC4ZovSTLF%2Fts01jmgNQD8Oj7aYP": "UBS CMCI October factsheet"
+    "https://www.fundslibrary.co.uk/FundsLibrary.dataretrieval/Documents.aspx/?id=340edaa9-3c35-44ad-ae42-1845f63258d7&r=1&type=packet_fund_class_doc_factsheet_private&user=MwVGaUyeJhc5EhuJlHMFwWIVo8HUfMh2BxJfyC4ZovSTLF%2Fts01jmgNQD8Oj7aYP": "UBS CMCI October factsheet",
+    "https://www.sec.gov/Archives/edgar/data/1524513/000119312526419103/d168820d497.htm": "iShares CMDY change of benchmark",
+    "https://assets.bbhub.io/professional/sites/10/Bloomberg-Enhanced-Roll-Yield-Index-Methodology-2023.12.28.FINAL_.pdf": "Enhanced Roll Yield, contract Table 9",
+    "https://assets.bbhub.io/professional/sites/10/BEMEWTR-Fact-Sheet-2024_FINAL.pdf": "Bloomberg Energy & Metals calendar",
+    "https://assets.bbhub.io/professional/sites/27/Bloomberg-Commodity-4-Week-Total-Return-Index-Methodology.pdf": "WisdomTree 4-week collateral convention"
   },
   "standing": [
     {
@@ -959,5 +936,111 @@
         "all_date": "Nov 24"
       }
     }
+  },
+  "bloomberg_schedule": {
+    "accounts": [
+      [
+        "Standard BCOM",
+        "BCI, CMOD, ICOM, L&G All Commodities, UBS Bloomberg Commodity Index SF, GraniteShares COMB, Rareview BCOM",
+        "Jan 27 \u2192 Mar 27",
+        "Hold Mar 27 and resize",
+        "Mar 27 \u2192 May 27"
+      ],
+      [
+        "Energy, Petroleum and Heating Oil subindices",
+        "WisdomTree AIGE, AIGO and HEAT (HO only)",
+        "Jan 27 \u2192 Mar 27",
+        "Hold Mar 27. HEAT keeps single-commodity exposure",
+        "Mar 27 \u2192 May 27"
+      ],
+      [
+        "BCOM 3 Month Forward",
+        "BCD, L&G Longer Dated All Commodities, FCSSX three-month-forward swap sleeve",
+        "Hold May 27",
+        "May 27 \u2192 Jul 27 and resize",
+        "Hold Jul 27"
+      ],
+      [
+        "Energy & Metals Equal-Weighted",
+        "Amundi LYTR (gasoil only)",
+        "Jan 27 \u2192 Feb 27, Dec 1\u20134",
+        "Feb 27 \u2192 Mar 27, Jan 4\u20137. Quarterly reset Jan 29",
+        "Mar 27 \u2192 Apr 27"
+      ],
+      [
+        "Enhanced Roll Yield",
+        "iShares CMDY (mandate change expected around Dec 11)",
+        "Transition. New benchmark finishes in Mar, Apr, May, Jun 27. Fund fills unknown",
+        "Mar exits, Jul enters. Retain Apr, May, Jun",
+        "Apr exits, Aug enters. Retain May, Jun, Jul"
+      ]
+    ],
+    "calendar": [
+      [
+        "Dec 2026",
+        "Jan \u2192 Mar 2027",
+        "Hold May 2027"
+      ],
+      [
+        "Jan 2027",
+        "Hold Mar 2027 \u00b7 annual resize",
+        "May \u2192 Jul 2027 \u00b7 annual resize"
+      ],
+      [
+        "Feb",
+        "Mar \u2192 May 2027",
+        "Hold Jul 2027"
+      ],
+      [
+        "Mar",
+        "Hold May 2027",
+        "Jul \u2192 Sep 2027"
+      ],
+      [
+        "Apr",
+        "May \u2192 Jul 2027",
+        "Hold Sep 2027"
+      ],
+      [
+        "May",
+        "Hold Jul 2027",
+        "Sep \u2192 Nov 2027"
+      ],
+      [
+        "Jun",
+        "Jul \u2192 Sep 2027",
+        "Hold Nov 2027"
+      ],
+      [
+        "Jul",
+        "Hold Sep 2027",
+        "Nov 2027 \u2192 Jan 2028"
+      ],
+      [
+        "Aug",
+        "Sep \u2192 Nov 2027",
+        "Hold Jan 2028"
+      ],
+      [
+        "Sep",
+        "Hold Nov 2027",
+        "Jan \u2192 Mar 2028"
+      ],
+      [
+        "Oct",
+        "Nov 2027 \u2192 Jan 2028",
+        "Hold Mar 2028"
+      ],
+      [
+        "Nov",
+        "Hold Jan 2028",
+        "Mar \u2192 May 2028"
+      ],
+      [
+        "Dec",
+        "Jan \u2192 Mar 2028",
+        "Hold May 2028"
+      ]
+    ]
   }
 }

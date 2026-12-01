@@ -33,6 +33,27 @@ def _trade_row(fund: dict) -> tuple:
     return fund["ticker"], _money(ho), _money(gasoil), _money(ho + gasoil), fund["window"], fund["basis"]
 
 
+def _bloomberg_schedule(data: dict) -> str:
+    schedule = data.get("bloomberg_schedule")
+    if not schedule:
+        return ""
+    accounts = _table(("Benchmark", "Tracked accounts or sleeves", "December 2026", "January 2027", "February 2027"),
+                      schedule["accounts"], "")
+    calendar = _table(("Roll month", "Standard BCOM", "BCOM 3 Month Forward"), schedule["calendar"], "")
+    return ("<h3>Bloomberg distillate roll calendar</h3><p>Contract months apply to NYMEX HO and ICE gasoil unless specified. "
+            "Arrows mean sell the first delivery and buy the second. The table shows benchmark exposure. Swaps and active positions can change the exchange footprint.</p>" + accounts +
+            "<p><b>Five hedge closes.</b> Dec 7, 8, 9, 10, 11 and Jan 8, 11, 12, 13, 14. "
+            "The benchmark returns use each new mix one business day later, Dec 8–14 and Jan 11–15. February hedge closes are Feb 5, 8, 9, 10, 11. "
+            "Under normal conditions the incoming basket coefficient progresses through 20%, 40%, 60%, 80% and 100%. "
+            "Assets, prices, whole-lot rounding and dealer offsets change actual trades. Forward benchmarks apply the flagship multipliers to deferred prices, so their dollar weights can differ.</p>"
+            "<p><b>Disclosed positions.</b> On Nov 30 BCI held 727 January HO and 1,381 January gasoil. One fifth of the outgoing book is roughly 145 and 276 lots per close. "
+            "BCD held 94 May HO and 178 May gasoil and keeps May in December. COMB held 28 January HO and 53 January gasoil on Nov 27.</p>"
+            "<p>LYTR rolls 25 percentage points on each of its first four business days. The Enhanced Roll Yield benchmark phases in its new four-contract energy basket at 10 percentage points over each of its first ten index business days. "
+            "The previous CMDY estimate assumed its old benchmark. Removing it lowers the named-fund subtotal by about $26.35m. The $112bn flagship scenario is separately modeled.</p>"
+            "<details><summary>All delivery changes through December 2027</summary>" + calendar +
+            "<p>Bloomberg Commodity Index Methodology, Tables 9a and 27. In each table, the next calendar column gives the destination.</p></details>")
+
+
 def _january_curve_check(data: dict) -> str:
     audit = data["scope_audit"]
     curve = audit.get("january_leads")
@@ -155,7 +176,7 @@ def _coverage_audit(data: dict) -> str:
         comparison = ("<h3>Prior estimate using the late-November holdings mix</h3>"
                       "<p>Société Générale estimated $112bn tracking BCOM and $47bn tracking GSCI in November. "
                       "Amounts represent net exposure reductions if all those assets follow the standard rules at these marks. "
-                      "The 15 named funds overlap this scenario.</p>" +
+                      "The named funds overlap this scenario.</p>" +
                       _table(("Benchmark", "Estimated linked assets", "HO equivalent lots sold", "ICE gasoil equivalent lots sold", "Net sale"), rows, "") +
                       "<p>HO moves from an estimated 5.03% to 4.65% under GSCI and gasoil from 7.26% to 7.20%. "
                       "These figures reprice both annual sets of production weights at the same futures marks. S&amp;P’s published "
@@ -166,7 +187,7 @@ def _coverage_audit(data: dict) -> str:
 <p class="estimate"><strong>{_money(ho + go, direction=False)} across {len(funds)} named funds</strong> ·
 {ho / lots['ulsd']:,.0f} HO and {go / lots['gasoil']:,.0f} ICE gasoil equivalent lots.</p>
 <p>The seven additions contribute {_money(incremental, direction=False)}. Fund disclosures establish positions or asset size.
-The reductions are estimates at constant exposure and prices. Only the relevant benchmark and contract month determine which weights to apply.</p>
+The reductions are estimates at constant exposure and prices. Forward-fund figures use flagship target percentages as an approximation. Deferred prices can produce different dollar weights from the same index multipliers.</p>
 {comparison}
 <h3>How large could the broader BCOM trade be?</h3>
 <p>From the 25 constituents in BCI’s Nov 30 report, the standard index has {current[0]:.2f}% in HO and {current[1]:.2f}% in gasoil.
@@ -192,7 +213,7 @@ PIMCO’s CommodityRealReturn disclosures include several index swap variants wi
 <p>Reconstruct each weight by dividing price times Bloomberg’s 2026 multiplier by the sum for all 25 commodities. Compare with exposure as a percentage of the whole futures book.
 For futures, contract notional divided by fund NAV measures exposure against shareholder capital. Variation margin, collateral and derivative fair value measure different things.
 Use whole-index notional for a swap when available, or fund NAV as a proxy for a fully invested tracker.</p>{inputs}</details>
-<h3>Original eight-fund subtotal</h3>"""
+<h3>Initial coverage · {len(data["jan"])} modeled funds</h3>"""
 
 
 def rebalance_section(root: Path, as_of: str) -> str:
@@ -231,8 +252,9 @@ def rebalance_section(root: Path, as_of: str) -> str:
     kept = sum(_sale(f, p) for f in summerhaven for p in ("ulsd", "gasoil"))
     dropped = sum(_sale(f, p, dropped=True) for f in summerhaven for p in ("ulsd", "gasoil"))
     return f"""<section id="selling"><h2>How much distillate could funds sell?</h2>
+{_bloomberg_schedule(data)}
 {_coverage_audit(data)}
-<p class="estimate"><strong>About ${round((ho + gasoil) / 1e7) * 10:,}m</strong> of implied exposure reduction across eight funds during the Jan 8–14 hedge window.</p>
+<p class="estimate"><strong>About ${round((ho + gasoil) / 1e7) * 10:,}m</strong> of implied exposure reduction across {len(january)} funds during the Jan 8–14 hedge window.</p>
 <p><b>HO</b> {_money(ho, direction=False)} · {ho / data['lot_value']['ulsd']:,.0f} equivalent lots &nbsp; | &nbsp;
 <b>ICE gasoil</b> {_money(gasoil, direction=False)} · {gasoil / data['lot_value']['gasoil']:,.0f} equivalent lots.</p>
 <p>BCI and BCD account for {_money(direct, direction=False)} using their disclosed futures books. The balance uses index exposures, older weights or modeled allocations.

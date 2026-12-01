@@ -145,10 +145,13 @@
       ]
     },
     "CMDY": {
-      "annual": "BCOM",
-      "timing": "Dec 4 benchmark contract selection \u00b7 Dec 8\u201314 benchmark roll. The fund holds a December index future expiring Dec 16. Its actual replacement date is undisclosed.",
+      "timing": "Legacy Roll Select selection Dec 4. iShares expects its benchmark change on or around Dec 11. Actual fund transition trades are undisclosed.",
+      "note": "The new Enhanced Roll Yield benchmark holds four energy months. In January, March exits and July enters while April, May and June are retained and reweighted. Its ten-day transition uses 10 percentage points per index day. January dollar targets and net selling for CMDY are unverified.",
+      "allocation_target_override": "New benchmark target unverified",
+      "supersede_roll_events": true,
       "sources": [
-        "https://data.bloomberglp.com/professional/sites/10/BCOM_Roll_Select_Supplement.pdf"
+        "https://www.sec.gov/Archives/edgar/data/1524513/000119312526419103/d168820d497.htm",
+        "https://assets.bbhub.io/professional/sites/10/Bloomberg-Enhanced-Roll-Yield-Index-Methodology-2023.12.28.FINAL_.pdf"
       ]
     },
     "GSG": {
