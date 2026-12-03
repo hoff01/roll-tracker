@@ -1011,8 +1011,10 @@ def parse_abrdn_fund_page(
         raise ValueError(f"abrdn {ticker} page did not expose its official fund data")
     payload = json.loads("".join(parser.fragments))
     page_props = payload.get("props", {}).get("pageProps", {})
-    fund = page_props.get("pageData", {}).get("fundDetailsData", {})
-    context = page_props.get("layoutData", {}).get("sitecore", {}).get("context", {})
+    page = page_props.get("page") or page_props
+    fund = page.get("pageData", {}).get("fundDetailsData", {})
+    layout = page.get("layout") or page.get("layoutData") or {}
+    context = layout.get("sitecore", {}).get("context", {})
     country = context.get("fundsConfiguration", {}).get("countryInvestors", {})
     share_class = fund.get("selectedShareclass") or {}
     required = {
@@ -1126,7 +1128,8 @@ def normalize_amundi_factsheet_text(
         raise ValueError(f"Amundi {ticker} factsheet did not contain a report date")
     provider_as_of = datetime.strptime(date_match.group(1), "%d/%m/%Y").date().isoformat()
     aum_match = re.search(
-        r"Assets\s+Under\s+Management\s*\(AUM\)\s*:\s*([0-9.,]+)\s*\(\s*(million|billion)\s+([A-Z]{3})\s*\)",
+        r"Assets\s+Under\s+Management\s*\(AUM\)\s*:?\s*([0-9.,]+)\s*\(\s*"
+        r"(million|billion)\s+([A-Z]{3})(?:\s*;\s*(\d{2}/\d{2}/\d{4}))?\s*\)",
         compact,
         re.IGNORECASE,
     )
@@ -1136,6 +1139,8 @@ def normalize_amundi_factsheet_text(
     aum_scale = 1_000_000_000.0 if aum_match.group(2).casefold() == "billion" else 1_000_000.0
     fund_assets = aum_number * aum_scale
     currency = aum_match.group(3).upper()
+    assets_date = (datetime.strptime(aum_match.group(4), "%d/%m/%Y").date().isoformat()
+                   if aum_match.group(4) else provider_as_of)
     rows: list[dict[str, Any]] = []
     for component, product in AMUNDI_ENERGY_COMPONENTS.items():
         match = re.search(rf"\b{re.escape(component)}\s*([0-9]+(?:\.[0-9]+)?)%", compact)
@@ -1158,13 +1163,13 @@ def normalize_amundi_factsheet_text(
                 "contract_expiry": "",
                 "fund_assets": fund_assets,
                 "fund_assets_currency": currency,
-                "fund_assets_as_of": provider_as_of,
+                "fund_assets_as_of": assets_date,
             }
         )
     return provider_as_of, rows, {
         "fund_assets": fund_assets,
         "fund_assets_currency": currency,
-        "fund_assets_as_of": provider_as_of,
+        "fund_assets_as_of": assets_date,
         "replication_type": "synthetic",
     }
 

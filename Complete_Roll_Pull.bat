@@ -9,9 +9,10 @@ if /I "%ROLL_ACTION%"=="check" goto check
 if /I "%ROLL_ACTION%"=="demo" goto demo
 if /I "%ROLL_ACTION%"=="test" goto test
 if /I "%ROLL_ACTION%"=="report" goto report
+if /I "%ROLL_ACTION%"=="positions" goto positions
 if /I "%ROLL_ACTION%"=="send" goto send
 echo Unknown action: %ROLL_ACTION%
-echo Usage: %~nx0 [check^|demo^|test^|report^|send]
+echo Usage: %~nx0 [check^|demo^|test^|report^|send^|positions]
 pause
 exit /b 2
 
@@ -26,10 +27,12 @@ echo   2  Demo - synthetic OI, official public pull, Outlook draft
 echo   3  Test - live Bloomberg data, Outlook draft, no send
 echo   4  Build live report only - no Outlook
 echo   5  Production - live report and send through Outlook
+echo   6  Fund positions and index rolls - public data only
 echo   Q  Exit
 echo.
-choice /C 12345Q /N /M "Select an option: "
-if errorlevel 6 exit /b 0
+choice /C 123456Q /N /M "Select an option: "
+if errorlevel 7 exit /b 0
+if errorlevel 6 goto positions
 if errorlevel 5 goto send
 if errorlevel 4 goto report
 if errorlevel 3 goto test
@@ -59,6 +62,12 @@ goto finish
 title Complete Roll Pull - Build Live Report
 set "SUCCESS_MESSAGE=Live report completed. No Outlook message was created."
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\run_windows.ps1" -EmailMode none
+goto finish
+
+:positions
+title Complete Roll Pull - Fund Positioning
+set "SUCCESS_MESSAGE=Fund positioning report saved to the HTML path above."
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\run_windows.ps1" -Positions
 goto finish
 
 :send

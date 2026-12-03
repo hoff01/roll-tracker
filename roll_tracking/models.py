@@ -3,6 +3,13 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any
 
+DIRECT_HOLDING_STATUSES = {
+    "observed_holdings",
+    "observed_holdings_calculated_weight",
+    "observed_holdings_reported_notional",
+    "observed_lookthrough_holding",
+}
+
 
 @dataclass(slots=True)
 class HoldingRecord:

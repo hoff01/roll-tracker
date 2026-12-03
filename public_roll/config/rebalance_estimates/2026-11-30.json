@@ -1,0 +1,1046 @@
+{
+  "as_of": "2026-11-30",
+  "jan": [
+    {
+      "ticker": "BCI",
+      "window": "Jan 8\u201314 hedge / Jan 11\u201315 index",
+      "basis": "Observed futures",
+      "detail": "All 25 Nov 30 futures total $3.1785bn. Each target is applied to gross futures notional.",
+      "exposure_usd": 3178497014.86,
+      "weights": {
+        "natural_gas": [
+          7.75082905,
+          7.021738
+        ],
+        "rbob": [
+          2.75036634,
+          2.095656
+        ],
+        "brent": [
+          11.03084566,
+          8.585569
+        ],
+        "gasoil": [
+          4.83578557,
+          3.013251
+        ],
+        "wti": [
+          8.86867091,
+          6.414431
+        ],
+        "ulsd": [
+          3.5305541,
+          2.239038
+        ]
+      }
+    },
+    {
+      "ticker": "BCD",
+      "window": "Jan 8\u201314 hedge / Jan 11\u201315 index",
+      "basis": "Observed futures",
+      "detail": "All 25 Nov 30 futures total $395.6m. Uses the BCOM three-month-forward benchmark.",
+      "exposure_usd": 395603987.32,
+      "weights": {
+        "natural_gas": [
+          5.52067236,
+          7.021738
+        ],
+        "rbob": [
+          3.10830841,
+          2.095656
+        ],
+        "brent": [
+          10.93291053,
+          8.585569
+        ],
+        "gasoil": [
+          4.49269991,
+          3.013251
+        ],
+        "wti": [
+          8.66811031,
+          6.414431
+        ],
+        "ulsd": [
+          3.39718184,
+          2.239038
+        ]
+      }
+    },
+    {
+      "ticker": "CMOD",
+      "window": "Jan 8\u201314 hedge / Jan 11\u201315 index",
+      "basis": "Same-index proxy",
+      "detail": "Nov 27 AUM of $3.774bn. BCI\u2019s Nov 30 futures mix estimates current BCOM weights. CMOD holds swaps. Using the older Oct 30 index weights instead would imply about $157m combined.",
+      "exposure_usd": 3773579410.88,
+      "weights": {
+        "rbob": [
+          2.75036634,
+          2.095656
+        ],
+        "natural_gas": [
+          7.75082905,
+          7.021738
+        ],
+        "gasoil": [
+          4.83578557,
+          3.013251
+        ],
+        "wti": [
+          8.86867091,
+          6.414431
+        ],
+        "brent": [
+          11.03084566,
+          8.585569
+        ],
+        "ulsd": [
+          3.5305541,
+          2.239038
+        ]
+      }
+    },
+    {
+      "ticker": "AIGE",
+      "window": "Jan 8\u201314 hedge / Jan 11\u201315 index",
+      "basis": "Benchmark exposure",
+      "detail": "Nov 27 issuer weights and assets. The 2027 BCOM weights are scaled to the six energy constituents.",
+      "exposure_usd": 108638727.0,
+      "weights": {
+        "natural_gas": [
+          10.99,
+          23.908116
+        ],
+        "rbob": [
+          7.34,
+          7.13544
+        ],
+        "brent": [
+          32.7,
+          29.23276
+        ],
+        "gasoil": [
+          15.12,
+          10.259733
+        ],
+        "wti": [
+          23.81,
+          21.840314
+        ],
+        "ulsd": [
+          10.03,
+          7.623637
+        ]
+      }
+    },
+    {
+      "ticker": "AIGO",
+      "window": "Jan 8\u201314 hedge / Jan 11\u201315 index",
+      "basis": "Benchmark exposure",
+      "detail": "Nov 27 issuer weights and assets. The 2027 BCOM weights are scaled to the five petroleum constituents.",
+      "exposure_usd": 6653285.0,
+      "weights": {
+        "rbob": [
+          8.25,
+          9.377399
+        ],
+        "brent": [
+          36.73,
+          38.417711
+        ],
+        "gasoil": [
+          16.99,
+          13.483347
+        ],
+        "wti": [
+          26.76,
+          28.702554
+        ],
+        "ulsd": [
+          11.26,
+          10.018988
+        ]
+      }
+    },
+    {
+      "ticker": "COMT",
+      "window": "Jan 8\u201314",
+      "basis": "Production-weight scenario",
+      "detail": "Nov 27 direct book across 24 futures. Scale each position by its parent GSCI 2027 / 2026 production-weight ratio, then renormalize at constant total notional. Assumes the parent changes carry through to Dynamic Roll.",
+      "exposure_usd": 1241578946.45,
+      "weights": {
+        "rbob": [
+          3.29739757,
+          3.30141478
+        ],
+        "natural_gas": [
+          2.13360738,
+          2.20506832
+        ],
+        "gasoil": [
+          7.35976558,
+          7.30511932
+        ],
+        "wti": [
+          17.9833937,
+          16.86433867
+        ],
+        "brent": [
+          19.83500451,
+          20.81474026
+        ],
+        "ulsd": [
+          4.84014333,
+          4.46793316
+        ]
+      }
+    },
+    {
+      "ticker": "GSG",
+      "window": "Jan 8\u201314",
+      "basis": "Production-weight model",
+      "detail": "Nov 27 index future notional. Both years\u2019 published production weights are priced at the same marks and normalized across 24 commodities. Uses Nov 30 front energy and Nov 27 COMT nonenergy tenors as market proxies.",
+      "exposure_usd": 879361738.92,
+      "weights": {
+        "rbob": [
+          3.2177431,
+          3.22215119
+        ],
+        "natural_gas": [
+          3.01458338,
+          3.11602272
+        ],
+        "gasoil": [
+          7.25682585,
+          7.20403482
+        ],
+        "wti": [
+          18.07639267,
+          16.95411795
+        ],
+        "brent": [
+          19.46595739,
+          20.43055812
+        ],
+        "ulsd": [
+          5.03226363,
+          4.64598283
+        ]
+      }
+    }
+  ],
+  "selection": [
+    {
+      "ticker": "USCI",
+      "window": "Dec 28\u201331",
+      "basis": "If both retained",
+      "detail": "Nov 30 full 14-contract book. Equal-weight reset if selected. Removal takes the commodity target to zero.",
+      "exposure_usd": 372118462.35,
+      "weights": {
+        "rbob": [
+          6.94059301,
+          7.14285714
+        ],
+        "brent": [
+          7.11492782,
+          7.14285714
+        ],
+        "gasoil": [
+          7.24226361,
+          7.14285714
+        ],
+        "wti": [
+          7.04536395,
+          7.14285714
+        ],
+        "ulsd": [
+          6.91415611,
+          7.14285714
+        ]
+      }
+    },
+    {
+      "ticker": "SDCI",
+      "window": "Dec 28\u201331",
+      "basis": "If both retained",
+      "detail": "Nov 30 full 14-contract book. Equal-weight reset if selected. Removal takes the commodity target to zero.",
+      "exposure_usd": 680290064.4,
+      "weights": {
+        "rbob": [
+          6.95028966,
+          7.14285714
+        ],
+        "brent": [
+          7.1113783,
+          7.14285714
+        ],
+        "gasoil": [
+          7.24113177,
+          7.14285714
+        ],
+        "wti": [
+          7.05190073,
+          7.14285714
+        ],
+        "ulsd": [
+          6.93022098,
+          7.14285714
+        ]
+      }
+    }
+  ],
+  "later": [
+    {
+      "ticker": "LYTR",
+      "window": "Jan 29",
+      "basis": "Older index weights",
+      "detail": "Separate quarterly scenario. Oct 31 Amundi factsheet gives gasoil at 10.28% versus 8.33% equal weight. October AUM \u20ac1.9122bn translated at the Nov 30 ECB rate of $1.0894/\u20ac. The factsheet coincides with the October reset. The post-reset November weight is unverified.",
+      "exposure_usd": 2083150680.0,
+      "weights": {
+        "gasoil": [
+          10.28,
+          8.33333333
+        ],
+        "natural_gas": [
+          9.18,
+          8.33333333
+        ],
+        "wti": [
+          10.85,
+          8.33333333
+        ],
+        "brent": [
+          11.36,
+          8.33333333
+        ]
+      }
+    }
+  ],
+  "other": [
+    {
+      "tickers": [
+        "CMDY"
+      ],
+      "reason": "Benchmark transition expected around Dec 11. The previous $26.35m January estimate used the outgoing benchmark and has been withdrawn. New-benchmark dollar exposure is unknown."
+    },
+    {
+      "tickers": [
+        "FTGC",
+        "PDBC",
+        "NBCM",
+        "GCC",
+        "HGER"
+      ],
+      "reason": "Manager or swap strategy. Next commodity allocations are undisclosed. HGER\u2019s benchmark roll alone provides no outright flow estimate."
+    },
+    {
+      "tickers": [
+        "KMLM",
+        "COM"
+      ],
+      "reason": "Trend or volatility signals determine the target. Future signal sizes are unknown."
+    },
+    {
+      "tickers": [
+        "HEAT"
+      ],
+      "reason": "100% HO benchmark before and after the roll. Implied outright allocation change is $0 at fixed assets."
+    },
+    {
+      "tickers": [
+        "BNO",
+        "BRNT",
+        "CRUD",
+        "DBO",
+        "SCO",
+        "UCO",
+        "UGA",
+        "UGAS",
+        "UNG",
+        "UNL",
+        "USL",
+        "USO"
+      ],
+      "reason": "No HO or ICE gasoil benchmark allocation. Implied distillate reduction is $0."
+    }
+  ],
+  "lot_value": {
+    "ulsd": 154358.4,
+    "gasoil": 111300.0
+  },
+  "sources": {
+    "https://www.aberdeeninvestments.com/en-us/investor/funds/view-all-funds/abrdn-bloomberg-all-commodity-strategy-k-1-free-etf-us0032611040?tab=holdingsTab": "BCI holdings",
+    "https://www.aberdeeninvestments.com/en-us/investor/funds/view-all-funds/abrdn-bloomberg-all-commodity-longer-dated-strategy-k-1-free-etf-us0032612030?tab=holdingsTab": "BCD holdings",
+    "https://www.invesco.com/ch/en/financial-products/etfs/invesco-bloomberg-commodity-ucits-etf.html": "CMOD holdings",
+    "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-energy": "AIGE holdings",
+    "https://www.wisdomtree.com/gb/products/commodities/wisdomtree-petroleum": "AIGO holdings",
+    "https://www.ishares.com/us/products/292741/ishares-bloomberg-roll-select-commodity-strategy-etf-f_4": "CMDY holdings",
+    "https://www.ishares.com/us/products/270319/ishares-commodity-etf": "COMT holdings",
+    "https://www.ishares.com/us/products/239757/ishares-sp-gsci-commodityindexed-trust-fund": "GSG holdings",
+    "https://www.amundietf.com/en/professional/products/commodities/amundi-bloomberg-equalweight-commodity-exagriculture-ucits-etf-acc/lu1829218749": "LYTR holdings",
+    "https://www.uscfinvestments.com/holdings/usci": "USCI holdings",
+    "https://www.uscfinvestments.com/holdings/sdci": "SDCI holdings",
+    "https://www.prnewswire.com/news-releases/bloomberg-commodity-index-2027-target-weights-announced-302924229.html": "Bloomberg 2027 targets",
+    "https://www.spglobal.com/spdji/en/documents/indexnews/announcements/20261106-1485662/1485662_spgsci2027cpwindexannouncement.pdf": "S&P 2027 production weights, table 3",
+    "https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/11/20261130.pdf": "ECB Nov 30 FX",
+    "https://assets.bbhub.io/professional/sites/27/BCOM-Month-End-Constituent-Weights.pdf": "Bloomberg constituent matrix",
+    "https://assets.bbhub.io/professional/sites/27/BCOM-Roll-Select.pdf": "Bloomberg Roll Select factsheet",
+    "https://www.sec.gov/Archives/edgar/data/1479247/000110465926124000/usci-20260930x10q.htm": "SummerHaven selection rule",
+    "https://data.bloomberglp.com/professional/sites/10/Bloomberg-Energy-and-Metals-EW-Index-Methodology-Document.pdf": "LYTR quarterly rule",
+    "https://theetftracker.com/etf/DBE/holdings": "DBE portfolio weights",
+    "https://theetftracker.com/etf/DBC/holdings": "DBC portfolio weights",
+    "https://index.db.com/dbiq-web/rest/docsnoticesdata/file?id=3361&documentType=PUBLICATION": "DBIQ November selection weights",
+    "https://assets.bbhub.io/professional/sites/27/BCOM-Methodology-FEB-2026.pdf": "Bloomberg methodology and 2026 multipliers, table 8",
+    "https://www.prnewswire.com/news-releases/bloomberg-commodity-index-2026-target-weights-announced-302600263.html": "Bloomberg October 2025 AUM estimate",
+    "https://etfexplorer.com/etf/DJP?lang=en": "DJP November 30 note size, secondary estimate",
+    "https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/10/20261030.pdf": "ECB October 30 FX",
+    "https://www.ice.com/products/34361119/Low-Sulphur-Gasoil-Futures/specs": "ICE gasoil contract size",
+    "https://www.cmegroup.com/markets/energy/refined-products/heating-oil.contractSpecs.html": "CME ULSD contract size",
+    "https://institutional.fidelity.com/app/proxy/content?literatureURL=%2FB-CSCR-S.PDF": "Fidelity index objective",
+    "https://professional.bloomberg.com/products/indices/commodities/": "Bloomberg flagship and family scale",
+    "https://www.ftportfolios.com/Retail/Etf/EtfHoldings.aspx?Ticker=FTGC&asof=11/27/2026": "FTGC November 27 March contract values",
+    "https://www.sec.gov/Archives/edgar/data/810893/000141036826090101/NPORT_PC2X_78161944_0626.htm": "PIMCO example of multi-index swaps",
+    "https://www.sec.gov/Archives/edgar/data/1719812/000199937126019194/bcom-485bpos_082826.htm": "Rareview fund mandate",
+    "https://www.kitco.com/news/article/2026-11-12/gold-could-see-33-billion-buying-index-rebalancing-after-13-decline-societe": "Soci\u00e9t\u00e9 G\u00e9n\u00e9rale combined asset estimate, Nov 12, via Kitco",
+    "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-gsci.pdf": "Standard GSCI methodology",
+    "https://whittakertec.com/futures/soybeans/": "March soybeans, Nov 27 curve",
+    "https://whittakertec.com/futures/soybean-meal/": "March soybean meal, Nov 27 curve",
+    "https://whittakertec.com/futures/soybean-oil/": "March soybean oil, Nov 27 curve",
+    "https://whittakertec.com/futures/natural-gas/": "March gas, Nov 27 curve",
+    "https://www.cmegroup.com/daily_bulletin/current/Section61_Energy_Futures_Products.pdf": "CME Bulletin 229, Nov 27 final, Section 61",
+    "https://www.ice.com/cot-report-links": "ICE futures-only COT, Nov 24 (Gasoil Futures row)",
+    "https://www.tradingview.com/symbols/ICEEUR-ULSH2027/": "March gasoil OI observed Nov 30",
+    "https://ycharts.com/companies/PDBC/total_assets_under_management": "PDBC dated fund assets",
+    "https://www.ubs.com/global/en/investment-bank/cmci.html": "UBS CMCI index family",
+    "https://www.fundslibrary.co.uk/FundsLibrary.dataretrieval/Documents.aspx/?id=340edaa9-3c35-44ad-ae42-1845f63258d7&r=1&type=packet_fund_class_doc_factsheet_private&user=MwVGaUyeJhc5EhuJlHMFwWIVo8HUfMh2BxJfyC4ZovSTLF%2Fts01jmgNQD8Oj7aYP": "UBS CMCI October factsheet",
+    "https://www.sec.gov/Archives/edgar/data/1524513/000119312526419103/d168820d497.htm": "iShares CMDY change of benchmark",
+    "https://assets.bbhub.io/professional/sites/10/Bloomberg-Enhanced-Roll-Yield-Index-Methodology-2023.12.28.FINAL_.pdf": "Enhanced Roll Yield, contract Table 9",
+    "https://assets.bbhub.io/professional/sites/10/BEMEWTR-Fact-Sheet-2024_FINAL.pdf": "Bloomberg Energy & Metals calendar",
+    "https://assets.bbhub.io/professional/sites/27/Bloomberg-Commodity-4-Week-Total-Return-Index-Methodology.pdf": "WisdomTree 4-week collateral convention"
+  },
+  "standing": [
+    {
+      "ticker": "DBE",
+      "window": "No announced reset",
+      "basis": "Standing-target sensitivity",
+      "exposure_usd": 99023865.0,
+      "weights": {
+        "ulsd": [
+          8.307158077499803,
+          8.795
+        ],
+        "gasoil": [
+          11.288453949964486,
+          12.265
+        ]
+      },
+      "detail": "Uses all six reported futures scaled to their total notional, with sector targets derived from the parent benchmark. Values use the Nov 29 listing. The annual commodity reset took place on Nov 9."
+    },
+    {
+      "ticker": "DBC",
+      "window": "No announced reset",
+      "basis": "Standing-target sensitivity",
+      "exposure_usd": 1720000000.0,
+      "weights": {
+        "ulsd": [
+          3.1639999999999993,
+          3.518
+        ],
+        "gasoil": [
+          4.3176,
+          4.906
+        ]
+      },
+      "detail": "Uses reported holdings relative to the approximately $1.72bn portfolio and assumes fully invested commodity exposure. The secondary holdings listing omits some issuer futures. Values use the Nov 29 listing. The annual commodity reset took place on Nov 9."
+    }
+  ],
+  "scope_audit": {
+    "additional": [
+      {
+        "ticker": "iShares ICOM",
+        "base_date": "Nov 27",
+        "exposure_usd": 2286721595,
+        "weights": {
+          "gasoil": [
+            4.833113909825961,
+            3.013251
+          ],
+          "ulsd": [
+            3.530582098398127,
+            2.239038
+          ]
+        },
+        "basis": "Standard BCOM",
+        "detail": "Issuer reports $2.287bn of net assets and index exposure via swaps.",
+        "url": "https://www.ishares.com/uk/individual/en/products/287254/ishares-diversified-commodity-swap-ucits-etf-icom"
+      },
+      {
+        "ticker": "L&G Longer Dated All Commodities",
+        "base_date": "Nov 27",
+        "exposure_usd": 844864251.15,
+        "weights": {
+          "gasoil": [
+            4.49269991,
+            3.013251
+          ],
+          "ulsd": [
+            3.39718184,
+            2.239038
+          ]
+        },
+        "basis": "3-month forward",
+        "detail": "Uses BCD as a same-benchmark proxy for the forward curve.",
+        "url": "https://www.ticker.app/news/rns/2026-11-30/Net-Asset-Value(s)/2210F"
+      },
+      {
+        "ticker": "Fidelity Series Commodity Strategy (FCSSX)",
+        "base_date": "Oct 30",
+        "exposure_usd": 594312131.1515538,
+        "weights": {
+          "gasoil": [
+            4.49269991,
+            3.013251
+          ],
+          "ulsd": [
+            3.39718184,
+            2.239038
+          ]
+        },
+        "basis": "3-month forward",
+        "detail": "October report discloses HO and gasoil futures plus three-month-forward BCOM swaps. Net assets inferred from the $485.595m cash-fund position at 81.707% of NAV. Uses BCD weights and assumes fully invested exposure.",
+        "url": "https://institutional.fidelity.com/app/proxy/content?literatureURL=%2FCMSER-HRMNTH.PDF"
+      },
+      {
+        "ticker": "L&G All Commodities",
+        "base_date": "Nov 27",
+        "exposure_usd": 477316745.3,
+        "weights": {
+          "gasoil": [
+            4.833113909825961,
+            3.013251
+          ],
+          "ulsd": [
+            3.530582098398127,
+            2.239038
+          ]
+        },
+        "basis": "Standard BCOM",
+        "detail": "USD fund assets from the issuer\u2019s exchange notice.",
+        "url": "https://www.ticker.app/news/rns/2026-11-30/Net-Asset-Value(s)/2210F"
+      },
+      {
+        "ticker": "UBS BBG Commodity Index SF",
+        "base_date": "Oct 30",
+        "exposure_usd": 318160187.0785295,
+        "weights": {
+          "gasoil": [
+            4.833113909825961,
+            3.013251
+          ],
+          "ulsd": [
+            3.530582098398127,
+            2.239038
+          ]
+        },
+        "basis": "Standard BCOM",
+        "detail": "All share classes counted once. CHF261.83m converted using ECB reference rates of 1.1172 USD and 0.9194 CHF per euro.",
+        "url": "https://swisslife-ch.tools.factsheetslive.com/fonds/en/product/IE00B598DX38/documents/factsheet/"
+      },
+      {
+        "ticker": "GraniteShares COMB",
+        "base_date": "Nov 27",
+        "exposure_usd": 122247303.72,
+        "weights": {
+          "ulsd": [
+            3.5354850933149073,
+            2.239038
+          ],
+          "gasoil": [
+            4.82538249965093,
+            3.013251
+          ]
+        },
+        "basis": "Observed futures",
+        "detail": "Issuer\u2019s 25 futures positions include 28 January HO and 53 January gasoil contracts. Weights use total futures notional.",
+        "url": "https://graniteshares.com/media/y25gzhwo/comb_holdings_file_20261127.xls"
+      },
+      {
+        "ticker": "Rareview BCOM",
+        "base_date": "Nov 9",
+        "exposure_usd": 7067000,
+        "weights": {
+          "gasoil": [
+            4.833113909825961,
+            3.013251
+          ],
+          "ulsd": [
+            3.530582098398127,
+            2.239038
+          ]
+        },
+        "basis": "Standard BCOM",
+        "detail": "Older secondary AUM observation. Uses the standard index as a holdings proxy.",
+        "url": "https://ycharts.com/companies/BCOM/total_assets_under_management"
+      }
+    ],
+    "constituents": [
+      {
+        "commodity": "Brent Crude Oil",
+        "contract": "BRENT CRUDE FUTR  MAR27 IFEU 20270129",
+        "price": 88.05,
+        "multiplier": 8.30498409
+      },
+      {
+        "commodity": "Gold",
+        "contract": "GOLD 100 OZ FUTR  FEB27 XCEC 20270224",
+        "price": 3668.5,
+        "multiplier": 0.19882435
+      },
+      {
+        "commodity": "WTI Crude Oil",
+        "contract": "WTI CRUDE FUTURE  JAN27 XNYM 20261221",
+        "price": 83.08,
+        "multiplier": 7.07509239
+      },
+      {
+        "commodity": "Natural Gas",
+        "contract": "NATURAL GAS FUTR  JAN27 XNYM 20261229",
+        "price": 3.491,
+        "multiplier": 147.1816694
+      },
+      {
+        "commodity": "Soybeans",
+        "contract": "SOYBEAN FUTURE    JAN27 XCBT 20270114",
+        "price": 12.6625,
+        "multiplier": 29.89564629
+      },
+      {
+        "commodity": "Copper",
+        "contract": "COPPER FUTURE     MAR27 XCEC 20270329",
+        "price": 5.6005,
+        "multiplier": 64.66118756
+      },
+      {
+        "commodity": "Corn",
+        "contract": "CORN FUTURE       MAR27 XCBT 20270312",
+        "price": 4.63,
+        "multiplier": 73.70641894
+      },
+      {
+        "commodity": "Low Sulphur Gas Oil",
+        "contract": "LOW SU GASOIL G   JAN27 IFEU 20270112",
+        "price": 1113.0,
+        "multiplier": 0.2879172
+      },
+      {
+        "commodity": "ULS Diesel",
+        "contract": "NY HARB ULSD FUT  JAN27 XNYM 20261231",
+        "price": 3.6752,
+        "multiplier": 63.694375
+      },
+      {
+        "commodity": "Live Cattle",
+        "contract": "LIVE CATTLE FUTR  FEB27 XCME 20270226",
+        "price": 2.28125,
+        "multiplier": 97.98527471
+      },
+      {
+        "commodity": "Sugar",
+        "contract": "SUGAR  11 (WORLD) MAR27 IFUS 20270226",
+        "price": 0.18769999999999998,
+        "multiplier": 1173.561062
+      },
+      {
+        "commodity": "Aluminum",
+        "contract": "LME PRI ALUM FUTR JAN27 XLME 20270118",
+        "price": 2813.3,
+        "multiplier": 0.07669236
+      },
+      {
+        "commodity": "Soybean Meal",
+        "contract": "SOYBEAN MEAL FUTR JAN27 XCBT 20270114",
+        "price": 362.3,
+        "multiplier": 0.57213578
+      },
+      {
+        "commodity": "Soybean Oil",
+        "contract": "SOYBEAN OIL FUTR  JAN27 XCBT 20270114",
+        "price": 0.5929,
+        "multiplier": 341.1077541
+      },
+      {
+        "commodity": "Wheat (Chicago)",
+        "contract": "WHEAT FUTURE(CBT) MAR27 XCBT 20270312",
+        "price": 5.91,
+        "multiplier": 31.29661293
+      },
+      {
+        "commodity": "Unleaded Gas",
+        "contract": "GASOLINE RBOB FUT JAN27 XNYM 20261231",
+        "price": 2.443,
+        "multiplier": 74.65793121
+      },
+      {
+        "commodity": "Zinc",
+        "contract": "LME ZINC FUTURE   JAN27 XLME 20270118",
+        "price": 3570.57,
+        "multiplier": 0.04237981
+      },
+      {
+        "commodity": "Silver",
+        "contract": "SILVER FUTURE     MAR27 XCEC 20270329",
+        "price": 43.702,
+        "multiplier": 3.02655995
+      },
+      {
+        "commodity": "Wheat (KC HRW)",
+        "contract": "KC HRW WHEAT FUT  MAR27 XCBT 20270312",
+        "price": 6.36,
+        "multiplier": 20.07302364
+      },
+      {
+        "commodity": "Coffee",
+        "contract": "COFFEE 'C' FUTURE MAR27 IFUS 20270318",
+        "price": 2.7555,
+        "multiplier": 46.23869813
+      },
+      {
+        "commodity": "Cotton",
+        "contract": "COTTON NO.2 FUTR  MAR27 IFUS 20270308",
+        "price": 0.8424,
+        "multiplier": 146.4977776
+      },
+      {
+        "commodity": "Nickel",
+        "contract": "LME NICKEL FUTURE JAN27 XLME 20270118",
+        "price": 15778.89,
+        "multiplier": 0.00743382
+      },
+      {
+        "commodity": "Cocoa",
+        "contract": "COCOA FUTURE      MAR27 IFUS 20270315",
+        "price": 5499.0,
+        "multiplier": 0.01725702
+      },
+      {
+        "commodity": "Lean Hogs",
+        "contract": "LEAN HOGS FUTURE  FEB27 XCME 20270212",
+        "price": 0.56,
+        "multiplier": 124.9333111
+      },
+      {
+        "commodity": "Lead",
+        "contract": "LME LEAD FUTURE   JAN27 XLME 20270118",
+        "price": 1848.61,
+        "multiplier": 0.02754751
+      }
+    ],
+    "historical_assets_usd": 108800000000,
+    "etn_linked_usd": 908800000,
+    "march_lot_values": {
+      "gasoil": 105800.0,
+      "ulsd": 149763.6
+    },
+    "linked_assets_usd": {
+      "bcom": 112000000000,
+      "gsci": 47000000000
+    },
+    "january_leads": [
+      {
+        "name": "Brent Crude Oil",
+        "month": "MAR27",
+        "price": 88.05,
+        "cim": 8.30498409,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Gold",
+        "month": "FEB27",
+        "price": 3668.5,
+        "cim": 0.19882435,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "WTI Crude Oil",
+        "month": "MAR27",
+        "price": 80.81,
+        "cim": 7.07509239,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "Natural Gas",
+        "month": "MAR27",
+        "price": 2.361,
+        "cim": 147.1816694,
+        "provider": "WQAT curve"
+      },
+      {
+        "name": "Soybeans",
+        "month": "MAR27",
+        "price": 12.6775,
+        "cim": 29.89564629,
+        "provider": "WQAT curve"
+      },
+      {
+        "name": "Copper",
+        "month": "MAR27",
+        "price": 5.6005,
+        "cim": 64.66118756,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Corn",
+        "month": "MAR27",
+        "price": 4.63,
+        "cim": 73.70641894,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Low Sulphur Gas Oil",
+        "month": "MAR27",
+        "price": 1058.0,
+        "cim": 0.2879172,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "ULS Diesel",
+        "month": "MAR27",
+        "price": 3.5658,
+        "cim": 63.694375,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "Live Cattle",
+        "month": "FEB27",
+        "price": 2.28125,
+        "cim": 97.98527471,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Sugar",
+        "month": "MAR27",
+        "price": 0.18769999999999998,
+        "cim": 1173.561062,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Aluminum",
+        "month": "MAR27",
+        "price": 2778.49,
+        "cim": 0.07669236,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "Soybean Meal",
+        "month": "MAR27",
+        "price": 360.8,
+        "cim": 0.57213578,
+        "provider": "WQAT curve"
+      },
+      {
+        "name": "Soybean Oil",
+        "month": "MAR27",
+        "price": 0.5981,
+        "cim": 341.1077541,
+        "provider": "WQAT curve"
+      },
+      {
+        "name": "Wheat (Chicago)",
+        "month": "MAR27",
+        "price": 5.91,
+        "cim": 31.29661293,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Unleaded Gas",
+        "month": "MAR27",
+        "price": 2.4618,
+        "cim": 74.65793121,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "Zinc",
+        "month": "MAR27",
+        "price": 3535.85,
+        "cim": 0.04237981,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "Silver",
+        "month": "MAR27",
+        "price": 43.702,
+        "cim": 3.02655995,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Wheat (KC HRW)",
+        "month": "MAR27",
+        "price": 6.36,
+        "cim": 20.07302364,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Coffee",
+        "month": "MAR27",
+        "price": 2.7555,
+        "cim": 46.23869813,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Cotton",
+        "month": "MAR27",
+        "price": 0.8424,
+        "cim": 146.4977776,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Nickel",
+        "month": "MAR27",
+        "price": 15881.17,
+        "cim": 0.00743382,
+        "provider": "First Trust FTGC"
+      },
+      {
+        "name": "Cocoa",
+        "month": "MAR27",
+        "price": 5499.0,
+        "cim": 0.01725702,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Lean Hogs",
+        "month": "FEB27",
+        "price": 0.56,
+        "cim": 124.9333111,
+        "provider": "BCI holdings mark"
+      },
+      {
+        "name": "Lead",
+        "month": "MAR27",
+        "price": 1862.46,
+        "cim": 0.02754751,
+        "provider": "First Trust FTGC"
+      }
+    ],
+    "open_interest": {
+      "ulsd": {
+        "march": 30663,
+        "all": 245752,
+        "march_date": "Nov 27",
+        "all_date": "Nov 27"
+      },
+      "gasoil": {
+        "march": 70978,
+        "all": 698056,
+        "march_date": "Nov 30 snapshot",
+        "all_date": "Nov 24"
+      }
+    }
+  },
+  "bloomberg_schedule": {
+    "accounts": [
+      [
+        "Standard BCOM",
+        "BCI, CMOD, ICOM, L&G All Commodities, UBS Bloomberg Commodity Index SF, GraniteShares COMB, Rareview BCOM",
+        "Jan 27 \u2192 Mar 27",
+        "Hold Mar 27 and resize",
+        "Mar 27 \u2192 May 27"
+      ],
+      [
+        "Energy, Petroleum and Heating Oil subindices",
+        "WisdomTree AIGE, AIGO and HEAT (HO only)",
+        "Jan 27 \u2192 Mar 27",
+        "Hold Mar 27. HEAT keeps single-commodity exposure",
+        "Mar 27 \u2192 May 27"
+      ],
+      [
+        "BCOM 3 Month Forward",
+        "BCD, L&G Longer Dated All Commodities, FCSSX three-month-forward swap sleeve",
+        "Hold May 27",
+        "May 27 \u2192 Jul 27 and resize",
+        "Hold Jul 27"
+      ],
+      [
+        "Energy & Metals Equal-Weighted",
+        "Amundi LYTR (gasoil only)",
+        "Jan 27 \u2192 Feb 27, Dec 1\u20134",
+        "Feb 27 \u2192 Mar 27, Jan 4\u20137. Quarterly reset Jan 29",
+        "Mar 27 \u2192 Apr 27"
+      ],
+      [
+        "Enhanced Roll Yield",
+        "iShares CMDY (mandate change expected around Dec 11)",
+        "Transition. New benchmark finishes in Mar, Apr, May, Jun 27. Fund fills unknown",
+        "Mar exits, Jul enters. Retain Apr, May, Jun",
+        "Apr exits, Aug enters. Retain May, Jun, Jul"
+      ]
+    ],
+    "calendar": [
+      [
+        "Dec 2026",
+        "Jan \u2192 Mar 2027",
+        "Hold May 2027"
+      ],
+      [
+        "Jan 2027",
+        "Hold Mar 2027 \u00b7 annual resize",
+        "May \u2192 Jul 2027 \u00b7 annual resize"
+      ],
+      [
+        "Feb",
+        "Mar \u2192 May 2027",
+        "Hold Jul 2027"
+      ],
+      [
+        "Mar",
+        "Hold May 2027",
+        "Jul \u2192 Sep 2027"
+      ],
+      [
+        "Apr",
+        "May \u2192 Jul 2027",
+        "Hold Sep 2027"
+      ],
+      [
+        "May",
+        "Hold Jul 2027",
+        "Sep \u2192 Nov 2027"
+      ],
+      [
+        "Jun",
+        "Jul \u2192 Sep 2027",
+        "Hold Nov 2027"
+      ],
+      [
+        "Jul",
+        "Hold Sep 2027",
+        "Nov 2027 \u2192 Jan 2028"
+      ],
+      [
+        "Aug",
+        "Sep \u2192 Nov 2027",
+        "Hold Jan 2028"
+      ],
+      [
+        "Sep",
+        "Hold Nov 2027",
+        "Jan \u2192 Mar 2028"
+      ],
+      [
+        "Oct",
+        "Nov 2027 \u2192 Jan 2028",
+        "Hold Mar 2028"
+      ],
+      [
+        "Nov",
+        "Hold Jan 2028",
+        "Mar \u2192 May 2028"
+      ],
+      [
+        "Dec",
+        "Jan \u2192 Mar 2028",
+        "Hold May 2028"
+      ]
+    ]
+  }
+}

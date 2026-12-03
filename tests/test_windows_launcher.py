@@ -12,7 +12,7 @@ def test_one_batch_launcher_exposes_every_safe_and_production_action():
     assert batch_files == ["Complete_Roll_Pull.bat"]
 
     launcher = (ROOT / batch_files[0]).read_text(encoding="utf-8")
-    for action in ("check", "demo", "test", "report", "send"):
+    for action in ("check", "demo", "test", "report", "send", "positions"):
         assert f'if /I "%ROLL_ACTION%"=="{action}" goto {action}' in launcher
     for expected_call in (
         "-ListProducts",
@@ -20,6 +20,7 @@ def test_one_batch_launcher_exposes_every_safe_and_production_action():
         "-EmailMode display",
         "-EmailMode none",
         "-EmailMode send",
+        "-Positions",
     ):
         assert expected_call in launcher
     assert "Type SEND to continue" in launcher

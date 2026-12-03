@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from roll_tracking.lots import nearest_lot
+from roll_tracking.models import DIRECT_HOLDING_STATUSES
 from roll_tracking.reporting import RollIntelligenceReport, aggregate_product_roll_horizon
 
 from .models import ProductRollReport
@@ -20,12 +21,6 @@ ROLL_PRODUCT_BY_REPORT_KEY = {
     "rbob": "rbob",
     "wti": "wti",
     "natural_gas": "natural_gas",
-}
-DIRECT_HOLDING_STATUSES = {
-    "observed_holdings",
-    "observed_holdings_calculated_weight",
-    "observed_holdings_reported_notional",
-    "observed_lookthrough_holding",
 }
 NOT_APPLICABLE_HOLDING_STATUSES = {
     "overlay_or_swap_equivalent",

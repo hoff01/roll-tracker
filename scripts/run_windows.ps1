@@ -5,6 +5,7 @@ param(
     [switch]$Demo,
     [switch]$RefreshPublicInDemo,
     [switch]$ListProducts,
+    [switch]$Positions,
     [int]$RetryCount = -1,
     [int]$RetrySeconds = -1
 )
@@ -87,7 +88,11 @@ function Test-ManagedDependencies([string]$PythonPath) {
     if ($LASTEXITCODE -ne 0) {
         return $false
     }
-    & $PythonPath -c "import blpapi, matplotlib, numpy, pandas, pandas_market_calendars, PIL, pypdf, win32com.client" *> $null
+    if ($Positions) {
+        & $PythonPath -c "import pandas_market_calendars, pypdf" *> $null
+    } else {
+        & $PythonPath -c "import blpapi, matplotlib, numpy, pandas, pandas_market_calendars, PIL, pypdf, win32com.client" *> $null
+    }
     return $LASTEXITCODE -eq 0
 }
 
@@ -165,10 +170,12 @@ if ($InstalledHash -ne $RequirementsHash -or -not (Test-ManagedDependencies $Ven
     if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed." }
     & $VenvPython -m pip install --upgrade -r $RequirementsPath
     if ($LASTEXITCODE -ne 0) { throw "PyPI dependency installation failed." }
-    Write-Host "Installing Bloomberg BLPAPI from Bloomberg's official package index..."
-    & $VenvPython -m pip install --upgrade --index-url $BloombergIndexUrl -r $BloombergRequirementsPath
-    if ($LASTEXITCODE -ne 0) {
-        throw "Bloomberg BLPAPI installation failed from $BloombergIndexUrl"
+    if (-not $Positions) {
+        Write-Host "Installing Bloomberg BLPAPI from Bloomberg's official package index..."
+        & $VenvPython -m pip install --upgrade --index-url $BloombergIndexUrl -r $BloombergRequirementsPath
+        if ($LASTEXITCODE -ne 0) {
+            throw "Bloomberg BLPAPI installation failed from $BloombergIndexUrl"
+        }
     }
     & $VenvPython -m pip check
     if ($LASTEXITCODE -ne 0) { throw "Installed Python dependencies are inconsistent." }
@@ -183,7 +190,9 @@ $env:PACE_OF_ROLL_RUNTIME_ROOT = $RuntimeRoot
 $env:PYTHONUTF8 = "1"
 $env:MPLBACKEND = "Agg"
 $Arguments = @("-m", "pace_of_roll.cli")
-if ($ListProducts) {
+if ($Positions) {
+    $Arguments = @("-m", "roll_tracking.cli", "positions", "--output-dir", (Join-Path $RuntimeRoot "fund_positions"))
+} elseif ($ListProducts) {
     $Arguments += "--list-products"
 } else {
     $Arguments += @("--email-mode", $EmailMode)
